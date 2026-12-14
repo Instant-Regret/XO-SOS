@@ -1882,14 +1882,35 @@ body {
   font-size: 8px;
   letter-spacing: 0.04em;
 }
-.event-aw {
+/* Banner counts sit to the right of the name/week, one per line, so the
+   header stays two lines tall. */
+.event-head-aw {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+.event-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 2px;
+  flex-direction: column;
+  gap: 2px;
+}
+.event-aw {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1;
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
   font-size: 10px;
   font-weight: 700;
+}
+.event-aw > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 .event-aw-zero {
   opacity: 0.35;

@@ -200,22 +200,28 @@ export function SchedulePage({
               className={`event-col${hasPinned ? " event-col-pinned" : ""}`}
               key={ev.key}
             >
-              <header className="event-head">
-                <div className="event-name">{eventCode(ev.key)}</div>
-                {week && <div className="event-week">{week}</div>}
+              <header
+                className={`event-head${bannersQ.data ? " event-head-aw" : ""}`}
+              >
+                <div className="event-head-text">
+                  <div className="event-name">{eventCode(ev.key)}</div>
+                  {week && <div className="event-week">{week}</div>}
+                </div>
                 {bannersQ.data && (
                   <div className="event-aw">
                     <span
                       className={`award-impact${impactTeams.length ? "" : " event-aw-zero"}`}
                       title={`${impactTeams.length} team${impactTeams.length === 1 ? "" : "s"} here with an Impact banner since ${bannersQ.data.from}${impactTeams.length ? `: ${who(impactTeams, "impact")}` : ""}`}
                     >
-                      <BannerSvg width={8} height={10} /> {impactTeams.length}
+                      <BannerSvg width={8} height={10} />
+                      {impactTeams.length}
                     </span>
                     <span
                       className={`award-ei${eiTeams.length ? "" : " event-aw-zero"}`}
                       title={`${eiTeams.length} team${eiTeams.length === 1 ? "" : "s"} here with an EI banner since ${bannersQ.data.from}${eiTeams.length ? `: ${who(eiTeams, "ei")}` : ""}`}
                     >
-                      <BannerSvg width={8} height={10} /> {eiTeams.length}
+                      <BannerSvg width={8} height={10} />
+                      {eiTeams.length}
                     </span>
                   </div>
                 )}
