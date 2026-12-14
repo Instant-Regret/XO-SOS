@@ -174,9 +174,42 @@ function clock(ms: number) {
 
 type Health = { level: "ok" | "warn" | "bad" | "off"; label: string; detail: string };
 
+// Each way a check can be stopped gets its own label, so "SLFF is blocking
+// us" never looks like "SLFF is down". Labels carry a countdown to the next
+// try; the tooltip explains it in plain words.
+const BLOCKED: Record<string, { label: string; what: string; serious: boolean }> = {
+  "rate-limited": {
+    label: "Rate-limited",
+    what: "SLFF is refusing our calls for now (429: too many requests from our server's IP, which Vercel shares with other sites).",
+    serious: false,
+  },
+  "our-limit": {
+    label: "At our call limit",
+    what: "Our site-wide cap of 10 full-draft reads a minute is used up (SLFF allows 12), so this read waits for a free slot.",
+    serious: false,
+  },
+  server: {
+    label: "SLFF down",
+    what: "SLFF's server is returning errors. We wait as SLFF asks before trying again.",
+    serious: true,
+  },
+  unreachable: {
+    label: "SLFF unreachable",
+    what: "SLFF didn't answer (timed out or no connection).",
+    serious: true,
+  },
+  "bad-response": {
+    label: "SLFF error",
+    what: "SLFF answered with something we couldn't use.",
+    serious: true,
+  },
+};
+
 function healthOf(h: SlffDraftHook, now: number): Health {
   if (!h.draftId) {
-    if (h.draftsError) return { level: "bad", label: "SLFF unreachable", detail: h.draftsError };
+    if (h.draftsError) {
+      return { level: "bad", label: "SLFF unreachable", detail: `Couldn't get the draft list from SLFF: ${h.draftsError}` };
+    }
     return {
       level: "off",
       label: "Not linked",
@@ -186,45 +219,68 @@ function healthOf(h: SlffDraftHook, now: number): Health {
     };
   }
   const s = h.state;
-  if (h.stateError && !s) return { level: "bad", label: "Not updating", detail: h.stateError };
+  if (h.stateError && !s) {
+    return { level: "bad", label: "Board offline", detail: `Can't reach the XOSOS server: ${h.stateError}` };
+  }
   if (!s) return { level: "off", label: "Loading…", detail: "Reading the draft" };
   const { sync } = s;
   if (!sync.enabled) {
     return {
       level: "off",
       label: "SLFF calls off",
-      detail: "Turned off for the site (top bar). Showing the last snapshot.",
+      detail: "Turned off for the whole site with the switch in the top bar. Showing the last picks we had.",
     };
   }
   const checked = sync.checkedAt ? new Date(sync.checkedAt).getTime() : null;
   const age = checked == null ? Infinity : now - checked;
   const last = checked == null ? "never" : `${ago(age)} ago`;
-  if (sync.errorStreak >= 3 || h.stateError) {
+  if (h.stateError) {
     return {
       level: "bad",
-      label: "Not updating",
-      detail: `${sync.lastError ?? h.stateError ?? "Unknown error"} · last good check ${last}`,
+      label: "Board offline",
+      detail: `Can't reach the XOSOS server: ${h.stateError} · last good SLFF check ${last}`,
     };
   }
   if (sync.errorStreak > 0) {
+    const kind = BLOCKED[sync.lastErrorKind ?? ""] ?? {
+      label: "SLFF error",
+      what: "The last check failed.",
+      serious: true,
+    };
+    const until = sync.backoffUntil ? new Date(sync.backoffUntil).getTime() - now : 0;
+    const wait = until > 0 ? ` · ${ago(until)}` : "";
     return {
-      level: "warn",
-      label: "Retrying",
-      detail: `${sync.lastError ?? "SLFF error"} · last good check ${last}`,
+      level: kind.serious && sync.errorStreak >= 3 ? "bad" : "warn",
+      label: `${kind.label}${wait}`,
+      detail:
+        `${kind.what}\n${sync.lastError ?? ""}` +
+        `\n${until > 0 ? `Next try in ${ago(until)}` : "Trying again on the next check"}` +
+        ` · ${sync.errorStreak} failed check${sync.errorStreak === 1 ? "" : "s"} in a row · last good check ${last}`,
     };
   }
   const extra = `\nSLFF calls tonight: ${sync.callsToday} (cap ${sync.callCap})${timerNote(s)}`;
+  const planAt = sync.plan.at ? new Date(sync.plan.at).getTime() : null;
   // A planned check is well overdue though this board is open (e.g. a stuck
   // lease): say so.
-  const planAt = sync.plan.at ? new Date(sync.plan.at).getTime() : null;
   if (planAt != null && now - planAt > 45_000) {
-    return { level: "warn", label: "Delayed", detail: `A check was due ${ago(now - planAt)} ago · last check ${last}${extra}` };
+    return {
+      level: "warn",
+      label: "Check overdue",
+      detail: `A check was due ${ago(now - planAt)} ago but hasn't run · last check ${last}${extra}`,
+    };
   }
-  const live = s.status === "In Progress";
+  if (s.status === "Closed" || s.status === "Finalized") {
+    return { level: "off", label: "Draft finished", detail: `${s.status}: no more checks (Refresh still works) · last check ${last}` };
+  }
+  if (s.status === "In Progress" && planAt != null) {
+    return { level: "ok", label: "Live", detail: `Checked SLFF ${last} · ${sync.plan.reason}${extra}` };
+  }
   return {
     level: "ok",
-    label: live ? "Live" : "Up to date",
-    detail: `Checked SLFF ${last}${extra}`,
+    label: "Idle",
+    detail:
+      `Nothing happening, so no SLFF calls · ${sync.plan.reason}` +
+      `${planAt != null ? ` (${new Date(planAt).toLocaleString()})` : ""} · last check ${last}${extra}`,
   };
 }
 
