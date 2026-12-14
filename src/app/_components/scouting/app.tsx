@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { api } from "~/trpc/react";
 
-import { bucketAwards, type Pick } from "./data";
+import { bucketAwards, CURRENT_YEAR, type Pick } from "./data";
 import { DiscordIcon } from "./icons";
 import { Leaderboard } from "./leaderboard";
 import { SchedulePage } from "./schedule";
@@ -101,9 +101,7 @@ function ScoutingBoard() {
     search: null,
   });
   const [sort, setSort] = useState<Sort>({ key: "epa", dir: "desc" });
-  // Default to the newest season that actually has data. 2027 is selectable in
-  // the picker but empty until TBA publishes the season, so don't land there.
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR);
 
   // Debug mode: shows the calculation behind each computed number as a tooltip.
   // Persisted so it survives reloads.
