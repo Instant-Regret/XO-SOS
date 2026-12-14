@@ -295,10 +295,17 @@ export async function computeYearScores(year: number) {
     }
   }
 
-  // team -> epa (this year), for XSOS.
+  // team -> EPA, for XSOS (event field strength + schedule difficulty). The
+  // season's own EPAs once Statbotics has any; before a season starts (e.g.
+  // 2027 in the offseason) the latest season that has them, same as the
+  // board's EPA column. Chosen per season, not per team, so it never mixes years.
+  let epaYear: number | null = null;
+  for (let y = year; y >= year - 4 && epaYear == null; y--) {
+    if (epaDocs.some((row) => row.epas.some((x) => x.year === y))) epaYear = y;
+  }
   const epaByTeam = new Map<number, number>();
   for (const row of epaDocs) {
-    const e = row.epas.find((x) => x.year === year);
+    const e = row.epas.find((x) => x.year === epaYear);
     if (e) epaByTeam.set(row.teamNumber, e.epaUnitless);
   }
   // team -> awards at (eventKey) this year.
