@@ -119,6 +119,26 @@ export type Pick = $Result.DefaultSelection<Prisma.$PickPayload>
  */
 export type Draft = $Result.DefaultSelection<Prisma.$DraftPayload>
 /**
+ * Model SlffDraft
+ * 
+ */
+export type SlffDraft = $Result.DefaultSelection<Prisma.$SlffDraftPayload>
+/**
+ * Model SlffLink
+ * 
+ */
+export type SlffLink = $Result.DefaultSelection<Prisma.$SlffLinkPayload>
+/**
+ * Model SlffSeason
+ * 
+ */
+export type SlffSeason = $Result.DefaultSelection<Prisma.$SlffSeasonPayload>
+/**
+ * Model SlffCache
+ * 
+ */
+export type SlffCache = $Result.DefaultSelection<Prisma.$SlffCachePayload>
+/**
  * Model SyncCursor
  * 
  */
@@ -408,6 +428,46 @@ export class PrismaClient<
     * ```
     */
   get draft(): Prisma.DraftDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.slffDraft`: Exposes CRUD operations for the **SlffDraft** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SlffDrafts
+    * const slffDrafts = await prisma.slffDraft.findMany()
+    * ```
+    */
+  get slffDraft(): Prisma.SlffDraftDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.slffLink`: Exposes CRUD operations for the **SlffLink** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SlffLinks
+    * const slffLinks = await prisma.slffLink.findMany()
+    * ```
+    */
+  get slffLink(): Prisma.SlffLinkDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.slffSeason`: Exposes CRUD operations for the **SlffSeason** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SlffSeasons
+    * const slffSeasons = await prisma.slffSeason.findMany()
+    * ```
+    */
+  get slffSeason(): Prisma.SlffSeasonDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.slffCache`: Exposes CRUD operations for the **SlffCache** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SlffCaches
+    * const slffCaches = await prisma.slffCache.findMany()
+    * ```
+    */
+  get slffCache(): Prisma.SlffCacheDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.syncCursor`: Exposes CRUD operations for the **SyncCursor** model.
@@ -917,6 +977,10 @@ export namespace Prisma {
     CronLock: 'CronLock',
     Pick: 'Pick',
     Draft: 'Draft',
+    SlffDraft: 'SlffDraft',
+    SlffLink: 'SlffLink',
+    SlffSeason: 'SlffSeason',
+    SlffCache: 'SlffCache',
     SyncCursor: 'SyncCursor',
     Rating: 'Rating',
     TeamEventResult: 'TeamEventResult',
@@ -940,7 +1004,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "post" | "account" | "session" | "user" | "verificationToken" | "district" | "event" | "team" | "teamEpa" | "eventTeam" | "regionGroup" | "districtTeam" | "teamAvatar" | "award" | "syncLog" | "cronLock" | "pick" | "draft" | "syncCursor" | "rating" | "teamEventResult" | "teamScore" | "scoreWeights"
+      modelProps: "post" | "account" | "session" | "user" | "verificationToken" | "district" | "event" | "team" | "teamEpa" | "eventTeam" | "regionGroup" | "districtTeam" | "teamAvatar" | "award" | "syncLog" | "cronLock" | "pick" | "draft" | "slffDraft" | "slffLink" | "slffSeason" | "slffCache" | "syncCursor" | "rating" | "teamEventResult" | "teamScore" | "scoreWeights"
       txIsolationLevel: never
     }
     model: {
@@ -2276,6 +2340,302 @@ export namespace Prisma {
           }
         }
       }
+      SlffDraft: {
+        payload: Prisma.$SlffDraftPayload<ExtArgs>
+        fields: Prisma.SlffDraftFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SlffDraftFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SlffDraftFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload>
+          }
+          findFirst: {
+            args: Prisma.SlffDraftFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SlffDraftFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload>
+          }
+          findMany: {
+            args: Prisma.SlffDraftFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload>[]
+          }
+          create: {
+            args: Prisma.SlffDraftCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload>
+          }
+          createMany: {
+            args: Prisma.SlffDraftCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.SlffDraftDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload>
+          }
+          update: {
+            args: Prisma.SlffDraftUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload>
+          }
+          deleteMany: {
+            args: Prisma.SlffDraftDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SlffDraftUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.SlffDraftUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffDraftPayload>
+          }
+          aggregate: {
+            args: Prisma.SlffDraftAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSlffDraft>
+          }
+          groupBy: {
+            args: Prisma.SlffDraftGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SlffDraftGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.SlffDraftFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.SlffDraftAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.SlffDraftCountArgs<ExtArgs>
+            result: $Utils.Optional<SlffDraftCountAggregateOutputType> | number
+          }
+        }
+      }
+      SlffLink: {
+        payload: Prisma.$SlffLinkPayload<ExtArgs>
+        fields: Prisma.SlffLinkFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SlffLinkFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SlffLinkFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload>
+          }
+          findFirst: {
+            args: Prisma.SlffLinkFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SlffLinkFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload>
+          }
+          findMany: {
+            args: Prisma.SlffLinkFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload>[]
+          }
+          create: {
+            args: Prisma.SlffLinkCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload>
+          }
+          createMany: {
+            args: Prisma.SlffLinkCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.SlffLinkDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload>
+          }
+          update: {
+            args: Prisma.SlffLinkUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload>
+          }
+          deleteMany: {
+            args: Prisma.SlffLinkDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SlffLinkUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.SlffLinkUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffLinkPayload>
+          }
+          aggregate: {
+            args: Prisma.SlffLinkAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSlffLink>
+          }
+          groupBy: {
+            args: Prisma.SlffLinkGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SlffLinkGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.SlffLinkFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.SlffLinkAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.SlffLinkCountArgs<ExtArgs>
+            result: $Utils.Optional<SlffLinkCountAggregateOutputType> | number
+          }
+        }
+      }
+      SlffSeason: {
+        payload: Prisma.$SlffSeasonPayload<ExtArgs>
+        fields: Prisma.SlffSeasonFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SlffSeasonFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SlffSeasonFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload>
+          }
+          findFirst: {
+            args: Prisma.SlffSeasonFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SlffSeasonFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload>
+          }
+          findMany: {
+            args: Prisma.SlffSeasonFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload>[]
+          }
+          create: {
+            args: Prisma.SlffSeasonCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload>
+          }
+          createMany: {
+            args: Prisma.SlffSeasonCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.SlffSeasonDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload>
+          }
+          update: {
+            args: Prisma.SlffSeasonUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload>
+          }
+          deleteMany: {
+            args: Prisma.SlffSeasonDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SlffSeasonUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.SlffSeasonUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffSeasonPayload>
+          }
+          aggregate: {
+            args: Prisma.SlffSeasonAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSlffSeason>
+          }
+          groupBy: {
+            args: Prisma.SlffSeasonGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SlffSeasonGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.SlffSeasonFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.SlffSeasonAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.SlffSeasonCountArgs<ExtArgs>
+            result: $Utils.Optional<SlffSeasonCountAggregateOutputType> | number
+          }
+        }
+      }
+      SlffCache: {
+        payload: Prisma.$SlffCachePayload<ExtArgs>
+        fields: Prisma.SlffCacheFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SlffCacheFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SlffCacheFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload>
+          }
+          findFirst: {
+            args: Prisma.SlffCacheFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SlffCacheFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload>
+          }
+          findMany: {
+            args: Prisma.SlffCacheFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload>[]
+          }
+          create: {
+            args: Prisma.SlffCacheCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload>
+          }
+          createMany: {
+            args: Prisma.SlffCacheCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.SlffCacheDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload>
+          }
+          update: {
+            args: Prisma.SlffCacheUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload>
+          }
+          deleteMany: {
+            args: Prisma.SlffCacheDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SlffCacheUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.SlffCacheUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffCachePayload>
+          }
+          aggregate: {
+            args: Prisma.SlffCacheAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSlffCache>
+          }
+          groupBy: {
+            args: Prisma.SlffCacheGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SlffCacheGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.SlffCacheFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.SlffCacheAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.SlffCacheCountArgs<ExtArgs>
+            result: $Utils.Optional<SlffCacheCountAggregateOutputType> | number
+          }
+        }
+      }
       SyncCursor: {
         payload: Prisma.$SyncCursorPayload<ExtArgs>
         fields: Prisma.SyncCursorFieldRefs
@@ -2743,6 +3103,10 @@ export namespace Prisma {
     cronLock?: CronLockOmit
     pick?: PickOmit
     draft?: DraftOmit
+    slffDraft?: SlffDraftOmit
+    slffLink?: SlffLinkOmit
+    slffSeason?: SlffSeasonOmit
+    slffCache?: SlffCacheOmit
     syncCursor?: SyncCursorOmit
     rating?: RatingOmit
     teamEventResult?: TeamEventResultOmit
@@ -20829,6 +21193,4056 @@ export namespace Prisma {
 
 
   /**
+   * Model SlffDraft
+   */
+
+  export type AggregateSlffDraft = {
+    _count: SlffDraftCountAggregateOutputType | null
+    _avg: SlffDraftAvgAggregateOutputType | null
+    _sum: SlffDraftSumAggregateOutputType | null
+    _min: SlffDraftMinAggregateOutputType | null
+    _max: SlffDraftMaxAggregateOutputType | null
+  }
+
+  export type SlffDraftAvgAggregateOutputType = {
+    draftId: number | null
+    leagueId: number | null
+    season: number | null
+    picksMade: number | null
+    picksTotal: number | null
+    errorStreak: number | null
+  }
+
+  export type SlffDraftSumAggregateOutputType = {
+    draftId: number | null
+    leagueId: number | null
+    season: number | null
+    picksMade: number | null
+    picksTotal: number | null
+    errorStreak: number | null
+  }
+
+  export type SlffDraftMinAggregateOutputType = {
+    id: string | null
+    draftId: number | null
+    leagueId: number | null
+    season: number | null
+    name: string | null
+    status: string | null
+    startTime: Date | null
+    closeTime: Date | null
+    listSource: string | null
+    picksMade: number | null
+    picksTotal: number | null
+    detailAt: Date | null
+    statusAt: Date | null
+    lastError: string | null
+    lastErrorAt: Date | null
+    errorStreak: number | null
+    backoffUntil: Date | null
+    leaseUntil: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SlffDraftMaxAggregateOutputType = {
+    id: string | null
+    draftId: number | null
+    leagueId: number | null
+    season: number | null
+    name: string | null
+    status: string | null
+    startTime: Date | null
+    closeTime: Date | null
+    listSource: string | null
+    picksMade: number | null
+    picksTotal: number | null
+    detailAt: Date | null
+    statusAt: Date | null
+    lastError: string | null
+    lastErrorAt: Date | null
+    errorStreak: number | null
+    backoffUntil: Date | null
+    leaseUntil: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SlffDraftCountAggregateOutputType = {
+    id: number
+    draftId: number
+    leagueId: number
+    season: number
+    name: number
+    status: number
+    startTime: number
+    closeTime: number
+    listSource: number
+    teams: number
+    pool: number
+    single: number
+    double: number
+    picks: number
+    current: number
+    picksMade: number
+    picksTotal: number
+    detailAt: number
+    statusAt: number
+    lastError: number
+    lastErrorAt: number
+    errorStreak: number
+    backoffUntil: number
+    leaseUntil: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SlffDraftAvgAggregateInputType = {
+    draftId?: true
+    leagueId?: true
+    season?: true
+    picksMade?: true
+    picksTotal?: true
+    errorStreak?: true
+  }
+
+  export type SlffDraftSumAggregateInputType = {
+    draftId?: true
+    leagueId?: true
+    season?: true
+    picksMade?: true
+    picksTotal?: true
+    errorStreak?: true
+  }
+
+  export type SlffDraftMinAggregateInputType = {
+    id?: true
+    draftId?: true
+    leagueId?: true
+    season?: true
+    name?: true
+    status?: true
+    startTime?: true
+    closeTime?: true
+    listSource?: true
+    picksMade?: true
+    picksTotal?: true
+    detailAt?: true
+    statusAt?: true
+    lastError?: true
+    lastErrorAt?: true
+    errorStreak?: true
+    backoffUntil?: true
+    leaseUntil?: true
+    updatedAt?: true
+  }
+
+  export type SlffDraftMaxAggregateInputType = {
+    id?: true
+    draftId?: true
+    leagueId?: true
+    season?: true
+    name?: true
+    status?: true
+    startTime?: true
+    closeTime?: true
+    listSource?: true
+    picksMade?: true
+    picksTotal?: true
+    detailAt?: true
+    statusAt?: true
+    lastError?: true
+    lastErrorAt?: true
+    errorStreak?: true
+    backoffUntil?: true
+    leaseUntil?: true
+    updatedAt?: true
+  }
+
+  export type SlffDraftCountAggregateInputType = {
+    id?: true
+    draftId?: true
+    leagueId?: true
+    season?: true
+    name?: true
+    status?: true
+    startTime?: true
+    closeTime?: true
+    listSource?: true
+    teams?: true
+    pool?: true
+    single?: true
+    double?: true
+    picks?: true
+    current?: true
+    picksMade?: true
+    picksTotal?: true
+    detailAt?: true
+    statusAt?: true
+    lastError?: true
+    lastErrorAt?: true
+    errorStreak?: true
+    backoffUntil?: true
+    leaseUntil?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SlffDraftAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffDraft to aggregate.
+     */
+    where?: SlffDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffDrafts to fetch.
+     */
+    orderBy?: SlffDraftOrderByWithRelationInput | SlffDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SlffDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SlffDrafts
+    **/
+    _count?: true | SlffDraftCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SlffDraftAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SlffDraftSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SlffDraftMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SlffDraftMaxAggregateInputType
+  }
+
+  export type GetSlffDraftAggregateType<T extends SlffDraftAggregateArgs> = {
+        [P in keyof T & keyof AggregateSlffDraft]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSlffDraft[P]>
+      : GetScalarType<T[P], AggregateSlffDraft[P]>
+  }
+
+
+
+
+  export type SlffDraftGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SlffDraftWhereInput
+    orderBy?: SlffDraftOrderByWithAggregationInput | SlffDraftOrderByWithAggregationInput[]
+    by: SlffDraftScalarFieldEnum[] | SlffDraftScalarFieldEnum
+    having?: SlffDraftScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SlffDraftCountAggregateInputType | true
+    _avg?: SlffDraftAvgAggregateInputType
+    _sum?: SlffDraftSumAggregateInputType
+    _min?: SlffDraftMinAggregateInputType
+    _max?: SlffDraftMaxAggregateInputType
+  }
+
+  export type SlffDraftGroupByOutputType = {
+    id: string
+    draftId: number
+    leagueId: number | null
+    season: number | null
+    name: string | null
+    status: string | null
+    startTime: Date | null
+    closeTime: Date | null
+    listSource: string | null
+    teams: JsonValue | null
+    pool: JsonValue | null
+    single: string[]
+    double: string[]
+    picks: JsonValue | null
+    current: JsonValue | null
+    picksMade: number | null
+    picksTotal: number | null
+    detailAt: Date | null
+    statusAt: Date | null
+    lastError: string | null
+    lastErrorAt: Date | null
+    errorStreak: number
+    backoffUntil: Date | null
+    leaseUntil: Date
+    updatedAt: Date
+    _count: SlffDraftCountAggregateOutputType | null
+    _avg: SlffDraftAvgAggregateOutputType | null
+    _sum: SlffDraftSumAggregateOutputType | null
+    _min: SlffDraftMinAggregateOutputType | null
+    _max: SlffDraftMaxAggregateOutputType | null
+  }
+
+  type GetSlffDraftGroupByPayload<T extends SlffDraftGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SlffDraftGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SlffDraftGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SlffDraftGroupByOutputType[P]>
+            : GetScalarType<T[P], SlffDraftGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SlffDraftSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    draftId?: boolean
+    leagueId?: boolean
+    season?: boolean
+    name?: boolean
+    status?: boolean
+    startTime?: boolean
+    closeTime?: boolean
+    listSource?: boolean
+    teams?: boolean
+    pool?: boolean
+    single?: boolean
+    double?: boolean
+    picks?: boolean
+    current?: boolean
+    picksMade?: boolean
+    picksTotal?: boolean
+    detailAt?: boolean
+    statusAt?: boolean
+    lastError?: boolean
+    lastErrorAt?: boolean
+    errorStreak?: boolean
+    backoffUntil?: boolean
+    leaseUntil?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["slffDraft"]>
+
+
+
+  export type SlffDraftSelectScalar = {
+    id?: boolean
+    draftId?: boolean
+    leagueId?: boolean
+    season?: boolean
+    name?: boolean
+    status?: boolean
+    startTime?: boolean
+    closeTime?: boolean
+    listSource?: boolean
+    teams?: boolean
+    pool?: boolean
+    single?: boolean
+    double?: boolean
+    picks?: boolean
+    current?: boolean
+    picksMade?: boolean
+    picksTotal?: boolean
+    detailAt?: boolean
+    statusAt?: boolean
+    lastError?: boolean
+    lastErrorAt?: boolean
+    errorStreak?: boolean
+    backoffUntil?: boolean
+    leaseUntil?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SlffDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "draftId" | "leagueId" | "season" | "name" | "status" | "startTime" | "closeTime" | "listSource" | "teams" | "pool" | "single" | "double" | "picks" | "current" | "picksMade" | "picksTotal" | "detailAt" | "statusAt" | "lastError" | "lastErrorAt" | "errorStreak" | "backoffUntil" | "leaseUntil" | "updatedAt", ExtArgs["result"]["slffDraft"]>
+
+  export type $SlffDraftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SlffDraft"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      draftId: number
+      leagueId: number | null
+      season: number | null
+      name: string | null
+      status: string | null
+      startTime: Date | null
+      closeTime: Date | null
+      listSource: string | null
+      teams: Prisma.JsonValue | null
+      pool: Prisma.JsonValue | null
+      single: string[]
+      double: string[]
+      picks: Prisma.JsonValue | null
+      current: Prisma.JsonValue | null
+      picksMade: number | null
+      picksTotal: number | null
+      detailAt: Date | null
+      statusAt: Date | null
+      lastError: string | null
+      lastErrorAt: Date | null
+      errorStreak: number
+      backoffUntil: Date | null
+      leaseUntil: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["slffDraft"]>
+    composites: {}
+  }
+
+  type SlffDraftGetPayload<S extends boolean | null | undefined | SlffDraftDefaultArgs> = $Result.GetResult<Prisma.$SlffDraftPayload, S>
+
+  type SlffDraftCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SlffDraftFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SlffDraftCountAggregateInputType | true
+    }
+
+  export interface SlffDraftDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SlffDraft'], meta: { name: 'SlffDraft' } }
+    /**
+     * Find zero or one SlffDraft that matches the filter.
+     * @param {SlffDraftFindUniqueArgs} args - Arguments to find a SlffDraft
+     * @example
+     * // Get one SlffDraft
+     * const slffDraft = await prisma.slffDraft.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SlffDraftFindUniqueArgs>(args: SelectSubset<T, SlffDraftFindUniqueArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SlffDraft that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SlffDraftFindUniqueOrThrowArgs} args - Arguments to find a SlffDraft
+     * @example
+     * // Get one SlffDraft
+     * const slffDraft = await prisma.slffDraft.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SlffDraftFindUniqueOrThrowArgs>(args: SelectSubset<T, SlffDraftFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffDraft that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffDraftFindFirstArgs} args - Arguments to find a SlffDraft
+     * @example
+     * // Get one SlffDraft
+     * const slffDraft = await prisma.slffDraft.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SlffDraftFindFirstArgs>(args?: SelectSubset<T, SlffDraftFindFirstArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffDraft that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffDraftFindFirstOrThrowArgs} args - Arguments to find a SlffDraft
+     * @example
+     * // Get one SlffDraft
+     * const slffDraft = await prisma.slffDraft.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SlffDraftFindFirstOrThrowArgs>(args?: SelectSubset<T, SlffDraftFindFirstOrThrowArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffDrafts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffDraftFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SlffDrafts
+     * const slffDrafts = await prisma.slffDraft.findMany()
+     * 
+     * // Get first 10 SlffDrafts
+     * const slffDrafts = await prisma.slffDraft.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const slffDraftWithIdOnly = await prisma.slffDraft.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SlffDraftFindManyArgs>(args?: SelectSubset<T, SlffDraftFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SlffDraft.
+     * @param {SlffDraftCreateArgs} args - Arguments to create a SlffDraft.
+     * @example
+     * // Create one SlffDraft
+     * const SlffDraft = await prisma.slffDraft.create({
+     *   data: {
+     *     // ... data to create a SlffDraft
+     *   }
+     * })
+     * 
+     */
+    create<T extends SlffDraftCreateArgs>(args: SelectSubset<T, SlffDraftCreateArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SlffDrafts.
+     * @param {SlffDraftCreateManyArgs} args - Arguments to create many SlffDrafts.
+     * @example
+     * // Create many SlffDrafts
+     * const slffDraft = await prisma.slffDraft.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SlffDraftCreateManyArgs>(args?: SelectSubset<T, SlffDraftCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SlffDraft.
+     * @param {SlffDraftDeleteArgs} args - Arguments to delete one SlffDraft.
+     * @example
+     * // Delete one SlffDraft
+     * const SlffDraft = await prisma.slffDraft.delete({
+     *   where: {
+     *     // ... filter to delete one SlffDraft
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SlffDraftDeleteArgs>(args: SelectSubset<T, SlffDraftDeleteArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SlffDraft.
+     * @param {SlffDraftUpdateArgs} args - Arguments to update one SlffDraft.
+     * @example
+     * // Update one SlffDraft
+     * const slffDraft = await prisma.slffDraft.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SlffDraftUpdateArgs>(args: SelectSubset<T, SlffDraftUpdateArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SlffDrafts.
+     * @param {SlffDraftDeleteManyArgs} args - Arguments to filter SlffDrafts to delete.
+     * @example
+     * // Delete a few SlffDrafts
+     * const { count } = await prisma.slffDraft.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SlffDraftDeleteManyArgs>(args?: SelectSubset<T, SlffDraftDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SlffDrafts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffDraftUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SlffDrafts
+     * const slffDraft = await prisma.slffDraft.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SlffDraftUpdateManyArgs>(args: SelectSubset<T, SlffDraftUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SlffDraft.
+     * @param {SlffDraftUpsertArgs} args - Arguments to update or create a SlffDraft.
+     * @example
+     * // Update or create a SlffDraft
+     * const slffDraft = await prisma.slffDraft.upsert({
+     *   create: {
+     *     // ... data to create a SlffDraft
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SlffDraft we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SlffDraftUpsertArgs>(args: SelectSubset<T, SlffDraftUpsertArgs<ExtArgs>>): Prisma__SlffDraftClient<$Result.GetResult<Prisma.$SlffDraftPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffDrafts that matches the filter.
+     * @param {SlffDraftFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const slffDraft = await prisma.slffDraft.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: SlffDraftFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a SlffDraft.
+     * @param {SlffDraftAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const slffDraft = await prisma.slffDraft.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: SlffDraftAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of SlffDrafts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffDraftCountArgs} args - Arguments to filter SlffDrafts to count.
+     * @example
+     * // Count the number of SlffDrafts
+     * const count = await prisma.slffDraft.count({
+     *   where: {
+     *     // ... the filter for the SlffDrafts we want to count
+     *   }
+     * })
+    **/
+    count<T extends SlffDraftCountArgs>(
+      args?: Subset<T, SlffDraftCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SlffDraftCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SlffDraft.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffDraftAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SlffDraftAggregateArgs>(args: Subset<T, SlffDraftAggregateArgs>): Prisma.PrismaPromise<GetSlffDraftAggregateType<T>>
+
+    /**
+     * Group by SlffDraft.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffDraftGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SlffDraftGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SlffDraftGroupByArgs['orderBy'] }
+        : { orderBy?: SlffDraftGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SlffDraftGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSlffDraftGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SlffDraft model
+   */
+  readonly fields: SlffDraftFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SlffDraft.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SlffDraftClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SlffDraft model
+   */
+  interface SlffDraftFieldRefs {
+    readonly id: FieldRef<"SlffDraft", 'String'>
+    readonly draftId: FieldRef<"SlffDraft", 'Int'>
+    readonly leagueId: FieldRef<"SlffDraft", 'Int'>
+    readonly season: FieldRef<"SlffDraft", 'Int'>
+    readonly name: FieldRef<"SlffDraft", 'String'>
+    readonly status: FieldRef<"SlffDraft", 'String'>
+    readonly startTime: FieldRef<"SlffDraft", 'DateTime'>
+    readonly closeTime: FieldRef<"SlffDraft", 'DateTime'>
+    readonly listSource: FieldRef<"SlffDraft", 'String'>
+    readonly teams: FieldRef<"SlffDraft", 'Json'>
+    readonly pool: FieldRef<"SlffDraft", 'Json'>
+    readonly single: FieldRef<"SlffDraft", 'String[]'>
+    readonly double: FieldRef<"SlffDraft", 'String[]'>
+    readonly picks: FieldRef<"SlffDraft", 'Json'>
+    readonly current: FieldRef<"SlffDraft", 'Json'>
+    readonly picksMade: FieldRef<"SlffDraft", 'Int'>
+    readonly picksTotal: FieldRef<"SlffDraft", 'Int'>
+    readonly detailAt: FieldRef<"SlffDraft", 'DateTime'>
+    readonly statusAt: FieldRef<"SlffDraft", 'DateTime'>
+    readonly lastError: FieldRef<"SlffDraft", 'String'>
+    readonly lastErrorAt: FieldRef<"SlffDraft", 'DateTime'>
+    readonly errorStreak: FieldRef<"SlffDraft", 'Int'>
+    readonly backoffUntil: FieldRef<"SlffDraft", 'DateTime'>
+    readonly leaseUntil: FieldRef<"SlffDraft", 'DateTime'>
+    readonly updatedAt: FieldRef<"SlffDraft", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SlffDraft findUnique
+   */
+  export type SlffDraftFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffDraft to fetch.
+     */
+    where: SlffDraftWhereUniqueInput
+  }
+
+  /**
+   * SlffDraft findUniqueOrThrow
+   */
+  export type SlffDraftFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffDraft to fetch.
+     */
+    where: SlffDraftWhereUniqueInput
+  }
+
+  /**
+   * SlffDraft findFirst
+   */
+  export type SlffDraftFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffDraft to fetch.
+     */
+    where?: SlffDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffDrafts to fetch.
+     */
+    orderBy?: SlffDraftOrderByWithRelationInput | SlffDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffDrafts.
+     */
+    cursor?: SlffDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffDrafts.
+     */
+    distinct?: SlffDraftScalarFieldEnum | SlffDraftScalarFieldEnum[]
+  }
+
+  /**
+   * SlffDraft findFirstOrThrow
+   */
+  export type SlffDraftFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffDraft to fetch.
+     */
+    where?: SlffDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffDrafts to fetch.
+     */
+    orderBy?: SlffDraftOrderByWithRelationInput | SlffDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffDrafts.
+     */
+    cursor?: SlffDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffDrafts.
+     */
+    distinct?: SlffDraftScalarFieldEnum | SlffDraftScalarFieldEnum[]
+  }
+
+  /**
+   * SlffDraft findMany
+   */
+  export type SlffDraftFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffDrafts to fetch.
+     */
+    where?: SlffDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffDrafts to fetch.
+     */
+    orderBy?: SlffDraftOrderByWithRelationInput | SlffDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SlffDrafts.
+     */
+    cursor?: SlffDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffDrafts.
+     */
+    skip?: number
+    distinct?: SlffDraftScalarFieldEnum | SlffDraftScalarFieldEnum[]
+  }
+
+  /**
+   * SlffDraft create
+   */
+  export type SlffDraftCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SlffDraft.
+     */
+    data: XOR<SlffDraftCreateInput, SlffDraftUncheckedCreateInput>
+  }
+
+  /**
+   * SlffDraft createMany
+   */
+  export type SlffDraftCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SlffDrafts.
+     */
+    data: SlffDraftCreateManyInput | SlffDraftCreateManyInput[]
+  }
+
+  /**
+   * SlffDraft update
+   */
+  export type SlffDraftUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SlffDraft.
+     */
+    data: XOR<SlffDraftUpdateInput, SlffDraftUncheckedUpdateInput>
+    /**
+     * Choose, which SlffDraft to update.
+     */
+    where: SlffDraftWhereUniqueInput
+  }
+
+  /**
+   * SlffDraft updateMany
+   */
+  export type SlffDraftUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SlffDrafts.
+     */
+    data: XOR<SlffDraftUpdateManyMutationInput, SlffDraftUncheckedUpdateManyInput>
+    /**
+     * Filter which SlffDrafts to update
+     */
+    where?: SlffDraftWhereInput
+    /**
+     * Limit how many SlffDrafts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffDraft upsert
+   */
+  export type SlffDraftUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SlffDraft to update in case it exists.
+     */
+    where: SlffDraftWhereUniqueInput
+    /**
+     * In case the SlffDraft found by the `where` argument doesn't exist, create a new SlffDraft with this data.
+     */
+    create: XOR<SlffDraftCreateInput, SlffDraftUncheckedCreateInput>
+    /**
+     * In case the SlffDraft was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SlffDraftUpdateInput, SlffDraftUncheckedUpdateInput>
+  }
+
+  /**
+   * SlffDraft delete
+   */
+  export type SlffDraftDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+    /**
+     * Filter which SlffDraft to delete.
+     */
+    where: SlffDraftWhereUniqueInput
+  }
+
+  /**
+   * SlffDraft deleteMany
+   */
+  export type SlffDraftDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffDrafts to delete
+     */
+    where?: SlffDraftWhereInput
+    /**
+     * Limit how many SlffDrafts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffDraft findRaw
+   */
+  export type SlffDraftFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffDraft aggregateRaw
+   */
+  export type SlffDraftAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffDraft without action
+   */
+  export type SlffDraftDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffDraft
+     */
+    select?: SlffDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffDraft
+     */
+    omit?: SlffDraftOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SlffLink
+   */
+
+  export type AggregateSlffLink = {
+    _count: SlffLinkCountAggregateOutputType | null
+    _avg: SlffLinkAvgAggregateOutputType | null
+    _sum: SlffLinkSumAggregateOutputType | null
+    _min: SlffLinkMinAggregateOutputType | null
+    _max: SlffLinkMaxAggregateOutputType | null
+  }
+
+  export type SlffLinkAvgAggregateOutputType = {
+    year: number | null
+    draftId: number | null
+  }
+
+  export type SlffLinkSumAggregateOutputType = {
+    year: number | null
+    draftId: number | null
+  }
+
+  export type SlffLinkMinAggregateOutputType = {
+    id: string | null
+    scopeKey: string | null
+    year: number | null
+    draftId: number | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type SlffLinkMaxAggregateOutputType = {
+    id: string | null
+    scopeKey: string | null
+    year: number | null
+    draftId: number | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type SlffLinkCountAggregateOutputType = {
+    id: number
+    scopeKey: number
+    year: number
+    draftId: number
+    updatedBy: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SlffLinkAvgAggregateInputType = {
+    year?: true
+    draftId?: true
+  }
+
+  export type SlffLinkSumAggregateInputType = {
+    year?: true
+    draftId?: true
+  }
+
+  export type SlffLinkMinAggregateInputType = {
+    id?: true
+    scopeKey?: true
+    year?: true
+    draftId?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type SlffLinkMaxAggregateInputType = {
+    id?: true
+    scopeKey?: true
+    year?: true
+    draftId?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type SlffLinkCountAggregateInputType = {
+    id?: true
+    scopeKey?: true
+    year?: true
+    draftId?: true
+    updatedBy?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SlffLinkAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffLink to aggregate.
+     */
+    where?: SlffLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffLinks to fetch.
+     */
+    orderBy?: SlffLinkOrderByWithRelationInput | SlffLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SlffLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SlffLinks
+    **/
+    _count?: true | SlffLinkCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SlffLinkAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SlffLinkSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SlffLinkMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SlffLinkMaxAggregateInputType
+  }
+
+  export type GetSlffLinkAggregateType<T extends SlffLinkAggregateArgs> = {
+        [P in keyof T & keyof AggregateSlffLink]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSlffLink[P]>
+      : GetScalarType<T[P], AggregateSlffLink[P]>
+  }
+
+
+
+
+  export type SlffLinkGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SlffLinkWhereInput
+    orderBy?: SlffLinkOrderByWithAggregationInput | SlffLinkOrderByWithAggregationInput[]
+    by: SlffLinkScalarFieldEnum[] | SlffLinkScalarFieldEnum
+    having?: SlffLinkScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SlffLinkCountAggregateInputType | true
+    _avg?: SlffLinkAvgAggregateInputType
+    _sum?: SlffLinkSumAggregateInputType
+    _min?: SlffLinkMinAggregateInputType
+    _max?: SlffLinkMaxAggregateInputType
+  }
+
+  export type SlffLinkGroupByOutputType = {
+    id: string
+    scopeKey: string
+    year: number
+    draftId: number | null
+    updatedBy: string | null
+    updatedAt: Date
+    _count: SlffLinkCountAggregateOutputType | null
+    _avg: SlffLinkAvgAggregateOutputType | null
+    _sum: SlffLinkSumAggregateOutputType | null
+    _min: SlffLinkMinAggregateOutputType | null
+    _max: SlffLinkMaxAggregateOutputType | null
+  }
+
+  type GetSlffLinkGroupByPayload<T extends SlffLinkGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SlffLinkGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SlffLinkGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SlffLinkGroupByOutputType[P]>
+            : GetScalarType<T[P], SlffLinkGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SlffLinkSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    scopeKey?: boolean
+    year?: boolean
+    draftId?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["slffLink"]>
+
+
+
+  export type SlffLinkSelectScalar = {
+    id?: boolean
+    scopeKey?: boolean
+    year?: boolean
+    draftId?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SlffLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scopeKey" | "year" | "draftId" | "updatedBy" | "updatedAt", ExtArgs["result"]["slffLink"]>
+
+  export type $SlffLinkPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SlffLink"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      scopeKey: string
+      year: number
+      draftId: number | null
+      updatedBy: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["slffLink"]>
+    composites: {}
+  }
+
+  type SlffLinkGetPayload<S extends boolean | null | undefined | SlffLinkDefaultArgs> = $Result.GetResult<Prisma.$SlffLinkPayload, S>
+
+  type SlffLinkCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SlffLinkFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SlffLinkCountAggregateInputType | true
+    }
+
+  export interface SlffLinkDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SlffLink'], meta: { name: 'SlffLink' } }
+    /**
+     * Find zero or one SlffLink that matches the filter.
+     * @param {SlffLinkFindUniqueArgs} args - Arguments to find a SlffLink
+     * @example
+     * // Get one SlffLink
+     * const slffLink = await prisma.slffLink.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SlffLinkFindUniqueArgs>(args: SelectSubset<T, SlffLinkFindUniqueArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SlffLink that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SlffLinkFindUniqueOrThrowArgs} args - Arguments to find a SlffLink
+     * @example
+     * // Get one SlffLink
+     * const slffLink = await prisma.slffLink.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SlffLinkFindUniqueOrThrowArgs>(args: SelectSubset<T, SlffLinkFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffLink that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffLinkFindFirstArgs} args - Arguments to find a SlffLink
+     * @example
+     * // Get one SlffLink
+     * const slffLink = await prisma.slffLink.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SlffLinkFindFirstArgs>(args?: SelectSubset<T, SlffLinkFindFirstArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffLink that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffLinkFindFirstOrThrowArgs} args - Arguments to find a SlffLink
+     * @example
+     * // Get one SlffLink
+     * const slffLink = await prisma.slffLink.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SlffLinkFindFirstOrThrowArgs>(args?: SelectSubset<T, SlffLinkFindFirstOrThrowArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffLinks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffLinkFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SlffLinks
+     * const slffLinks = await prisma.slffLink.findMany()
+     * 
+     * // Get first 10 SlffLinks
+     * const slffLinks = await prisma.slffLink.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const slffLinkWithIdOnly = await prisma.slffLink.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SlffLinkFindManyArgs>(args?: SelectSubset<T, SlffLinkFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SlffLink.
+     * @param {SlffLinkCreateArgs} args - Arguments to create a SlffLink.
+     * @example
+     * // Create one SlffLink
+     * const SlffLink = await prisma.slffLink.create({
+     *   data: {
+     *     // ... data to create a SlffLink
+     *   }
+     * })
+     * 
+     */
+    create<T extends SlffLinkCreateArgs>(args: SelectSubset<T, SlffLinkCreateArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SlffLinks.
+     * @param {SlffLinkCreateManyArgs} args - Arguments to create many SlffLinks.
+     * @example
+     * // Create many SlffLinks
+     * const slffLink = await prisma.slffLink.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SlffLinkCreateManyArgs>(args?: SelectSubset<T, SlffLinkCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SlffLink.
+     * @param {SlffLinkDeleteArgs} args - Arguments to delete one SlffLink.
+     * @example
+     * // Delete one SlffLink
+     * const SlffLink = await prisma.slffLink.delete({
+     *   where: {
+     *     // ... filter to delete one SlffLink
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SlffLinkDeleteArgs>(args: SelectSubset<T, SlffLinkDeleteArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SlffLink.
+     * @param {SlffLinkUpdateArgs} args - Arguments to update one SlffLink.
+     * @example
+     * // Update one SlffLink
+     * const slffLink = await prisma.slffLink.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SlffLinkUpdateArgs>(args: SelectSubset<T, SlffLinkUpdateArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SlffLinks.
+     * @param {SlffLinkDeleteManyArgs} args - Arguments to filter SlffLinks to delete.
+     * @example
+     * // Delete a few SlffLinks
+     * const { count } = await prisma.slffLink.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SlffLinkDeleteManyArgs>(args?: SelectSubset<T, SlffLinkDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SlffLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffLinkUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SlffLinks
+     * const slffLink = await prisma.slffLink.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SlffLinkUpdateManyArgs>(args: SelectSubset<T, SlffLinkUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SlffLink.
+     * @param {SlffLinkUpsertArgs} args - Arguments to update or create a SlffLink.
+     * @example
+     * // Update or create a SlffLink
+     * const slffLink = await prisma.slffLink.upsert({
+     *   create: {
+     *     // ... data to create a SlffLink
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SlffLink we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SlffLinkUpsertArgs>(args: SelectSubset<T, SlffLinkUpsertArgs<ExtArgs>>): Prisma__SlffLinkClient<$Result.GetResult<Prisma.$SlffLinkPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffLinks that matches the filter.
+     * @param {SlffLinkFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const slffLink = await prisma.slffLink.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: SlffLinkFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a SlffLink.
+     * @param {SlffLinkAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const slffLink = await prisma.slffLink.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: SlffLinkAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of SlffLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffLinkCountArgs} args - Arguments to filter SlffLinks to count.
+     * @example
+     * // Count the number of SlffLinks
+     * const count = await prisma.slffLink.count({
+     *   where: {
+     *     // ... the filter for the SlffLinks we want to count
+     *   }
+     * })
+    **/
+    count<T extends SlffLinkCountArgs>(
+      args?: Subset<T, SlffLinkCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SlffLinkCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SlffLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffLinkAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SlffLinkAggregateArgs>(args: Subset<T, SlffLinkAggregateArgs>): Prisma.PrismaPromise<GetSlffLinkAggregateType<T>>
+
+    /**
+     * Group by SlffLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffLinkGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SlffLinkGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SlffLinkGroupByArgs['orderBy'] }
+        : { orderBy?: SlffLinkGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SlffLinkGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSlffLinkGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SlffLink model
+   */
+  readonly fields: SlffLinkFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SlffLink.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SlffLinkClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SlffLink model
+   */
+  interface SlffLinkFieldRefs {
+    readonly id: FieldRef<"SlffLink", 'String'>
+    readonly scopeKey: FieldRef<"SlffLink", 'String'>
+    readonly year: FieldRef<"SlffLink", 'Int'>
+    readonly draftId: FieldRef<"SlffLink", 'Int'>
+    readonly updatedBy: FieldRef<"SlffLink", 'String'>
+    readonly updatedAt: FieldRef<"SlffLink", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SlffLink findUnique
+   */
+  export type SlffLinkFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffLink to fetch.
+     */
+    where: SlffLinkWhereUniqueInput
+  }
+
+  /**
+   * SlffLink findUniqueOrThrow
+   */
+  export type SlffLinkFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffLink to fetch.
+     */
+    where: SlffLinkWhereUniqueInput
+  }
+
+  /**
+   * SlffLink findFirst
+   */
+  export type SlffLinkFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffLink to fetch.
+     */
+    where?: SlffLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffLinks to fetch.
+     */
+    orderBy?: SlffLinkOrderByWithRelationInput | SlffLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffLinks.
+     */
+    cursor?: SlffLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffLinks.
+     */
+    distinct?: SlffLinkScalarFieldEnum | SlffLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SlffLink findFirstOrThrow
+   */
+  export type SlffLinkFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffLink to fetch.
+     */
+    where?: SlffLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffLinks to fetch.
+     */
+    orderBy?: SlffLinkOrderByWithRelationInput | SlffLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffLinks.
+     */
+    cursor?: SlffLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffLinks.
+     */
+    distinct?: SlffLinkScalarFieldEnum | SlffLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SlffLink findMany
+   */
+  export type SlffLinkFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffLinks to fetch.
+     */
+    where?: SlffLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffLinks to fetch.
+     */
+    orderBy?: SlffLinkOrderByWithRelationInput | SlffLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SlffLinks.
+     */
+    cursor?: SlffLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffLinks.
+     */
+    skip?: number
+    distinct?: SlffLinkScalarFieldEnum | SlffLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SlffLink create
+   */
+  export type SlffLinkCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SlffLink.
+     */
+    data: XOR<SlffLinkCreateInput, SlffLinkUncheckedCreateInput>
+  }
+
+  /**
+   * SlffLink createMany
+   */
+  export type SlffLinkCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SlffLinks.
+     */
+    data: SlffLinkCreateManyInput | SlffLinkCreateManyInput[]
+  }
+
+  /**
+   * SlffLink update
+   */
+  export type SlffLinkUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SlffLink.
+     */
+    data: XOR<SlffLinkUpdateInput, SlffLinkUncheckedUpdateInput>
+    /**
+     * Choose, which SlffLink to update.
+     */
+    where: SlffLinkWhereUniqueInput
+  }
+
+  /**
+   * SlffLink updateMany
+   */
+  export type SlffLinkUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SlffLinks.
+     */
+    data: XOR<SlffLinkUpdateManyMutationInput, SlffLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which SlffLinks to update
+     */
+    where?: SlffLinkWhereInput
+    /**
+     * Limit how many SlffLinks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffLink upsert
+   */
+  export type SlffLinkUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SlffLink to update in case it exists.
+     */
+    where: SlffLinkWhereUniqueInput
+    /**
+     * In case the SlffLink found by the `where` argument doesn't exist, create a new SlffLink with this data.
+     */
+    create: XOR<SlffLinkCreateInput, SlffLinkUncheckedCreateInput>
+    /**
+     * In case the SlffLink was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SlffLinkUpdateInput, SlffLinkUncheckedUpdateInput>
+  }
+
+  /**
+   * SlffLink delete
+   */
+  export type SlffLinkDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+    /**
+     * Filter which SlffLink to delete.
+     */
+    where: SlffLinkWhereUniqueInput
+  }
+
+  /**
+   * SlffLink deleteMany
+   */
+  export type SlffLinkDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffLinks to delete
+     */
+    where?: SlffLinkWhereInput
+    /**
+     * Limit how many SlffLinks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffLink findRaw
+   */
+  export type SlffLinkFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffLink aggregateRaw
+   */
+  export type SlffLinkAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffLink without action
+   */
+  export type SlffLinkDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffLink
+     */
+    select?: SlffLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffLink
+     */
+    omit?: SlffLinkOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SlffSeason
+   */
+
+  export type AggregateSlffSeason = {
+    _count: SlffSeasonCountAggregateOutputType | null
+    _avg: SlffSeasonAvgAggregateOutputType | null
+    _sum: SlffSeasonSumAggregateOutputType | null
+    _min: SlffSeasonMinAggregateOutputType | null
+    _max: SlffSeasonMaxAggregateOutputType | null
+  }
+
+  export type SlffSeasonAvgAggregateOutputType = {
+    year: number | null
+    ourTeamId: number | null
+  }
+
+  export type SlffSeasonSumAggregateOutputType = {
+    year: number | null
+    ourTeamId: number | null
+  }
+
+  export type SlffSeasonMinAggregateOutputType = {
+    id: string | null
+    year: number | null
+    ourTeamId: number | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type SlffSeasonMaxAggregateOutputType = {
+    id: string | null
+    year: number | null
+    ourTeamId: number | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type SlffSeasonCountAggregateOutputType = {
+    id: number
+    year: number
+    ourTeamId: number
+    updatedBy: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SlffSeasonAvgAggregateInputType = {
+    year?: true
+    ourTeamId?: true
+  }
+
+  export type SlffSeasonSumAggregateInputType = {
+    year?: true
+    ourTeamId?: true
+  }
+
+  export type SlffSeasonMinAggregateInputType = {
+    id?: true
+    year?: true
+    ourTeamId?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type SlffSeasonMaxAggregateInputType = {
+    id?: true
+    year?: true
+    ourTeamId?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type SlffSeasonCountAggregateInputType = {
+    id?: true
+    year?: true
+    ourTeamId?: true
+    updatedBy?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SlffSeasonAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffSeason to aggregate.
+     */
+    where?: SlffSeasonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffSeasons to fetch.
+     */
+    orderBy?: SlffSeasonOrderByWithRelationInput | SlffSeasonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SlffSeasonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffSeasons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffSeasons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SlffSeasons
+    **/
+    _count?: true | SlffSeasonCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SlffSeasonAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SlffSeasonSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SlffSeasonMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SlffSeasonMaxAggregateInputType
+  }
+
+  export type GetSlffSeasonAggregateType<T extends SlffSeasonAggregateArgs> = {
+        [P in keyof T & keyof AggregateSlffSeason]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSlffSeason[P]>
+      : GetScalarType<T[P], AggregateSlffSeason[P]>
+  }
+
+
+
+
+  export type SlffSeasonGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SlffSeasonWhereInput
+    orderBy?: SlffSeasonOrderByWithAggregationInput | SlffSeasonOrderByWithAggregationInput[]
+    by: SlffSeasonScalarFieldEnum[] | SlffSeasonScalarFieldEnum
+    having?: SlffSeasonScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SlffSeasonCountAggregateInputType | true
+    _avg?: SlffSeasonAvgAggregateInputType
+    _sum?: SlffSeasonSumAggregateInputType
+    _min?: SlffSeasonMinAggregateInputType
+    _max?: SlffSeasonMaxAggregateInputType
+  }
+
+  export type SlffSeasonGroupByOutputType = {
+    id: string
+    year: number
+    ourTeamId: number | null
+    updatedBy: string | null
+    updatedAt: Date
+    _count: SlffSeasonCountAggregateOutputType | null
+    _avg: SlffSeasonAvgAggregateOutputType | null
+    _sum: SlffSeasonSumAggregateOutputType | null
+    _min: SlffSeasonMinAggregateOutputType | null
+    _max: SlffSeasonMaxAggregateOutputType | null
+  }
+
+  type GetSlffSeasonGroupByPayload<T extends SlffSeasonGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SlffSeasonGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SlffSeasonGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SlffSeasonGroupByOutputType[P]>
+            : GetScalarType<T[P], SlffSeasonGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SlffSeasonSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    year?: boolean
+    ourTeamId?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["slffSeason"]>
+
+
+
+  export type SlffSeasonSelectScalar = {
+    id?: boolean
+    year?: boolean
+    ourTeamId?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SlffSeasonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "year" | "ourTeamId" | "updatedBy" | "updatedAt", ExtArgs["result"]["slffSeason"]>
+
+  export type $SlffSeasonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SlffSeason"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      year: number
+      ourTeamId: number | null
+      updatedBy: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["slffSeason"]>
+    composites: {}
+  }
+
+  type SlffSeasonGetPayload<S extends boolean | null | undefined | SlffSeasonDefaultArgs> = $Result.GetResult<Prisma.$SlffSeasonPayload, S>
+
+  type SlffSeasonCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SlffSeasonFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SlffSeasonCountAggregateInputType | true
+    }
+
+  export interface SlffSeasonDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SlffSeason'], meta: { name: 'SlffSeason' } }
+    /**
+     * Find zero or one SlffSeason that matches the filter.
+     * @param {SlffSeasonFindUniqueArgs} args - Arguments to find a SlffSeason
+     * @example
+     * // Get one SlffSeason
+     * const slffSeason = await prisma.slffSeason.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SlffSeasonFindUniqueArgs>(args: SelectSubset<T, SlffSeasonFindUniqueArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SlffSeason that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SlffSeasonFindUniqueOrThrowArgs} args - Arguments to find a SlffSeason
+     * @example
+     * // Get one SlffSeason
+     * const slffSeason = await prisma.slffSeason.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SlffSeasonFindUniqueOrThrowArgs>(args: SelectSubset<T, SlffSeasonFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffSeason that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffSeasonFindFirstArgs} args - Arguments to find a SlffSeason
+     * @example
+     * // Get one SlffSeason
+     * const slffSeason = await prisma.slffSeason.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SlffSeasonFindFirstArgs>(args?: SelectSubset<T, SlffSeasonFindFirstArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffSeason that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffSeasonFindFirstOrThrowArgs} args - Arguments to find a SlffSeason
+     * @example
+     * // Get one SlffSeason
+     * const slffSeason = await prisma.slffSeason.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SlffSeasonFindFirstOrThrowArgs>(args?: SelectSubset<T, SlffSeasonFindFirstOrThrowArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffSeasons that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffSeasonFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SlffSeasons
+     * const slffSeasons = await prisma.slffSeason.findMany()
+     * 
+     * // Get first 10 SlffSeasons
+     * const slffSeasons = await prisma.slffSeason.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const slffSeasonWithIdOnly = await prisma.slffSeason.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SlffSeasonFindManyArgs>(args?: SelectSubset<T, SlffSeasonFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SlffSeason.
+     * @param {SlffSeasonCreateArgs} args - Arguments to create a SlffSeason.
+     * @example
+     * // Create one SlffSeason
+     * const SlffSeason = await prisma.slffSeason.create({
+     *   data: {
+     *     // ... data to create a SlffSeason
+     *   }
+     * })
+     * 
+     */
+    create<T extends SlffSeasonCreateArgs>(args: SelectSubset<T, SlffSeasonCreateArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SlffSeasons.
+     * @param {SlffSeasonCreateManyArgs} args - Arguments to create many SlffSeasons.
+     * @example
+     * // Create many SlffSeasons
+     * const slffSeason = await prisma.slffSeason.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SlffSeasonCreateManyArgs>(args?: SelectSubset<T, SlffSeasonCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SlffSeason.
+     * @param {SlffSeasonDeleteArgs} args - Arguments to delete one SlffSeason.
+     * @example
+     * // Delete one SlffSeason
+     * const SlffSeason = await prisma.slffSeason.delete({
+     *   where: {
+     *     // ... filter to delete one SlffSeason
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SlffSeasonDeleteArgs>(args: SelectSubset<T, SlffSeasonDeleteArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SlffSeason.
+     * @param {SlffSeasonUpdateArgs} args - Arguments to update one SlffSeason.
+     * @example
+     * // Update one SlffSeason
+     * const slffSeason = await prisma.slffSeason.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SlffSeasonUpdateArgs>(args: SelectSubset<T, SlffSeasonUpdateArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SlffSeasons.
+     * @param {SlffSeasonDeleteManyArgs} args - Arguments to filter SlffSeasons to delete.
+     * @example
+     * // Delete a few SlffSeasons
+     * const { count } = await prisma.slffSeason.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SlffSeasonDeleteManyArgs>(args?: SelectSubset<T, SlffSeasonDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SlffSeasons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffSeasonUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SlffSeasons
+     * const slffSeason = await prisma.slffSeason.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SlffSeasonUpdateManyArgs>(args: SelectSubset<T, SlffSeasonUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SlffSeason.
+     * @param {SlffSeasonUpsertArgs} args - Arguments to update or create a SlffSeason.
+     * @example
+     * // Update or create a SlffSeason
+     * const slffSeason = await prisma.slffSeason.upsert({
+     *   create: {
+     *     // ... data to create a SlffSeason
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SlffSeason we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SlffSeasonUpsertArgs>(args: SelectSubset<T, SlffSeasonUpsertArgs<ExtArgs>>): Prisma__SlffSeasonClient<$Result.GetResult<Prisma.$SlffSeasonPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffSeasons that matches the filter.
+     * @param {SlffSeasonFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const slffSeason = await prisma.slffSeason.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: SlffSeasonFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a SlffSeason.
+     * @param {SlffSeasonAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const slffSeason = await prisma.slffSeason.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: SlffSeasonAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of SlffSeasons.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffSeasonCountArgs} args - Arguments to filter SlffSeasons to count.
+     * @example
+     * // Count the number of SlffSeasons
+     * const count = await prisma.slffSeason.count({
+     *   where: {
+     *     // ... the filter for the SlffSeasons we want to count
+     *   }
+     * })
+    **/
+    count<T extends SlffSeasonCountArgs>(
+      args?: Subset<T, SlffSeasonCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SlffSeasonCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SlffSeason.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffSeasonAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SlffSeasonAggregateArgs>(args: Subset<T, SlffSeasonAggregateArgs>): Prisma.PrismaPromise<GetSlffSeasonAggregateType<T>>
+
+    /**
+     * Group by SlffSeason.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffSeasonGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SlffSeasonGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SlffSeasonGroupByArgs['orderBy'] }
+        : { orderBy?: SlffSeasonGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SlffSeasonGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSlffSeasonGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SlffSeason model
+   */
+  readonly fields: SlffSeasonFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SlffSeason.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SlffSeasonClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SlffSeason model
+   */
+  interface SlffSeasonFieldRefs {
+    readonly id: FieldRef<"SlffSeason", 'String'>
+    readonly year: FieldRef<"SlffSeason", 'Int'>
+    readonly ourTeamId: FieldRef<"SlffSeason", 'Int'>
+    readonly updatedBy: FieldRef<"SlffSeason", 'String'>
+    readonly updatedAt: FieldRef<"SlffSeason", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SlffSeason findUnique
+   */
+  export type SlffSeasonFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffSeason to fetch.
+     */
+    where: SlffSeasonWhereUniqueInput
+  }
+
+  /**
+   * SlffSeason findUniqueOrThrow
+   */
+  export type SlffSeasonFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffSeason to fetch.
+     */
+    where: SlffSeasonWhereUniqueInput
+  }
+
+  /**
+   * SlffSeason findFirst
+   */
+  export type SlffSeasonFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffSeason to fetch.
+     */
+    where?: SlffSeasonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffSeasons to fetch.
+     */
+    orderBy?: SlffSeasonOrderByWithRelationInput | SlffSeasonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffSeasons.
+     */
+    cursor?: SlffSeasonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffSeasons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffSeasons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffSeasons.
+     */
+    distinct?: SlffSeasonScalarFieldEnum | SlffSeasonScalarFieldEnum[]
+  }
+
+  /**
+   * SlffSeason findFirstOrThrow
+   */
+  export type SlffSeasonFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffSeason to fetch.
+     */
+    where?: SlffSeasonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffSeasons to fetch.
+     */
+    orderBy?: SlffSeasonOrderByWithRelationInput | SlffSeasonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffSeasons.
+     */
+    cursor?: SlffSeasonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffSeasons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffSeasons.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffSeasons.
+     */
+    distinct?: SlffSeasonScalarFieldEnum | SlffSeasonScalarFieldEnum[]
+  }
+
+  /**
+   * SlffSeason findMany
+   */
+  export type SlffSeasonFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffSeasons to fetch.
+     */
+    where?: SlffSeasonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffSeasons to fetch.
+     */
+    orderBy?: SlffSeasonOrderByWithRelationInput | SlffSeasonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SlffSeasons.
+     */
+    cursor?: SlffSeasonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffSeasons from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffSeasons.
+     */
+    skip?: number
+    distinct?: SlffSeasonScalarFieldEnum | SlffSeasonScalarFieldEnum[]
+  }
+
+  /**
+   * SlffSeason create
+   */
+  export type SlffSeasonCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SlffSeason.
+     */
+    data: XOR<SlffSeasonCreateInput, SlffSeasonUncheckedCreateInput>
+  }
+
+  /**
+   * SlffSeason createMany
+   */
+  export type SlffSeasonCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SlffSeasons.
+     */
+    data: SlffSeasonCreateManyInput | SlffSeasonCreateManyInput[]
+  }
+
+  /**
+   * SlffSeason update
+   */
+  export type SlffSeasonUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SlffSeason.
+     */
+    data: XOR<SlffSeasonUpdateInput, SlffSeasonUncheckedUpdateInput>
+    /**
+     * Choose, which SlffSeason to update.
+     */
+    where: SlffSeasonWhereUniqueInput
+  }
+
+  /**
+   * SlffSeason updateMany
+   */
+  export type SlffSeasonUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SlffSeasons.
+     */
+    data: XOR<SlffSeasonUpdateManyMutationInput, SlffSeasonUncheckedUpdateManyInput>
+    /**
+     * Filter which SlffSeasons to update
+     */
+    where?: SlffSeasonWhereInput
+    /**
+     * Limit how many SlffSeasons to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffSeason upsert
+   */
+  export type SlffSeasonUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SlffSeason to update in case it exists.
+     */
+    where: SlffSeasonWhereUniqueInput
+    /**
+     * In case the SlffSeason found by the `where` argument doesn't exist, create a new SlffSeason with this data.
+     */
+    create: XOR<SlffSeasonCreateInput, SlffSeasonUncheckedCreateInput>
+    /**
+     * In case the SlffSeason was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SlffSeasonUpdateInput, SlffSeasonUncheckedUpdateInput>
+  }
+
+  /**
+   * SlffSeason delete
+   */
+  export type SlffSeasonDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+    /**
+     * Filter which SlffSeason to delete.
+     */
+    where: SlffSeasonWhereUniqueInput
+  }
+
+  /**
+   * SlffSeason deleteMany
+   */
+  export type SlffSeasonDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffSeasons to delete
+     */
+    where?: SlffSeasonWhereInput
+    /**
+     * Limit how many SlffSeasons to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffSeason findRaw
+   */
+  export type SlffSeasonFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffSeason aggregateRaw
+   */
+  export type SlffSeasonAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffSeason without action
+   */
+  export type SlffSeasonDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffSeason
+     */
+    select?: SlffSeasonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffSeason
+     */
+    omit?: SlffSeasonOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SlffCache
+   */
+
+  export type AggregateSlffCache = {
+    _count: SlffCacheCountAggregateOutputType | null
+    _min: SlffCacheMinAggregateOutputType | null
+    _max: SlffCacheMaxAggregateOutputType | null
+  }
+
+  export type SlffCacheMinAggregateOutputType = {
+    id: string | null
+    key: string | null
+    fetchedAt: Date | null
+  }
+
+  export type SlffCacheMaxAggregateOutputType = {
+    id: string | null
+    key: string | null
+    fetchedAt: Date | null
+  }
+
+  export type SlffCacheCountAggregateOutputType = {
+    id: number
+    key: number
+    body: number
+    fetchedAt: number
+    _all: number
+  }
+
+
+  export type SlffCacheMinAggregateInputType = {
+    id?: true
+    key?: true
+    fetchedAt?: true
+  }
+
+  export type SlffCacheMaxAggregateInputType = {
+    id?: true
+    key?: true
+    fetchedAt?: true
+  }
+
+  export type SlffCacheCountAggregateInputType = {
+    id?: true
+    key?: true
+    body?: true
+    fetchedAt?: true
+    _all?: true
+  }
+
+  export type SlffCacheAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffCache to aggregate.
+     */
+    where?: SlffCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffCaches to fetch.
+     */
+    orderBy?: SlffCacheOrderByWithRelationInput | SlffCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SlffCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SlffCaches
+    **/
+    _count?: true | SlffCacheCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SlffCacheMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SlffCacheMaxAggregateInputType
+  }
+
+  export type GetSlffCacheAggregateType<T extends SlffCacheAggregateArgs> = {
+        [P in keyof T & keyof AggregateSlffCache]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSlffCache[P]>
+      : GetScalarType<T[P], AggregateSlffCache[P]>
+  }
+
+
+
+
+  export type SlffCacheGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SlffCacheWhereInput
+    orderBy?: SlffCacheOrderByWithAggregationInput | SlffCacheOrderByWithAggregationInput[]
+    by: SlffCacheScalarFieldEnum[] | SlffCacheScalarFieldEnum
+    having?: SlffCacheScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SlffCacheCountAggregateInputType | true
+    _min?: SlffCacheMinAggregateInputType
+    _max?: SlffCacheMaxAggregateInputType
+  }
+
+  export type SlffCacheGroupByOutputType = {
+    id: string
+    key: string
+    body: JsonValue
+    fetchedAt: Date
+    _count: SlffCacheCountAggregateOutputType | null
+    _min: SlffCacheMinAggregateOutputType | null
+    _max: SlffCacheMaxAggregateOutputType | null
+  }
+
+  type GetSlffCacheGroupByPayload<T extends SlffCacheGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SlffCacheGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SlffCacheGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SlffCacheGroupByOutputType[P]>
+            : GetScalarType<T[P], SlffCacheGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SlffCacheSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    body?: boolean
+    fetchedAt?: boolean
+  }, ExtArgs["result"]["slffCache"]>
+
+
+
+  export type SlffCacheSelectScalar = {
+    id?: boolean
+    key?: boolean
+    body?: boolean
+    fetchedAt?: boolean
+  }
+
+  export type SlffCacheOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "body" | "fetchedAt", ExtArgs["result"]["slffCache"]>
+
+  export type $SlffCachePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SlffCache"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      key: string
+      body: Prisma.JsonValue
+      fetchedAt: Date
+    }, ExtArgs["result"]["slffCache"]>
+    composites: {}
+  }
+
+  type SlffCacheGetPayload<S extends boolean | null | undefined | SlffCacheDefaultArgs> = $Result.GetResult<Prisma.$SlffCachePayload, S>
+
+  type SlffCacheCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SlffCacheFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SlffCacheCountAggregateInputType | true
+    }
+
+  export interface SlffCacheDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SlffCache'], meta: { name: 'SlffCache' } }
+    /**
+     * Find zero or one SlffCache that matches the filter.
+     * @param {SlffCacheFindUniqueArgs} args - Arguments to find a SlffCache
+     * @example
+     * // Get one SlffCache
+     * const slffCache = await prisma.slffCache.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SlffCacheFindUniqueArgs>(args: SelectSubset<T, SlffCacheFindUniqueArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SlffCache that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SlffCacheFindUniqueOrThrowArgs} args - Arguments to find a SlffCache
+     * @example
+     * // Get one SlffCache
+     * const slffCache = await prisma.slffCache.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SlffCacheFindUniqueOrThrowArgs>(args: SelectSubset<T, SlffCacheFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffCache that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffCacheFindFirstArgs} args - Arguments to find a SlffCache
+     * @example
+     * // Get one SlffCache
+     * const slffCache = await prisma.slffCache.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SlffCacheFindFirstArgs>(args?: SelectSubset<T, SlffCacheFindFirstArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffCache that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffCacheFindFirstOrThrowArgs} args - Arguments to find a SlffCache
+     * @example
+     * // Get one SlffCache
+     * const slffCache = await prisma.slffCache.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SlffCacheFindFirstOrThrowArgs>(args?: SelectSubset<T, SlffCacheFindFirstOrThrowArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffCaches that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffCacheFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SlffCaches
+     * const slffCaches = await prisma.slffCache.findMany()
+     * 
+     * // Get first 10 SlffCaches
+     * const slffCaches = await prisma.slffCache.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const slffCacheWithIdOnly = await prisma.slffCache.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SlffCacheFindManyArgs>(args?: SelectSubset<T, SlffCacheFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SlffCache.
+     * @param {SlffCacheCreateArgs} args - Arguments to create a SlffCache.
+     * @example
+     * // Create one SlffCache
+     * const SlffCache = await prisma.slffCache.create({
+     *   data: {
+     *     // ... data to create a SlffCache
+     *   }
+     * })
+     * 
+     */
+    create<T extends SlffCacheCreateArgs>(args: SelectSubset<T, SlffCacheCreateArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SlffCaches.
+     * @param {SlffCacheCreateManyArgs} args - Arguments to create many SlffCaches.
+     * @example
+     * // Create many SlffCaches
+     * const slffCache = await prisma.slffCache.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SlffCacheCreateManyArgs>(args?: SelectSubset<T, SlffCacheCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SlffCache.
+     * @param {SlffCacheDeleteArgs} args - Arguments to delete one SlffCache.
+     * @example
+     * // Delete one SlffCache
+     * const SlffCache = await prisma.slffCache.delete({
+     *   where: {
+     *     // ... filter to delete one SlffCache
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SlffCacheDeleteArgs>(args: SelectSubset<T, SlffCacheDeleteArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SlffCache.
+     * @param {SlffCacheUpdateArgs} args - Arguments to update one SlffCache.
+     * @example
+     * // Update one SlffCache
+     * const slffCache = await prisma.slffCache.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SlffCacheUpdateArgs>(args: SelectSubset<T, SlffCacheUpdateArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SlffCaches.
+     * @param {SlffCacheDeleteManyArgs} args - Arguments to filter SlffCaches to delete.
+     * @example
+     * // Delete a few SlffCaches
+     * const { count } = await prisma.slffCache.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SlffCacheDeleteManyArgs>(args?: SelectSubset<T, SlffCacheDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SlffCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffCacheUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SlffCaches
+     * const slffCache = await prisma.slffCache.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SlffCacheUpdateManyArgs>(args: SelectSubset<T, SlffCacheUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SlffCache.
+     * @param {SlffCacheUpsertArgs} args - Arguments to update or create a SlffCache.
+     * @example
+     * // Update or create a SlffCache
+     * const slffCache = await prisma.slffCache.upsert({
+     *   create: {
+     *     // ... data to create a SlffCache
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SlffCache we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SlffCacheUpsertArgs>(args: SelectSubset<T, SlffCacheUpsertArgs<ExtArgs>>): Prisma__SlffCacheClient<$Result.GetResult<Prisma.$SlffCachePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffCaches that matches the filter.
+     * @param {SlffCacheFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const slffCache = await prisma.slffCache.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: SlffCacheFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a SlffCache.
+     * @param {SlffCacheAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const slffCache = await prisma.slffCache.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: SlffCacheAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of SlffCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffCacheCountArgs} args - Arguments to filter SlffCaches to count.
+     * @example
+     * // Count the number of SlffCaches
+     * const count = await prisma.slffCache.count({
+     *   where: {
+     *     // ... the filter for the SlffCaches we want to count
+     *   }
+     * })
+    **/
+    count<T extends SlffCacheCountArgs>(
+      args?: Subset<T, SlffCacheCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SlffCacheCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SlffCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffCacheAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SlffCacheAggregateArgs>(args: Subset<T, SlffCacheAggregateArgs>): Prisma.PrismaPromise<GetSlffCacheAggregateType<T>>
+
+    /**
+     * Group by SlffCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffCacheGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SlffCacheGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SlffCacheGroupByArgs['orderBy'] }
+        : { orderBy?: SlffCacheGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SlffCacheGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSlffCacheGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SlffCache model
+   */
+  readonly fields: SlffCacheFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SlffCache.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SlffCacheClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SlffCache model
+   */
+  interface SlffCacheFieldRefs {
+    readonly id: FieldRef<"SlffCache", 'String'>
+    readonly key: FieldRef<"SlffCache", 'String'>
+    readonly body: FieldRef<"SlffCache", 'Json'>
+    readonly fetchedAt: FieldRef<"SlffCache", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SlffCache findUnique
+   */
+  export type SlffCacheFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffCache to fetch.
+     */
+    where: SlffCacheWhereUniqueInput
+  }
+
+  /**
+   * SlffCache findUniqueOrThrow
+   */
+  export type SlffCacheFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffCache to fetch.
+     */
+    where: SlffCacheWhereUniqueInput
+  }
+
+  /**
+   * SlffCache findFirst
+   */
+  export type SlffCacheFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffCache to fetch.
+     */
+    where?: SlffCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffCaches to fetch.
+     */
+    orderBy?: SlffCacheOrderByWithRelationInput | SlffCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffCaches.
+     */
+    cursor?: SlffCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffCaches.
+     */
+    distinct?: SlffCacheScalarFieldEnum | SlffCacheScalarFieldEnum[]
+  }
+
+  /**
+   * SlffCache findFirstOrThrow
+   */
+  export type SlffCacheFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffCache to fetch.
+     */
+    where?: SlffCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffCaches to fetch.
+     */
+    orderBy?: SlffCacheOrderByWithRelationInput | SlffCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffCaches.
+     */
+    cursor?: SlffCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffCaches.
+     */
+    distinct?: SlffCacheScalarFieldEnum | SlffCacheScalarFieldEnum[]
+  }
+
+  /**
+   * SlffCache findMany
+   */
+  export type SlffCacheFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffCaches to fetch.
+     */
+    where?: SlffCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffCaches to fetch.
+     */
+    orderBy?: SlffCacheOrderByWithRelationInput | SlffCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SlffCaches.
+     */
+    cursor?: SlffCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffCaches.
+     */
+    skip?: number
+    distinct?: SlffCacheScalarFieldEnum | SlffCacheScalarFieldEnum[]
+  }
+
+  /**
+   * SlffCache create
+   */
+  export type SlffCacheCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SlffCache.
+     */
+    data: XOR<SlffCacheCreateInput, SlffCacheUncheckedCreateInput>
+  }
+
+  /**
+   * SlffCache createMany
+   */
+  export type SlffCacheCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SlffCaches.
+     */
+    data: SlffCacheCreateManyInput | SlffCacheCreateManyInput[]
+  }
+
+  /**
+   * SlffCache update
+   */
+  export type SlffCacheUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SlffCache.
+     */
+    data: XOR<SlffCacheUpdateInput, SlffCacheUncheckedUpdateInput>
+    /**
+     * Choose, which SlffCache to update.
+     */
+    where: SlffCacheWhereUniqueInput
+  }
+
+  /**
+   * SlffCache updateMany
+   */
+  export type SlffCacheUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SlffCaches.
+     */
+    data: XOR<SlffCacheUpdateManyMutationInput, SlffCacheUncheckedUpdateManyInput>
+    /**
+     * Filter which SlffCaches to update
+     */
+    where?: SlffCacheWhereInput
+    /**
+     * Limit how many SlffCaches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffCache upsert
+   */
+  export type SlffCacheUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SlffCache to update in case it exists.
+     */
+    where: SlffCacheWhereUniqueInput
+    /**
+     * In case the SlffCache found by the `where` argument doesn't exist, create a new SlffCache with this data.
+     */
+    create: XOR<SlffCacheCreateInput, SlffCacheUncheckedCreateInput>
+    /**
+     * In case the SlffCache was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SlffCacheUpdateInput, SlffCacheUncheckedUpdateInput>
+  }
+
+  /**
+   * SlffCache delete
+   */
+  export type SlffCacheDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+    /**
+     * Filter which SlffCache to delete.
+     */
+    where: SlffCacheWhereUniqueInput
+  }
+
+  /**
+   * SlffCache deleteMany
+   */
+  export type SlffCacheDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffCaches to delete
+     */
+    where?: SlffCacheWhereInput
+    /**
+     * Limit how many SlffCaches to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffCache findRaw
+   */
+  export type SlffCacheFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffCache aggregateRaw
+   */
+  export type SlffCacheAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffCache without action
+   */
+  export type SlffCacheDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffCache
+     */
+    select?: SlffCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffCache
+     */
+    omit?: SlffCacheOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model SyncCursor
    */
 
@@ -26227,6 +30641,70 @@ export namespace Prisma {
   export type DraftScalarFieldEnum = (typeof DraftScalarFieldEnum)[keyof typeof DraftScalarFieldEnum]
 
 
+  export const SlffDraftScalarFieldEnum: {
+    id: 'id',
+    draftId: 'draftId',
+    leagueId: 'leagueId',
+    season: 'season',
+    name: 'name',
+    status: 'status',
+    startTime: 'startTime',
+    closeTime: 'closeTime',
+    listSource: 'listSource',
+    teams: 'teams',
+    pool: 'pool',
+    single: 'single',
+    double: 'double',
+    picks: 'picks',
+    current: 'current',
+    picksMade: 'picksMade',
+    picksTotal: 'picksTotal',
+    detailAt: 'detailAt',
+    statusAt: 'statusAt',
+    lastError: 'lastError',
+    lastErrorAt: 'lastErrorAt',
+    errorStreak: 'errorStreak',
+    backoffUntil: 'backoffUntil',
+    leaseUntil: 'leaseUntil',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SlffDraftScalarFieldEnum = (typeof SlffDraftScalarFieldEnum)[keyof typeof SlffDraftScalarFieldEnum]
+
+
+  export const SlffLinkScalarFieldEnum: {
+    id: 'id',
+    scopeKey: 'scopeKey',
+    year: 'year',
+    draftId: 'draftId',
+    updatedBy: 'updatedBy',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SlffLinkScalarFieldEnum = (typeof SlffLinkScalarFieldEnum)[keyof typeof SlffLinkScalarFieldEnum]
+
+
+  export const SlffSeasonScalarFieldEnum: {
+    id: 'id',
+    year: 'year',
+    ourTeamId: 'ourTeamId',
+    updatedBy: 'updatedBy',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SlffSeasonScalarFieldEnum = (typeof SlffSeasonScalarFieldEnum)[keyof typeof SlffSeasonScalarFieldEnum]
+
+
+  export const SlffCacheScalarFieldEnum: {
+    id: 'id',
+    key: 'key',
+    body: 'body',
+    fetchedAt: 'fetchedAt'
+  };
+
+  export type SlffCacheScalarFieldEnum = (typeof SlffCacheScalarFieldEnum)[keyof typeof SlffCacheScalarFieldEnum]
+
+
   export const SyncCursorScalarFieldEnum: {
     id: 'id',
     path: 'path',
@@ -26382,6 +30860,13 @@ export namespace Prisma {
    * Reference to a field of type 'Float[]'
    */
   export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
     
   /**
    * Deep Input Types
@@ -27451,6 +31936,320 @@ export namespace Prisma {
     year?: IntWithAggregatesFilter<"Draft"> | number
     drafters?: StringNullableListFilter<"Draft">
     updatedAt?: DateTimeWithAggregatesFilter<"Draft"> | Date | string
+  }
+
+  export type SlffDraftWhereInput = {
+    AND?: SlffDraftWhereInput | SlffDraftWhereInput[]
+    OR?: SlffDraftWhereInput[]
+    NOT?: SlffDraftWhereInput | SlffDraftWhereInput[]
+    id?: StringFilter<"SlffDraft"> | string
+    draftId?: IntFilter<"SlffDraft"> | number
+    leagueId?: IntNullableFilter<"SlffDraft"> | number | null
+    season?: IntNullableFilter<"SlffDraft"> | number | null
+    name?: StringNullableFilter<"SlffDraft"> | string | null
+    status?: StringNullableFilter<"SlffDraft"> | string | null
+    startTime?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    closeTime?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    listSource?: StringNullableFilter<"SlffDraft"> | string | null
+    teams?: JsonNullableFilter<"SlffDraft">
+    pool?: JsonNullableFilter<"SlffDraft">
+    single?: StringNullableListFilter<"SlffDraft">
+    double?: StringNullableListFilter<"SlffDraft">
+    picks?: JsonNullableFilter<"SlffDraft">
+    current?: JsonNullableFilter<"SlffDraft">
+    picksMade?: IntNullableFilter<"SlffDraft"> | number | null
+    picksTotal?: IntNullableFilter<"SlffDraft"> | number | null
+    detailAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    statusAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    lastError?: StringNullableFilter<"SlffDraft"> | string | null
+    lastErrorAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    errorStreak?: IntFilter<"SlffDraft"> | number
+    backoffUntil?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    leaseUntil?: DateTimeFilter<"SlffDraft"> | Date | string
+    updatedAt?: DateTimeFilter<"SlffDraft"> | Date | string
+  }
+
+  export type SlffDraftOrderByWithRelationInput = {
+    id?: SortOrder
+    draftId?: SortOrder
+    leagueId?: SortOrder
+    season?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    startTime?: SortOrder
+    closeTime?: SortOrder
+    listSource?: SortOrder
+    teams?: SortOrder
+    pool?: SortOrder
+    single?: SortOrder
+    double?: SortOrder
+    picks?: SortOrder
+    current?: SortOrder
+    picksMade?: SortOrder
+    picksTotal?: SortOrder
+    detailAt?: SortOrder
+    statusAt?: SortOrder
+    lastError?: SortOrder
+    lastErrorAt?: SortOrder
+    errorStreak?: SortOrder
+    backoffUntil?: SortOrder
+    leaseUntil?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffDraftWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    draftId?: number
+    AND?: SlffDraftWhereInput | SlffDraftWhereInput[]
+    OR?: SlffDraftWhereInput[]
+    NOT?: SlffDraftWhereInput | SlffDraftWhereInput[]
+    leagueId?: IntNullableFilter<"SlffDraft"> | number | null
+    season?: IntNullableFilter<"SlffDraft"> | number | null
+    name?: StringNullableFilter<"SlffDraft"> | string | null
+    status?: StringNullableFilter<"SlffDraft"> | string | null
+    startTime?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    closeTime?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    listSource?: StringNullableFilter<"SlffDraft"> | string | null
+    teams?: JsonNullableFilter<"SlffDraft">
+    pool?: JsonNullableFilter<"SlffDraft">
+    single?: StringNullableListFilter<"SlffDraft">
+    double?: StringNullableListFilter<"SlffDraft">
+    picks?: JsonNullableFilter<"SlffDraft">
+    current?: JsonNullableFilter<"SlffDraft">
+    picksMade?: IntNullableFilter<"SlffDraft"> | number | null
+    picksTotal?: IntNullableFilter<"SlffDraft"> | number | null
+    detailAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    statusAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    lastError?: StringNullableFilter<"SlffDraft"> | string | null
+    lastErrorAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    errorStreak?: IntFilter<"SlffDraft"> | number
+    backoffUntil?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
+    leaseUntil?: DateTimeFilter<"SlffDraft"> | Date | string
+    updatedAt?: DateTimeFilter<"SlffDraft"> | Date | string
+  }, "id" | "draftId">
+
+  export type SlffDraftOrderByWithAggregationInput = {
+    id?: SortOrder
+    draftId?: SortOrder
+    leagueId?: SortOrder
+    season?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    startTime?: SortOrder
+    closeTime?: SortOrder
+    listSource?: SortOrder
+    teams?: SortOrder
+    pool?: SortOrder
+    single?: SortOrder
+    double?: SortOrder
+    picks?: SortOrder
+    current?: SortOrder
+    picksMade?: SortOrder
+    picksTotal?: SortOrder
+    detailAt?: SortOrder
+    statusAt?: SortOrder
+    lastError?: SortOrder
+    lastErrorAt?: SortOrder
+    errorStreak?: SortOrder
+    backoffUntil?: SortOrder
+    leaseUntil?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SlffDraftCountOrderByAggregateInput
+    _avg?: SlffDraftAvgOrderByAggregateInput
+    _max?: SlffDraftMaxOrderByAggregateInput
+    _min?: SlffDraftMinOrderByAggregateInput
+    _sum?: SlffDraftSumOrderByAggregateInput
+  }
+
+  export type SlffDraftScalarWhereWithAggregatesInput = {
+    AND?: SlffDraftScalarWhereWithAggregatesInput | SlffDraftScalarWhereWithAggregatesInput[]
+    OR?: SlffDraftScalarWhereWithAggregatesInput[]
+    NOT?: SlffDraftScalarWhereWithAggregatesInput | SlffDraftScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SlffDraft"> | string
+    draftId?: IntWithAggregatesFilter<"SlffDraft"> | number
+    leagueId?: IntNullableWithAggregatesFilter<"SlffDraft"> | number | null
+    season?: IntNullableWithAggregatesFilter<"SlffDraft"> | number | null
+    name?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
+    status?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
+    startTime?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
+    closeTime?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
+    listSource?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
+    teams?: JsonNullableWithAggregatesFilter<"SlffDraft">
+    pool?: JsonNullableWithAggregatesFilter<"SlffDraft">
+    single?: StringNullableListFilter<"SlffDraft">
+    double?: StringNullableListFilter<"SlffDraft">
+    picks?: JsonNullableWithAggregatesFilter<"SlffDraft">
+    current?: JsonNullableWithAggregatesFilter<"SlffDraft">
+    picksMade?: IntNullableWithAggregatesFilter<"SlffDraft"> | number | null
+    picksTotal?: IntNullableWithAggregatesFilter<"SlffDraft"> | number | null
+    detailAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
+    statusAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
+    lastError?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
+    lastErrorAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
+    errorStreak?: IntWithAggregatesFilter<"SlffDraft"> | number
+    backoffUntil?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
+    leaseUntil?: DateTimeWithAggregatesFilter<"SlffDraft"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SlffDraft"> | Date | string
+  }
+
+  export type SlffLinkWhereInput = {
+    AND?: SlffLinkWhereInput | SlffLinkWhereInput[]
+    OR?: SlffLinkWhereInput[]
+    NOT?: SlffLinkWhereInput | SlffLinkWhereInput[]
+    id?: StringFilter<"SlffLink"> | string
+    scopeKey?: StringFilter<"SlffLink"> | string
+    year?: IntFilter<"SlffLink"> | number
+    draftId?: IntNullableFilter<"SlffLink"> | number | null
+    updatedBy?: StringNullableFilter<"SlffLink"> | string | null
+    updatedAt?: DateTimeFilter<"SlffLink"> | Date | string
+  }
+
+  export type SlffLinkOrderByWithRelationInput = {
+    id?: SortOrder
+    scopeKey?: SortOrder
+    year?: SortOrder
+    draftId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffLinkWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    scopeKey?: string
+    AND?: SlffLinkWhereInput | SlffLinkWhereInput[]
+    OR?: SlffLinkWhereInput[]
+    NOT?: SlffLinkWhereInput | SlffLinkWhereInput[]
+    year?: IntFilter<"SlffLink"> | number
+    draftId?: IntNullableFilter<"SlffLink"> | number | null
+    updatedBy?: StringNullableFilter<"SlffLink"> | string | null
+    updatedAt?: DateTimeFilter<"SlffLink"> | Date | string
+  }, "id" | "scopeKey">
+
+  export type SlffLinkOrderByWithAggregationInput = {
+    id?: SortOrder
+    scopeKey?: SortOrder
+    year?: SortOrder
+    draftId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SlffLinkCountOrderByAggregateInput
+    _avg?: SlffLinkAvgOrderByAggregateInput
+    _max?: SlffLinkMaxOrderByAggregateInput
+    _min?: SlffLinkMinOrderByAggregateInput
+    _sum?: SlffLinkSumOrderByAggregateInput
+  }
+
+  export type SlffLinkScalarWhereWithAggregatesInput = {
+    AND?: SlffLinkScalarWhereWithAggregatesInput | SlffLinkScalarWhereWithAggregatesInput[]
+    OR?: SlffLinkScalarWhereWithAggregatesInput[]
+    NOT?: SlffLinkScalarWhereWithAggregatesInput | SlffLinkScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SlffLink"> | string
+    scopeKey?: StringWithAggregatesFilter<"SlffLink"> | string
+    year?: IntWithAggregatesFilter<"SlffLink"> | number
+    draftId?: IntNullableWithAggregatesFilter<"SlffLink"> | number | null
+    updatedBy?: StringNullableWithAggregatesFilter<"SlffLink"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"SlffLink"> | Date | string
+  }
+
+  export type SlffSeasonWhereInput = {
+    AND?: SlffSeasonWhereInput | SlffSeasonWhereInput[]
+    OR?: SlffSeasonWhereInput[]
+    NOT?: SlffSeasonWhereInput | SlffSeasonWhereInput[]
+    id?: StringFilter<"SlffSeason"> | string
+    year?: IntFilter<"SlffSeason"> | number
+    ourTeamId?: IntNullableFilter<"SlffSeason"> | number | null
+    updatedBy?: StringNullableFilter<"SlffSeason"> | string | null
+    updatedAt?: DateTimeFilter<"SlffSeason"> | Date | string
+  }
+
+  export type SlffSeasonOrderByWithRelationInput = {
+    id?: SortOrder
+    year?: SortOrder
+    ourTeamId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffSeasonWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    year?: number
+    AND?: SlffSeasonWhereInput | SlffSeasonWhereInput[]
+    OR?: SlffSeasonWhereInput[]
+    NOT?: SlffSeasonWhereInput | SlffSeasonWhereInput[]
+    ourTeamId?: IntNullableFilter<"SlffSeason"> | number | null
+    updatedBy?: StringNullableFilter<"SlffSeason"> | string | null
+    updatedAt?: DateTimeFilter<"SlffSeason"> | Date | string
+  }, "id" | "year">
+
+  export type SlffSeasonOrderByWithAggregationInput = {
+    id?: SortOrder
+    year?: SortOrder
+    ourTeamId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SlffSeasonCountOrderByAggregateInput
+    _avg?: SlffSeasonAvgOrderByAggregateInput
+    _max?: SlffSeasonMaxOrderByAggregateInput
+    _min?: SlffSeasonMinOrderByAggregateInput
+    _sum?: SlffSeasonSumOrderByAggregateInput
+  }
+
+  export type SlffSeasonScalarWhereWithAggregatesInput = {
+    AND?: SlffSeasonScalarWhereWithAggregatesInput | SlffSeasonScalarWhereWithAggregatesInput[]
+    OR?: SlffSeasonScalarWhereWithAggregatesInput[]
+    NOT?: SlffSeasonScalarWhereWithAggregatesInput | SlffSeasonScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SlffSeason"> | string
+    year?: IntWithAggregatesFilter<"SlffSeason"> | number
+    ourTeamId?: IntNullableWithAggregatesFilter<"SlffSeason"> | number | null
+    updatedBy?: StringNullableWithAggregatesFilter<"SlffSeason"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"SlffSeason"> | Date | string
+  }
+
+  export type SlffCacheWhereInput = {
+    AND?: SlffCacheWhereInput | SlffCacheWhereInput[]
+    OR?: SlffCacheWhereInput[]
+    NOT?: SlffCacheWhereInput | SlffCacheWhereInput[]
+    id?: StringFilter<"SlffCache"> | string
+    key?: StringFilter<"SlffCache"> | string
+    body?: JsonFilter<"SlffCache">
+    fetchedAt?: DateTimeFilter<"SlffCache"> | Date | string
+  }
+
+  export type SlffCacheOrderByWithRelationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    body?: SortOrder
+    fetchedAt?: SortOrder
+  }
+
+  export type SlffCacheWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    key?: string
+    AND?: SlffCacheWhereInput | SlffCacheWhereInput[]
+    OR?: SlffCacheWhereInput[]
+    NOT?: SlffCacheWhereInput | SlffCacheWhereInput[]
+    body?: JsonFilter<"SlffCache">
+    fetchedAt?: DateTimeFilter<"SlffCache"> | Date | string
+  }, "id" | "key">
+
+  export type SlffCacheOrderByWithAggregationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    body?: SortOrder
+    fetchedAt?: SortOrder
+    _count?: SlffCacheCountOrderByAggregateInput
+    _max?: SlffCacheMaxOrderByAggregateInput
+    _min?: SlffCacheMinOrderByAggregateInput
+  }
+
+  export type SlffCacheScalarWhereWithAggregatesInput = {
+    AND?: SlffCacheScalarWhereWithAggregatesInput | SlffCacheScalarWhereWithAggregatesInput[]
+    OR?: SlffCacheScalarWhereWithAggregatesInput[]
+    NOT?: SlffCacheScalarWhereWithAggregatesInput | SlffCacheScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SlffCache"> | string
+    key?: StringWithAggregatesFilter<"SlffCache"> | string
+    body?: JsonWithAggregatesFilter<"SlffCache">
+    fetchedAt?: DateTimeWithAggregatesFilter<"SlffCache"> | Date | string
   }
 
   export type SyncCursorWhereInput = {
@@ -28925,6 +33724,354 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SlffDraftCreateInput = {
+    id?: string
+    draftId: number
+    leagueId?: number | null
+    season?: number | null
+    name?: string | null
+    status?: string | null
+    startTime?: Date | string | null
+    closeTime?: Date | string | null
+    listSource?: string | null
+    teams?: InputJsonValue | null
+    pool?: InputJsonValue | null
+    single?: SlffDraftCreatesingleInput | string[]
+    double?: SlffDraftCreatedoubleInput | string[]
+    picks?: InputJsonValue | null
+    current?: InputJsonValue | null
+    picksMade?: number | null
+    picksTotal?: number | null
+    detailAt?: Date | string | null
+    statusAt?: Date | string | null
+    lastError?: string | null
+    lastErrorAt?: Date | string | null
+    errorStreak?: number
+    backoffUntil?: Date | string | null
+    leaseUntil: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SlffDraftUncheckedCreateInput = {
+    id?: string
+    draftId: number
+    leagueId?: number | null
+    season?: number | null
+    name?: string | null
+    status?: string | null
+    startTime?: Date | string | null
+    closeTime?: Date | string | null
+    listSource?: string | null
+    teams?: InputJsonValue | null
+    pool?: InputJsonValue | null
+    single?: SlffDraftCreatesingleInput | string[]
+    double?: SlffDraftCreatedoubleInput | string[]
+    picks?: InputJsonValue | null
+    current?: InputJsonValue | null
+    picksMade?: number | null
+    picksTotal?: number | null
+    detailAt?: Date | string | null
+    statusAt?: Date | string | null
+    lastError?: string | null
+    lastErrorAt?: Date | string | null
+    errorStreak?: number
+    backoffUntil?: Date | string | null
+    leaseUntil: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SlffDraftUpdateInput = {
+    draftId?: IntFieldUpdateOperationsInput | number
+    leagueId?: NullableIntFieldUpdateOperationsInput | number | null
+    season?: NullableIntFieldUpdateOperationsInput | number | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    closeTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listSource?: NullableStringFieldUpdateOperationsInput | string | null
+    teams?: InputJsonValue | InputJsonValue | null
+    pool?: InputJsonValue | InputJsonValue | null
+    single?: SlffDraftUpdatesingleInput | string[]
+    double?: SlffDraftUpdatedoubleInput | string[]
+    picks?: InputJsonValue | InputJsonValue | null
+    current?: InputJsonValue | InputJsonValue | null
+    picksMade?: NullableIntFieldUpdateOperationsInput | number | null
+    picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorStreak?: IntFieldUpdateOperationsInput | number
+    backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    leaseUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffDraftUncheckedUpdateInput = {
+    draftId?: IntFieldUpdateOperationsInput | number
+    leagueId?: NullableIntFieldUpdateOperationsInput | number | null
+    season?: NullableIntFieldUpdateOperationsInput | number | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    closeTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listSource?: NullableStringFieldUpdateOperationsInput | string | null
+    teams?: InputJsonValue | InputJsonValue | null
+    pool?: InputJsonValue | InputJsonValue | null
+    single?: SlffDraftUpdatesingleInput | string[]
+    double?: SlffDraftUpdatedoubleInput | string[]
+    picks?: InputJsonValue | InputJsonValue | null
+    current?: InputJsonValue | InputJsonValue | null
+    picksMade?: NullableIntFieldUpdateOperationsInput | number | null
+    picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorStreak?: IntFieldUpdateOperationsInput | number
+    backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    leaseUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffDraftCreateManyInput = {
+    id?: string
+    draftId: number
+    leagueId?: number | null
+    season?: number | null
+    name?: string | null
+    status?: string | null
+    startTime?: Date | string | null
+    closeTime?: Date | string | null
+    listSource?: string | null
+    teams?: InputJsonValue | null
+    pool?: InputJsonValue | null
+    single?: SlffDraftCreatesingleInput | string[]
+    double?: SlffDraftCreatedoubleInput | string[]
+    picks?: InputJsonValue | null
+    current?: InputJsonValue | null
+    picksMade?: number | null
+    picksTotal?: number | null
+    detailAt?: Date | string | null
+    statusAt?: Date | string | null
+    lastError?: string | null
+    lastErrorAt?: Date | string | null
+    errorStreak?: number
+    backoffUntil?: Date | string | null
+    leaseUntil: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SlffDraftUpdateManyMutationInput = {
+    draftId?: IntFieldUpdateOperationsInput | number
+    leagueId?: NullableIntFieldUpdateOperationsInput | number | null
+    season?: NullableIntFieldUpdateOperationsInput | number | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    closeTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listSource?: NullableStringFieldUpdateOperationsInput | string | null
+    teams?: InputJsonValue | InputJsonValue | null
+    pool?: InputJsonValue | InputJsonValue | null
+    single?: SlffDraftUpdatesingleInput | string[]
+    double?: SlffDraftUpdatedoubleInput | string[]
+    picks?: InputJsonValue | InputJsonValue | null
+    current?: InputJsonValue | InputJsonValue | null
+    picksMade?: NullableIntFieldUpdateOperationsInput | number | null
+    picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorStreak?: IntFieldUpdateOperationsInput | number
+    backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    leaseUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffDraftUncheckedUpdateManyInput = {
+    draftId?: IntFieldUpdateOperationsInput | number
+    leagueId?: NullableIntFieldUpdateOperationsInput | number | null
+    season?: NullableIntFieldUpdateOperationsInput | number | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    closeTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listSource?: NullableStringFieldUpdateOperationsInput | string | null
+    teams?: InputJsonValue | InputJsonValue | null
+    pool?: InputJsonValue | InputJsonValue | null
+    single?: SlffDraftUpdatesingleInput | string[]
+    double?: SlffDraftUpdatedoubleInput | string[]
+    picks?: InputJsonValue | InputJsonValue | null
+    current?: InputJsonValue | InputJsonValue | null
+    picksMade?: NullableIntFieldUpdateOperationsInput | number | null
+    picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    errorStreak?: IntFieldUpdateOperationsInput | number
+    backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    leaseUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffLinkCreateInput = {
+    id?: string
+    scopeKey: string
+    year: number
+    draftId?: number | null
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffLinkUncheckedCreateInput = {
+    id?: string
+    scopeKey: string
+    year: number
+    draftId?: number | null
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffLinkUpdateInput = {
+    scopeKey?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    draftId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffLinkUncheckedUpdateInput = {
+    scopeKey?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    draftId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffLinkCreateManyInput = {
+    id?: string
+    scopeKey: string
+    year: number
+    draftId?: number | null
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffLinkUpdateManyMutationInput = {
+    scopeKey?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    draftId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffLinkUncheckedUpdateManyInput = {
+    scopeKey?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    draftId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffSeasonCreateInput = {
+    id?: string
+    year: number
+    ourTeamId?: number | null
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffSeasonUncheckedCreateInput = {
+    id?: string
+    year: number
+    ourTeamId?: number | null
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffSeasonUpdateInput = {
+    year?: IntFieldUpdateOperationsInput | number
+    ourTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffSeasonUncheckedUpdateInput = {
+    year?: IntFieldUpdateOperationsInput | number
+    ourTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffSeasonCreateManyInput = {
+    id?: string
+    year: number
+    ourTeamId?: number | null
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffSeasonUpdateManyMutationInput = {
+    year?: IntFieldUpdateOperationsInput | number
+    ourTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffSeasonUncheckedUpdateManyInput = {
+    year?: IntFieldUpdateOperationsInput | number
+    ourTeamId?: NullableIntFieldUpdateOperationsInput | number | null
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffCacheCreateInput = {
+    id?: string
+    key: string
+    body: InputJsonValue
+    fetchedAt: Date | string
+  }
+
+  export type SlffCacheUncheckedCreateInput = {
+    id?: string
+    key: string
+    body: InputJsonValue
+    fetchedAt: Date | string
+  }
+
+  export type SlffCacheUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    body?: InputJsonValue | InputJsonValue
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffCacheUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    body?: InputJsonValue | InputJsonValue
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffCacheCreateManyInput = {
+    id?: string
+    key: string
+    body: InputJsonValue
+    fetchedAt: Date | string
+  }
+
+  export type SlffCacheUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    body?: InputJsonValue | InputJsonValue
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffCacheUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    body?: InputJsonValue | InputJsonValue
+    fetchedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type SyncCursorCreateInput = {
     id?: string
     path: string
@@ -30268,6 +35415,238 @@ export namespace Prisma {
   export type DraftSumOrderByAggregateInput = {
     year?: SortOrder
   }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    isSet?: boolean
+  }
+
+  export type SlffDraftCountOrderByAggregateInput = {
+    id?: SortOrder
+    draftId?: SortOrder
+    leagueId?: SortOrder
+    season?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    startTime?: SortOrder
+    closeTime?: SortOrder
+    listSource?: SortOrder
+    teams?: SortOrder
+    pool?: SortOrder
+    single?: SortOrder
+    double?: SortOrder
+    picks?: SortOrder
+    current?: SortOrder
+    picksMade?: SortOrder
+    picksTotal?: SortOrder
+    detailAt?: SortOrder
+    statusAt?: SortOrder
+    lastError?: SortOrder
+    lastErrorAt?: SortOrder
+    errorStreak?: SortOrder
+    backoffUntil?: SortOrder
+    leaseUntil?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffDraftAvgOrderByAggregateInput = {
+    draftId?: SortOrder
+    leagueId?: SortOrder
+    season?: SortOrder
+    picksMade?: SortOrder
+    picksTotal?: SortOrder
+    errorStreak?: SortOrder
+  }
+
+  export type SlffDraftMaxOrderByAggregateInput = {
+    id?: SortOrder
+    draftId?: SortOrder
+    leagueId?: SortOrder
+    season?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    startTime?: SortOrder
+    closeTime?: SortOrder
+    listSource?: SortOrder
+    picksMade?: SortOrder
+    picksTotal?: SortOrder
+    detailAt?: SortOrder
+    statusAt?: SortOrder
+    lastError?: SortOrder
+    lastErrorAt?: SortOrder
+    errorStreak?: SortOrder
+    backoffUntil?: SortOrder
+    leaseUntil?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffDraftMinOrderByAggregateInput = {
+    id?: SortOrder
+    draftId?: SortOrder
+    leagueId?: SortOrder
+    season?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    startTime?: SortOrder
+    closeTime?: SortOrder
+    listSource?: SortOrder
+    picksMade?: SortOrder
+    picksTotal?: SortOrder
+    detailAt?: SortOrder
+    statusAt?: SortOrder
+    lastError?: SortOrder
+    lastErrorAt?: SortOrder
+    errorStreak?: SortOrder
+    backoffUntil?: SortOrder
+    leaseUntil?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffDraftSumOrderByAggregateInput = {
+    draftId?: SortOrder
+    leagueId?: SortOrder
+    season?: SortOrder
+    picksMade?: SortOrder
+    picksTotal?: SortOrder
+    errorStreak?: SortOrder
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
+    isSet?: boolean
+  }
+
+  export type SlffLinkCountOrderByAggregateInput = {
+    id?: SortOrder
+    scopeKey?: SortOrder
+    year?: SortOrder
+    draftId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffLinkAvgOrderByAggregateInput = {
+    year?: SortOrder
+    draftId?: SortOrder
+  }
+
+  export type SlffLinkMaxOrderByAggregateInput = {
+    id?: SortOrder
+    scopeKey?: SortOrder
+    year?: SortOrder
+    draftId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffLinkMinOrderByAggregateInput = {
+    id?: SortOrder
+    scopeKey?: SortOrder
+    year?: SortOrder
+    draftId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffLinkSumOrderByAggregateInput = {
+    year?: SortOrder
+    draftId?: SortOrder
+  }
+
+  export type SlffSeasonCountOrderByAggregateInput = {
+    id?: SortOrder
+    year?: SortOrder
+    ourTeamId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffSeasonAvgOrderByAggregateInput = {
+    year?: SortOrder
+    ourTeamId?: SortOrder
+  }
+
+  export type SlffSeasonMaxOrderByAggregateInput = {
+    id?: SortOrder
+    year?: SortOrder
+    ourTeamId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffSeasonMinOrderByAggregateInput = {
+    id?: SortOrder
+    year?: SortOrder
+    ourTeamId?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffSeasonSumOrderByAggregateInput = {
+    year?: SortOrder
+    ourTeamId?: SortOrder
+  }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+  }
+
+  export type SlffCacheCountOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    body?: SortOrder
+    fetchedAt?: SortOrder
+  }
+
+  export type SlffCacheMaxOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    fetchedAt?: SortOrder
+  }
+
+  export type SlffCacheMinOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    fetchedAt?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
+  }
 
   export type SyncCursorCountOrderByAggregateInput = {
     id?: SortOrder
@@ -30906,6 +36285,24 @@ export namespace Prisma {
     push?: string | string[]
   }
 
+  export type SlffDraftCreatesingleInput = {
+    set: string[]
+  }
+
+  export type SlffDraftCreatedoubleInput = {
+    set: string[]
+  }
+
+  export type SlffDraftUpdatesingleInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type SlffDraftUpdatedoubleInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
   export type TeamEventResultCreateopponentsInput = {
     set: number[]
   }
@@ -31195,6 +36592,29 @@ export namespace Prisma {
     awardType?: IntFilter<"AwardEntry"> | number
     name?: StringFilter<"AwardEntry"> | string
     year?: IntFilter<"AwardEntry"> | number
+  }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    isSet?: boolean
+  }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
   }
 
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {

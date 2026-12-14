@@ -273,6 +273,58 @@ exports.Prisma.DraftScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SlffDraftScalarFieldEnum = {
+  id: 'id',
+  draftId: 'draftId',
+  leagueId: 'leagueId',
+  season: 'season',
+  name: 'name',
+  status: 'status',
+  startTime: 'startTime',
+  closeTime: 'closeTime',
+  listSource: 'listSource',
+  teams: 'teams',
+  pool: 'pool',
+  single: 'single',
+  double: 'double',
+  picks: 'picks',
+  current: 'current',
+  picksMade: 'picksMade',
+  picksTotal: 'picksTotal',
+  detailAt: 'detailAt',
+  statusAt: 'statusAt',
+  lastError: 'lastError',
+  lastErrorAt: 'lastErrorAt',
+  errorStreak: 'errorStreak',
+  backoffUntil: 'backoffUntil',
+  leaseUntil: 'leaseUntil',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SlffLinkScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  year: 'year',
+  draftId: 'draftId',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SlffSeasonScalarFieldEnum = {
+  id: 'id',
+  year: 'year',
+  ourTeamId: 'ourTeamId',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SlffCacheScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  body: 'body',
+  fetchedAt: 'fetchedAt'
+};
+
 exports.Prisma.SyncCursorScalarFieldEnum = {
   id: 'id',
   path: 'path',
@@ -369,6 +421,10 @@ exports.Prisma.ModelName = {
   CronLock: 'CronLock',
   Pick: 'Pick',
   Draft: 'Draft',
+  SlffDraft: 'SlffDraft',
+  SlffLink: 'SlffLink',
+  SlffSeason: 'SlffSeason',
+  SlffCache: 'SlffCache',
   SyncCursor: 'SyncCursor',
   Rating: 'Rating',
   TeamEventResult: 'TeamEventResult',

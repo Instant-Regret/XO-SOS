@@ -4,7 +4,13 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 
 import { ColHeader } from "./col-header";
-import { AwardsCell, PickPill, StarRating, TeamMark } from "./primitives";
+import {
+  AwardsCell,
+  PickPill,
+  SlffPickPill,
+  StarRating,
+  TeamMark,
+} from "./primitives";
 import type { ExtraColumn, Filters, Sort, TeamView } from "./types";
 
 // Extra-column cell text. XROBOT/XAWARDS are the predicted (or full-season)
@@ -40,6 +46,20 @@ function playsTitle(t: TeamView): string {
   return `Two-play: ${first}, ${second}${extra}`;
 }
 
+// Whether SLFF's 1/2-play list for the linked draft disagrees with the
+// registrations (the board always scores from the registrations).
+function slffPlaysDiffers(t: TeamView): boolean {
+  if (t.slffPlays == null) return false;
+  return t.slffPlays !== Math.min(t.plays, 2);
+}
+
+function slffPlaysNote(t: TeamView): string {
+  if (!slffPlaysDiffers(t)) return "";
+  const said =
+    t.slffPlays === 0 ? "isn't on SLFF's 1-play or 2-play list" : `is ${t.slffPlays}-play on SLFF's list`;
+  return `\n⚠ ${t.name} ${said}; the board follows the registrations.`;
+}
+
 export function Leaderboard({
   teams,
   allTeams,
@@ -52,6 +72,7 @@ export function Leaderboard({
   onSetStars,
   emptyMessage,
   canPick,
+  draftLinked = false,
   pinnedTeams,
   colorByTeam,
   onTogglePin,
@@ -71,6 +92,8 @@ export function Leaderboard({
   // Picks are editable only on a region board; elsewhere the column is a
   // read-only list of owners.
   canPick: boolean;
+  // A linked SLFF draft adds a "Not in draft" filter.
+  draftLinked?: boolean;
   // Pinning teams here drives the schedule's per-team highlight/colors.
   pinnedTeams: Set<number>;
   colorByTeam: Map<number, string>;
@@ -327,6 +350,7 @@ export function Leaderboard({
                           ["available", "Available"],
                           ["ours", "Our picks"],
                           ["taken", "Taken"],
+                          ...(draftLinked ? ([["out", "Not in draft"]] as const) : []),
                         ] as const
                       ).map(([v, label]) => (
                         <button
@@ -382,7 +406,7 @@ export function Leaderboard({
           return (
             <div
               key={t._id}
-              className={`row${isPinned ? " row-pinned" : ""}`}
+              className={`row${isPinned ? " row-pinned" : ""}${t.pickStatus === "out" ? " row-out" : ""}`}
               style={
                 isPinned
                   ? ({ "--pin": pinColor } as React.CSSProperties)
@@ -406,7 +430,7 @@ export function Leaderboard({
               <div className="col-region">
                 <span className="region-chip">{t.region}</span>
               </div>
-              <div className="col-plays" title={playsTitle(t)}>
+              <div className="col-plays" title={playsTitle(t) + slffPlaysNote(t)}>
                 {t.plays === 0 ? (
                   <span className="owners-empty">—</span>
                 ) : (
@@ -415,6 +439,9 @@ export function Leaderboard({
                   >
                     {Math.min(t.plays, 2)}
                   </span>
+                )}
+                {slffPlaysDiffers(t) && (
+                  <span className="plays-diff">S{t.slffPlays === 0 ? "–" : t.slffPlays}</span>
                 )}
               </div>
               <div
@@ -453,7 +480,13 @@ export function Leaderboard({
                 />
               </div>
               <div className="col-pick">
-                {canPick ? (
+                {t.pickSource === "slff" ? (
+                  <SlffPickPill
+                    status={t.pickStatus}
+                    pickedBy={t.pickedBy}
+                    title={t.pickTitle}
+                  />
+                ) : canPick ? (
                   <PickPill
                     status={t.pickStatus}
                     pickedBy={t.pickedBy}

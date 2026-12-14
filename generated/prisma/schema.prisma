@@ -238,6 +238,68 @@ model Draft {
   updatedAt DateTime @updatedAt
 }
 
+// ---- SLFF draft site (slff.brennanbibic.com) ----
+
+// Snapshot of one SLFF draft, shared by every scout. Boards read this instead
+// of calling SLFF, and it is refreshed at most once per window (15–60s while
+// the draft is live, depending on how far away our next pick is), so the
+// number of SLFF calls doesn't grow with the number of people watching.
+model SlffDraft {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  draftId      Int       @unique
+  leagueId     Int?
+  season       Int?
+  name         String?
+  status       String? // Scheduled | Open | In Progress | Closed | Finalized
+  startTime    DateTime? // real UTC (SLFF's draft times are Eastern despite the "Z")
+  closeTime    DateTime?
+  listSource   String? // team_list_source kind: "custom", "district.FIN", "event.NEWTON"…
+  teams        Json? // [{ teamId, slot, short, name }]
+  pool         Json? // [{ n: "4400", score: 201 | null }] — every FRC team in the draft
+  single       String[]  @default([]) // custom lists only: 1-play teams per SLFF
+  double       String[]  @default([]) // custom lists only: 2-play teams per SLFF
+  picks        Json? // [{ no, n, teamId, round }] in draft order
+  current      Json? // { teamId, short, round, pickNumber, deadline } or null
+  picksMade    Int?
+  picksTotal   Int?
+  detailAt     DateTime? // last full /drafts/{id} fetch
+  statusAt     DateTime? // last /draft-status/{id} fetch
+  lastError    String?
+  lastErrorAt  DateTime?
+  errorStreak  Int       @default(0)
+  backoffUntil DateTime? // after a 429 / 500, don't call SLFF before this
+  leaseUntil   DateTime // one refresh at a time across serverless instances
+  updatedAt    DateTime  @updatedAt
+}
+
+// Which SLFF draft a board (scopeKey = districtKey / eventKey) follows.
+// draftId null = deliberately not linked (turns off the name auto-match).
+model SlffLink {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  scopeKey  String   @unique
+  year      Int
+  draftId   Int?
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+// Our fantasy team in a season's SLFF league (team ids are per league).
+model SlffSeason {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  year      Int      @unique
+  ourTeamId Int?
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+// Small cached SLFF responses (league list, a season's draft list).
+model SlffCache {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique
+  body      Json
+  fetchedAt DateTime
+}
+
 // Stores the TBA ETag per request path so the next sync can send
 // If-None-Match and skip unchanged endpoints (304 Not Modified).
 model SyncCursor {
