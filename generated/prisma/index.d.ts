@@ -9101,6 +9101,8 @@ export namespace Prisma {
     year: number | null
     week: number | null
     fieldStrength: number | null
+    fieldRobot: number | null
+    fieldAwards: number | null
   }
 
   export type EventSumAggregateOutputType = {
@@ -9108,6 +9110,8 @@ export namespace Prisma {
     year: number | null
     week: number | null
     fieldStrength: number | null
+    fieldRobot: number | null
+    fieldAwards: number | null
   }
 
   export type EventMinAggregateOutputType = {
@@ -9122,6 +9126,8 @@ export namespace Prisma {
     endDate: string | null
     districtKey: string | null
     fieldStrength: number | null
+    fieldRobot: number | null
+    fieldAwards: number | null
     updatedAt: Date | null
   }
 
@@ -9137,6 +9143,8 @@ export namespace Prisma {
     endDate: string | null
     districtKey: string | null
     fieldStrength: number | null
+    fieldRobot: number | null
+    fieldAwards: number | null
     updatedAt: Date | null
   }
 
@@ -9152,6 +9160,8 @@ export namespace Prisma {
     endDate: number
     districtKey: number
     fieldStrength: number
+    fieldRobot: number
+    fieldAwards: number
     updatedAt: number
     _all: number
   }
@@ -9162,6 +9172,8 @@ export namespace Prisma {
     year?: true
     week?: true
     fieldStrength?: true
+    fieldRobot?: true
+    fieldAwards?: true
   }
 
   export type EventSumAggregateInputType = {
@@ -9169,6 +9181,8 @@ export namespace Prisma {
     year?: true
     week?: true
     fieldStrength?: true
+    fieldRobot?: true
+    fieldAwards?: true
   }
 
   export type EventMinAggregateInputType = {
@@ -9183,6 +9197,8 @@ export namespace Prisma {
     endDate?: true
     districtKey?: true
     fieldStrength?: true
+    fieldRobot?: true
+    fieldAwards?: true
     updatedAt?: true
   }
 
@@ -9198,6 +9214,8 @@ export namespace Prisma {
     endDate?: true
     districtKey?: true
     fieldStrength?: true
+    fieldRobot?: true
+    fieldAwards?: true
     updatedAt?: true
   }
 
@@ -9213,6 +9231,8 @@ export namespace Prisma {
     endDate?: true
     districtKey?: true
     fieldStrength?: true
+    fieldRobot?: true
+    fieldAwards?: true
     updatedAt?: true
     _all?: true
   }
@@ -9315,6 +9335,8 @@ export namespace Prisma {
     endDate: string | null
     districtKey: string | null
     fieldStrength: number | null
+    fieldRobot: number | null
+    fieldAwards: number | null
     updatedAt: Date
     _count: EventCountAggregateOutputType | null
     _avg: EventAvgAggregateOutputType | null
@@ -9349,6 +9371,8 @@ export namespace Prisma {
     endDate?: boolean
     districtKey?: boolean
     fieldStrength?: boolean
+    fieldRobot?: boolean
+    fieldAwards?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["event"]>
 
@@ -9366,10 +9390,12 @@ export namespace Prisma {
     endDate?: boolean
     districtKey?: boolean
     fieldStrength?: boolean
+    fieldRobot?: boolean
+    fieldAwards?: boolean
     updatedAt?: boolean
   }
 
-  export type EventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "eventType" | "eventTypeString" | "year" | "week" | "startDate" | "endDate" | "districtKey" | "fieldStrength" | "updatedAt", ExtArgs["result"]["event"]>
+  export type EventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "eventType" | "eventTypeString" | "year" | "week" | "startDate" | "endDate" | "districtKey" | "fieldStrength" | "fieldRobot" | "fieldAwards" | "updatedAt", ExtArgs["result"]["event"]>
 
   export type $EventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Event"
@@ -9386,6 +9412,8 @@ export namespace Prisma {
       endDate: string | null
       districtKey: string | null
       fieldStrength: number | null
+      fieldRobot: number | null
+      fieldAwards: number | null
       updatedAt: Date
     }, ExtArgs["result"]["event"]>
     composites: {}
@@ -9790,6 +9818,8 @@ export namespace Prisma {
     readonly endDate: FieldRef<"Event", 'String'>
     readonly districtKey: FieldRef<"Event", 'String'>
     readonly fieldStrength: FieldRef<"Event", 'Float'>
+    readonly fieldRobot: FieldRef<"Event", 'Float'>
+    readonly fieldAwards: FieldRef<"Event", 'Float'>
     readonly updatedAt: FieldRef<"Event", 'DateTime'>
   }
     
@@ -26099,6 +26129,8 @@ export namespace Prisma {
     endDate: 'endDate',
     districtKey: 'districtKey',
     fieldStrength: 'fieldStrength',
+    fieldRobot: 'fieldRobot',
+    fieldAwards: 'fieldAwards',
     updatedAt: 'updatedAt'
   };
 
@@ -26774,6 +26806,8 @@ export namespace Prisma {
     endDate?: StringNullableFilter<"Event"> | string | null
     districtKey?: StringNullableFilter<"Event"> | string | null
     fieldStrength?: FloatNullableFilter<"Event"> | number | null
+    fieldRobot?: FloatNullableFilter<"Event"> | number | null
+    fieldAwards?: FloatNullableFilter<"Event"> | number | null
     updatedAt?: DateTimeFilter<"Event"> | Date | string
   }
 
@@ -26789,6 +26823,8 @@ export namespace Prisma {
     endDate?: SortOrder
     districtKey?: SortOrder
     fieldStrength?: SortOrder
+    fieldRobot?: SortOrder
+    fieldAwards?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -26807,6 +26843,8 @@ export namespace Prisma {
     endDate?: StringNullableFilter<"Event"> | string | null
     districtKey?: StringNullableFilter<"Event"> | string | null
     fieldStrength?: FloatNullableFilter<"Event"> | number | null
+    fieldRobot?: FloatNullableFilter<"Event"> | number | null
+    fieldAwards?: FloatNullableFilter<"Event"> | number | null
     updatedAt?: DateTimeFilter<"Event"> | Date | string
   }, "id" | "key">
 
@@ -26822,6 +26860,8 @@ export namespace Prisma {
     endDate?: SortOrder
     districtKey?: SortOrder
     fieldStrength?: SortOrder
+    fieldRobot?: SortOrder
+    fieldAwards?: SortOrder
     updatedAt?: SortOrder
     _count?: EventCountOrderByAggregateInput
     _avg?: EventAvgOrderByAggregateInput
@@ -26845,6 +26885,8 @@ export namespace Prisma {
     endDate?: StringNullableWithAggregatesFilter<"Event"> | string | null
     districtKey?: StringNullableWithAggregatesFilter<"Event"> | string | null
     fieldStrength?: FloatNullableWithAggregatesFilter<"Event"> | number | null
+    fieldRobot?: FloatNullableWithAggregatesFilter<"Event"> | number | null
+    fieldAwards?: FloatNullableWithAggregatesFilter<"Event"> | number | null
     updatedAt?: DateTimeWithAggregatesFilter<"Event"> | Date | string
   }
 
@@ -28236,6 +28278,8 @@ export namespace Prisma {
     endDate?: string | null
     districtKey?: string | null
     fieldStrength?: number | null
+    fieldRobot?: number | null
+    fieldAwards?: number | null
     updatedAt?: Date | string
   }
 
@@ -28251,6 +28295,8 @@ export namespace Prisma {
     endDate?: string | null
     districtKey?: string | null
     fieldStrength?: number | null
+    fieldRobot?: number | null
+    fieldAwards?: number | null
     updatedAt?: Date | string
   }
 
@@ -28265,6 +28311,8 @@ export namespace Prisma {
     endDate?: NullableStringFieldUpdateOperationsInput | string | null
     districtKey?: NullableStringFieldUpdateOperationsInput | string | null
     fieldStrength?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldRobot?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldAwards?: NullableFloatFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -28279,6 +28327,8 @@ export namespace Prisma {
     endDate?: NullableStringFieldUpdateOperationsInput | string | null
     districtKey?: NullableStringFieldUpdateOperationsInput | string | null
     fieldStrength?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldRobot?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldAwards?: NullableFloatFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -28294,6 +28344,8 @@ export namespace Prisma {
     endDate?: string | null
     districtKey?: string | null
     fieldStrength?: number | null
+    fieldRobot?: number | null
+    fieldAwards?: number | null
     updatedAt?: Date | string
   }
 
@@ -28308,6 +28360,8 @@ export namespace Prisma {
     endDate?: NullableStringFieldUpdateOperationsInput | string | null
     districtKey?: NullableStringFieldUpdateOperationsInput | string | null
     fieldStrength?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldRobot?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldAwards?: NullableFloatFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -28322,6 +28376,8 @@ export namespace Prisma {
     endDate?: NullableStringFieldUpdateOperationsInput | string | null
     districtKey?: NullableStringFieldUpdateOperationsInput | string | null
     fieldStrength?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldRobot?: NullableFloatFieldUpdateOperationsInput | number | null
+    fieldAwards?: NullableFloatFieldUpdateOperationsInput | number | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -29795,6 +29851,8 @@ export namespace Prisma {
     endDate?: SortOrder
     districtKey?: SortOrder
     fieldStrength?: SortOrder
+    fieldRobot?: SortOrder
+    fieldAwards?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -29803,6 +29861,8 @@ export namespace Prisma {
     year?: SortOrder
     week?: SortOrder
     fieldStrength?: SortOrder
+    fieldRobot?: SortOrder
+    fieldAwards?: SortOrder
   }
 
   export type EventMaxOrderByAggregateInput = {
@@ -29817,6 +29877,8 @@ export namespace Prisma {
     endDate?: SortOrder
     districtKey?: SortOrder
     fieldStrength?: SortOrder
+    fieldRobot?: SortOrder
+    fieldAwards?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -29832,6 +29894,8 @@ export namespace Prisma {
     endDate?: SortOrder
     districtKey?: SortOrder
     fieldStrength?: SortOrder
+    fieldRobot?: SortOrder
+    fieldAwards?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -29840,6 +29904,8 @@ export namespace Prisma {
     year?: SortOrder
     week?: SortOrder
     fieldStrength?: SortOrder
+    fieldRobot?: SortOrder
+    fieldAwards?: SortOrder
   }
 
   export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {

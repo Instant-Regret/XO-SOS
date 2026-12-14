@@ -12,7 +12,7 @@ export type Filters = {
 export type Sort = { key: string; dir: "asc" | "desc" };
 
 export type ExtraColumn =
-  | { key: "xrobot" | "xawards" | "xsos"; label: string; year?: undefined }
+  | { key: "xrobot" | "xawards" | "xsosr" | "xsosa"; label: string; year?: undefined }
   | { key: `y${number}`; label: string; year: number };
 
 export type DistrictLite = {
@@ -46,7 +46,10 @@ export type TeamView = {
   xVal: number; // XVAL (pred on std boards, full-season value on champs), 0 if none
   xRobot: number; // XROBOT column
   xAwards: number; // XAWARDS column
-  xsos: number | null; // strength-of-schedule percentile (0-100), null if unknown
+  // Schedule strength vs the board's other events, in predicted points: robot
+  // (XROBOT) and awards (XAWARDS). + = tougher fields. null if unknown.
+  xsosRobot: number | null;
+  xsosAwards: number | null;
   yearVals: Record<number, number | null>; // raw XVAL per season for the year columns
   // Per-column calculation strings, shown as tooltips in debug mode.
   debug?: {
@@ -54,7 +57,8 @@ export type TeamView = {
     xrobot: string;
     xawards: string;
     xval: string;
-    xsos: string;
+    xsosRobot: string;
+    xsosAwards: string;
     yearVals: Record<number, string>;
   };
   epa: number; // from TeamEpa for the selected year, 0 if missing

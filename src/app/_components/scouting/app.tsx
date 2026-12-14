@@ -30,7 +30,8 @@ function buildExtraColumns(selectedYear: number): ExtraColumn[] {
   return [
     { key: "xrobot", label: "XROBOT" },
     { key: "xawards", label: "XAWARDS" },
-    { key: "xsos", label: "XSOS" },
+    { key: "xsosr", label: "XSOS R" },
+    { key: "xsosa", label: "XSOS A" },
     ...years.map(
       (y) =>
         ({
@@ -405,7 +406,8 @@ function ScoutingBoard() {
             xval: number;
             xrobot: number;
             xawards: number;
-            xsos: number | null;
+            xsosRobot: number | null;
+            xsosAwards: number | null;
             yearVals: Record<number, number | null>;
             debug?: TeamView["debug"];
           }
@@ -415,7 +417,8 @@ function ScoutingBoard() {
       xVal: score?.xval ?? 0,
       xRobot: score?.xrobot ?? 0,
       xAwards: score?.xawards ?? 0,
-      xsos: score?.xsos ?? null,
+      xsosRobot: score?.xsosRobot ?? null,
+      xsosAwards: score?.xsosAwards ?? null,
       yearVals: score?.yearVals ?? {},
       debug: score?.debug,
     });
@@ -526,8 +529,10 @@ function ScoutingBoard() {
         return t.xRobot;
       case "xawards":
         return t.xAwards;
-      case "xsos":
-        return t.xsos ?? -Infinity;
+      case "xsosr":
+        return t.xsosRobot ?? -Infinity;
+      case "xsosa":
+        return t.xsosAwards ?? -Infinity;
       default:
         if (/^y\d{4}$/.test(key)) {
           return t.yearVals[Number(key.slice(1))] ?? -Infinity;
