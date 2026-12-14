@@ -454,7 +454,8 @@ export function SlffCallsControl() {
       title={
         `Calls to the SLFF draft site, for the whole site.\n` +
         `Today (Eastern): ${c?.callsToday ?? "…"} · all time: ${c?.callsTotal ?? "…"}` +
-        `${changed}\nOff = no board calls SLFF; they keep their last snapshot.`
+        `${changed}\nON (green, knob right) = boards check SLFF on their plan.` +
+        `\nOFF (gray, knob left) = no board calls SLFF; they keep their last snapshot.`
       }
     >
       <span className="slff-ctl-k">SLFF</span>
@@ -469,6 +470,9 @@ export function SlffCallsControl() {
       >
         <span className="slff-knob" />
       </button>
+      <span className={`slff-ctl-state${on ? " slff-ctl-state-on" : ""}`}>
+        {on ? "ON" : "OFF"}
+      </span>
       <span className="slff-ctl-count">
         {c ? c.callsToday : "…"}
         <span className="slff-ctl-dim"> today</span>

@@ -1849,6 +1849,14 @@ body {
 .slff-switch-on .slff-knob {
   transform: translateX(12px);
 }
+.slff-ctl-state {
+  min-width: 22px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+.slff-ctl-state-on {
+  color: var(--ok);
+}
 .slff-ctl-count {
   color: var(--ink-2);
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
