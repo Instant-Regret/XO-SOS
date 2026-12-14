@@ -561,15 +561,16 @@ function lastPickOfNight(doc: SlffDraft, pickNo: number, n: number) {
 
 // ---- When to check SLFF next ----
 //
-// The goal is as few SLFF calls as possible (~20 a draft night). Every
-// /draft-status call returns all picks so far, so each check catches up on
-// everything since the last one. The plan, worked out from the last snapshot:
+// The goal is as few SLFF calls as possible. Every /draft-status call returns
+// all picks so far, so one check catches up on every pick since the last one
+// (that's the batching). The plan, worked out from the last snapshot:
 //   - first look: the full draft, once
 //   - each draft night: one check just after it starts
 //   - our pick more than 2 away: one check at the latest time the pick 2
 //     before ours can start (current deadline + a full timer per pick between)
-//   - our pick 2 away: one check when the current pick's timer runs out
-//   - the pick right before ours: every 15s (SLFF's suggested rate)
+//   - our pick 1 or 2 away: one check when the current pick's timer runs out,
+//     so at most one call per pick (early picks are caught by the same call;
+//     if the pick before ours ends early, Refresh shows it straight away)
 //   - on and after our pick: nothing; plan the next step from our deadline
 //   - Closed / Finalized: never (Refresh still works)
 // A plan only fires while someone has the board open.
@@ -580,7 +581,6 @@ const NIGHT_START_DELAY = 5 * SEC;
 // the first few minutes of the night instead of waiting for the next night.
 const START_RETRY = 30 * SEC;
 const START_RETRY_WINDOW = 5 * MIN;
-const PRE_PICK_POLL = 15 * SEC;
 const MIN_AUTO_GAP = 15 * SEC;
 const STALE_RETRY = MIN; // SLFF still shows an expired timer
 const REUSE_WINDOW = 15 * SEC; // Refresh reuses a check this recent
@@ -625,13 +625,7 @@ function planAroundOurPicks(doc: SlffDraft, ourTeamId: number | null): CheckPlan
   const o = nextOurs(c);
   if (o == null) return null;
   const away = o - c;
-  if (away === 1) {
-    return {
-      at: new Date((doc.statusAt?.getTime() ?? 0) + PRE_PICK_POLL),
-      reason: `Pick right before ours (#${o}): checking every 15s`,
-    };
-  }
-  if (away === 2) {
+  if (away <= 2) {
     return { at: new Date(deadline + 2 * SEC), reason: `When pick #${c}'s timer runs out (we're #${o})` };
   }
   const target = o - 2;

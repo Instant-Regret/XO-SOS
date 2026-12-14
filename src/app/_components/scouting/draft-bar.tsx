@@ -10,10 +10,10 @@ import type { TeamView } from "./types";
 // Live link between a board and its draft on the SLFF draft site.
 //
 // The board polls our server, never SLFF. The server answers from one shared
-// snapshot and only calls SLFF when its check plan says so (~20 calls a draft
-// night: each night's start, the latest time the pick 2 before ours can start,
-// the timer running out when we're 2 away, every 15s during the pick right
-// before ours, nothing on or after our pick). Between checks the board can be
+// snapshot and only calls SLFF when its check plan says so: each night's
+// start, the latest time the pick 2 before ours can start, then once when
+// each of the 2 picks before ours times out, nothing on or after our pick.
+// Each check returns every pick so far, so it batches. Between checks the board can be
 // behind if people pick early; Refresh does exactly one check (or reuses one
 // from the last 15s). SLFF is only called while someone has the board open.
 
