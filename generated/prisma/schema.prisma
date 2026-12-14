@@ -173,10 +173,13 @@ type AvatarEntry {
 // One document per team holding avatar bytes per year. Stored inline so the
 // leaderboard query can return rows + avatars in a single round-trip.
 model TeamAvatar {
-  id         String        @id @default(auto()) @map("_id") @db.ObjectId
-  teamNumber Int           @unique
-  avatars    AvatarEntry[]
-  updatedAt  DateTime      @updatedAt
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  teamNumber    Int           @unique
+  avatars       AvatarEntry[]
+  // Last time TBA had no avatar for this team (asked by /api/avatar). While
+  // recent, boards show the number tile without requesting the avatar.
+  noneCheckedAt DateTime?
+  updatedAt     DateTime      @updatedAt
 }
 
 type AwardEntry {

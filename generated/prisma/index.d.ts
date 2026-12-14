@@ -15531,18 +15531,21 @@ export namespace Prisma {
   export type TeamAvatarMinAggregateOutputType = {
     id: string | null
     teamNumber: number | null
+    noneCheckedAt: Date | null
     updatedAt: Date | null
   }
 
   export type TeamAvatarMaxAggregateOutputType = {
     id: string | null
     teamNumber: number | null
+    noneCheckedAt: Date | null
     updatedAt: Date | null
   }
 
   export type TeamAvatarCountAggregateOutputType = {
     id: number
     teamNumber: number
+    noneCheckedAt: number
     updatedAt: number
     _all: number
   }
@@ -15559,18 +15562,21 @@ export namespace Prisma {
   export type TeamAvatarMinAggregateInputType = {
     id?: true
     teamNumber?: true
+    noneCheckedAt?: true
     updatedAt?: true
   }
 
   export type TeamAvatarMaxAggregateInputType = {
     id?: true
     teamNumber?: true
+    noneCheckedAt?: true
     updatedAt?: true
   }
 
   export type TeamAvatarCountAggregateInputType = {
     id?: true
     teamNumber?: true
+    noneCheckedAt?: true
     updatedAt?: true
     _all?: true
   }
@@ -15664,6 +15670,7 @@ export namespace Prisma {
   export type TeamAvatarGroupByOutputType = {
     id: string
     teamNumber: number
+    noneCheckedAt: Date | null
     updatedAt: Date
     _count: TeamAvatarCountAggregateOutputType | null
     _avg: TeamAvatarAvgAggregateOutputType | null
@@ -15690,6 +15697,7 @@ export namespace Prisma {
     id?: boolean
     teamNumber?: boolean
     avatars?: boolean | AvatarEntryDefaultArgs<ExtArgs>
+    noneCheckedAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["teamAvatar"]>
 
@@ -15698,10 +15706,11 @@ export namespace Prisma {
   export type TeamAvatarSelectScalar = {
     id?: boolean
     teamNumber?: boolean
+    noneCheckedAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TeamAvatarOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "teamNumber" | "avatars" | "updatedAt", ExtArgs["result"]["teamAvatar"]>
+  export type TeamAvatarOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "teamNumber" | "avatars" | "noneCheckedAt" | "updatedAt", ExtArgs["result"]["teamAvatar"]>
   export type TeamAvatarInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $TeamAvatarPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15710,6 +15719,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       teamNumber: number
+      noneCheckedAt: Date | null
       updatedAt: Date
     }, ExtArgs["result"]["teamAvatar"]>
     composites: {
@@ -16107,6 +16117,7 @@ export namespace Prisma {
   interface TeamAvatarFieldRefs {
     readonly id: FieldRef<"TeamAvatar", 'String'>
     readonly teamNumber: FieldRef<"TeamAvatar", 'Int'>
+    readonly noneCheckedAt: FieldRef<"TeamAvatar", 'DateTime'>
     readonly updatedAt: FieldRef<"TeamAvatar", 'DateTime'>
   }
     
@@ -31779,6 +31790,7 @@ export namespace Prisma {
   export const TeamAvatarScalarFieldEnum: {
     id: 'id',
     teamNumber: 'teamNumber',
+    noneCheckedAt: 'noneCheckedAt',
     updatedAt: 'updatedAt'
   };
 
@@ -32860,6 +32872,7 @@ export namespace Prisma {
     id?: StringFilter<"TeamAvatar"> | string
     teamNumber?: IntFilter<"TeamAvatar"> | number
     avatars?: AvatarEntryCompositeListFilter | AvatarEntryObjectEqualityInput[]
+    noneCheckedAt?: DateTimeNullableFilter<"TeamAvatar"> | Date | string | null
     updatedAt?: DateTimeFilter<"TeamAvatar"> | Date | string
   }
 
@@ -32867,6 +32880,7 @@ export namespace Prisma {
     id?: SortOrder
     teamNumber?: SortOrder
     avatars?: AvatarEntryOrderByCompositeAggregateInput
+    noneCheckedAt?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -32877,12 +32891,14 @@ export namespace Prisma {
     OR?: TeamAvatarWhereInput[]
     NOT?: TeamAvatarWhereInput | TeamAvatarWhereInput[]
     avatars?: AvatarEntryCompositeListFilter | AvatarEntryObjectEqualityInput[]
+    noneCheckedAt?: DateTimeNullableFilter<"TeamAvatar"> | Date | string | null
     updatedAt?: DateTimeFilter<"TeamAvatar"> | Date | string
   }, "id" | "teamNumber">
 
   export type TeamAvatarOrderByWithAggregationInput = {
     id?: SortOrder
     teamNumber?: SortOrder
+    noneCheckedAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TeamAvatarCountOrderByAggregateInput
     _avg?: TeamAvatarAvgOrderByAggregateInput
@@ -32897,6 +32913,7 @@ export namespace Prisma {
     NOT?: TeamAvatarScalarWhereWithAggregatesInput | TeamAvatarScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"TeamAvatar"> | string
     teamNumber?: IntWithAggregatesFilter<"TeamAvatar"> | number
+    noneCheckedAt?: DateTimeNullableWithAggregatesFilter<"TeamAvatar"> | Date | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"TeamAvatar"> | Date | string
   }
 
@@ -34759,6 +34776,7 @@ export namespace Prisma {
     id?: string
     teamNumber: number
     avatars?: XOR<AvatarEntryListCreateEnvelopeInput, AvatarEntryCreateInput> | AvatarEntryCreateInput[]
+    noneCheckedAt?: Date | string | null
     updatedAt?: Date | string
   }
 
@@ -34766,18 +34784,21 @@ export namespace Prisma {
     id?: string
     teamNumber: number
     avatars?: XOR<AvatarEntryListCreateEnvelopeInput, AvatarEntryCreateInput> | AvatarEntryCreateInput[]
+    noneCheckedAt?: Date | string | null
     updatedAt?: Date | string
   }
 
   export type TeamAvatarUpdateInput = {
     teamNumber?: IntFieldUpdateOperationsInput | number
     avatars?: XOR<AvatarEntryListUpdateEnvelopeInput, AvatarEntryCreateInput> | AvatarEntryCreateInput[]
+    noneCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TeamAvatarUncheckedUpdateInput = {
     teamNumber?: IntFieldUpdateOperationsInput | number
     avatars?: XOR<AvatarEntryListUpdateEnvelopeInput, AvatarEntryCreateInput> | AvatarEntryCreateInput[]
+    noneCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -34785,18 +34806,21 @@ export namespace Prisma {
     id?: string
     teamNumber: number
     avatars?: XOR<AvatarEntryListCreateEnvelopeInput, AvatarEntryCreateInput> | AvatarEntryCreateInput[]
+    noneCheckedAt?: Date | string | null
     updatedAt?: Date | string
   }
 
   export type TeamAvatarUpdateManyMutationInput = {
     teamNumber?: IntFieldUpdateOperationsInput | number
     avatars?: XOR<AvatarEntryListUpdateEnvelopeInput, AvatarEntryCreateInput> | AvatarEntryCreateInput[]
+    noneCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TeamAvatarUncheckedUpdateManyInput = {
     teamNumber?: IntFieldUpdateOperationsInput | number
     avatars?: XOR<AvatarEntryListUpdateEnvelopeInput, AvatarEntryCreateInput> | AvatarEntryCreateInput[]
+    noneCheckedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -36696,6 +36720,7 @@ export namespace Prisma {
   export type TeamAvatarCountOrderByAggregateInput = {
     id?: SortOrder
     teamNumber?: SortOrder
+    noneCheckedAt?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -36706,12 +36731,14 @@ export namespace Prisma {
   export type TeamAvatarMaxOrderByAggregateInput = {
     id?: SortOrder
     teamNumber?: SortOrder
+    noneCheckedAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type TeamAvatarMinOrderByAggregateInput = {
     id?: SortOrder
     teamNumber?: SortOrder
+    noneCheckedAt?: SortOrder
     updatedAt?: SortOrder
   }
 

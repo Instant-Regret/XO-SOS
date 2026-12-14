@@ -231,6 +231,7 @@ exports.Prisma.DistrictTeamScalarFieldEnum = {
 exports.Prisma.TeamAvatarScalarFieldEnum = {
   id: 'id',
   teamNumber: 'teamNumber',
+  noneCheckedAt: 'noneCheckedAt',
   updatedAt: 'updatedAt'
 };
 
