@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { dropCachedResults } from "~/server/api/result-cache";
 import {
   cachedProcedure,
   createTRPCRouter,
@@ -1426,9 +1425,6 @@ export const frcRouter = createTRPCRouter({
         },
         update: { actRobot: input.robot, actAwards: input.awards },
       });
-      // Board scores depend on the weights (other instances see the new
-      // updatedAt on their next version check).
-      dropCachedResults();
       return saved;
     }),
 
@@ -1440,7 +1436,6 @@ export const frcRouter = createTRPCRouter({
       where: { key: "default" },
       data: { actRobot: w.optRobot, actAwards: w.optAwards },
     });
-    dropCachedResults();
     return saved;
   }),
 });

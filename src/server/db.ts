@@ -1,4 +1,10 @@
 import { env } from "~/env";
+import {
+  BOARD_MODELS,
+  inWriteBatch,
+  stampDataChanged,
+  WRITE_OPERATIONS,
+} from "~/server/lib/data-stamp";
 import { PrismaClient } from "../../generated/prisma";
 
 // Keep MongoDB connections low. Every Vercel function instance gets its own
@@ -34,6 +40,24 @@ const globalForPrisma = globalThis as unknown as {
   prisma: ReturnType<typeof createPrismaClient> | undefined;
 };
 
-export const db = globalForPrisma.prisma ?? createPrismaClient();
+/** The plain client, without write stamping. */
+export const baseDb = globalForPrisma.prisma ?? createPrismaClient();
 
-if (env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+if (env.NODE_ENV !== "production") globalForPrisma.prisma = baseDb;
+
+// Every write to board data stamps "data changed" so cached board results are
+// recomputed on every instance (see ~/server/lib/data-stamp). Sync runs batch
+// their writes and stamp once per step instead.
+export const db = baseDb.$extends({
+  query: {
+    $allModels: {
+      async $allOperations({ model, operation, args, query }) {
+        const result = await query(args);
+        if (WRITE_OPERATIONS.has(operation) && BOARD_MODELS.has(model) && !inWriteBatch()) {
+          await stampDataChanged(baseDb);
+        }
+        return result;
+      },
+    },
+  },
+});

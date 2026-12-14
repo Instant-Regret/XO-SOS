@@ -1,6 +1,7 @@
 import "server-only";
 
-import { db } from "~/server/db";
+import { baseDb, db } from "~/server/db";
+import { batchWrites } from "~/server/lib/data-stamp";
 import { env } from "~/env";
 import { refreshDraftSchedule } from "~/server/lib/slff";
 import { getAllTeamYears, getTeamYear } from "~/server/lib/statbotics";
@@ -513,7 +514,9 @@ export async function syncAllEpas() {
 async function logSync<T>(task: string, fn: () => Promise<T>): Promise<T> {
   const startedAt = new Date();
   try {
-    const result = await fn();
+    // Batched: stamps "board data changed" once at the end (and syncYearData
+    // after each step) instead of after each of its thousands of writes.
+    const result = await batchWrites(baseDb, fn);
     await db.syncLog.create({
       data: {
         task,
@@ -542,7 +545,8 @@ async function logSync<T>(task: string, fn: () => Promise<T>): Promise<T> {
 export async function syncYearData(year: number) {
   const phase = async <T>(label: string, fn: () => Promise<T>): Promise<T> => {
     const t = Date.now();
-    const r = await fn();
+    // Each step's writes show up in cached boards as soon as the step ends.
+    const r = await batchWrites(baseDb, fn);
     console.log(`[sync] ${year} ${label}: ${Date.now() - t}ms`);
     return r;
   };

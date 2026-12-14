@@ -1,22 +1,21 @@
 import { type db as Db } from "~/server/db";
+import { DATA_STAMP_PATH } from "~/server/lib/data-stamp";
 
 // Per-instance cache for the heavy read-only board queries (district, event
 // and top-100 boards, schedule, award banners, search lists). Their data only
-// changes when the daily sync writes it or someone saves the prediction
-// weights, so a result is reused until either of those happens:
+// changes when something writes it, so a result is reused until then:
 //
-//   - The "data version" is the newest SyncLog finish time (every sync phase
-//     logs one) plus the weights' updatedAt: two tiny queries, re-read when
-//     more than 2s old, so every instance sees a new sync or new weights
-//     almost immediately.
-//   - Saving weights also clears this instance's cache (dropCachedResults).
-//   - MAX_AGE is a backstop for anything else that writes this data (avatar
-//     marks, one-off backfill scripts).
+//   - Every write the app makes to board data stamps "data changed" (see
+//     ~/server/lib/data-stamp; sync steps stamp once when each step ends).
+//     The data version is that stamp plus the newest SyncLog finish time,
+//     read on every cached request (requests arriving together share one
+//     read), so every instance recomputes right after any change.
+//   - MAX_AGE is a backstop for changes made outside the app (edits in Atlas,
+//     scripts with their own database client).
 //
 // Concurrent requests for the same key share one computation.
 
-const VERSION_CHECK_MS = 2 * 1000;
-const MAX_AGE_MS = 30 * 60 * 1000;
+const MAX_AGE_MS = 60 * 1000;
 // Board results are large (a 535-team board is ~2.4 MB of JSON), so keep only
 // a handful per instance; the oldest is dropped first.
 const MAX_ENTRIES = 16;
@@ -24,34 +23,26 @@ const MAX_ENTRIES = 16;
 type Entry = { version: string; at: number; result: Promise<unknown> };
 const entries = new Map<string, Entry>();
 
-let versionMemo: { value: string; at: number } | null = null;
 let versionInFlight: Promise<string> | null = null;
 
 async function readVersion(db: typeof Db): Promise<string> {
-  const [log, weights] = await Promise.all([
+  const [stamp, log] = await Promise.all([
+    db.syncCursor.findUnique({ where: { path: DATA_STAMP_PATH }, select: { etag: true } }),
     db.syncLog.findFirst({ orderBy: { finishedAt: "desc" }, select: { finishedAt: true } }),
-    db.scoreWeights.findUnique({ where: { key: "default" }, select: { updatedAt: true } }),
   ]);
-  return `${log?.finishedAt.getTime() ?? 0}:${weights?.updatedAt.getTime() ?? 0}`;
+  return `${stamp?.etag ?? "-"}:${log?.finishedAt.getTime() ?? 0}`;
 }
 
-export async function dataVersion(db: typeof Db): Promise<string> {
-  if (versionMemo && Date.now() - versionMemo.at < VERSION_CHECK_MS) return versionMemo.value;
-  versionInFlight ??= readVersion(db)
-    .then((value) => {
-      versionMemo = { value, at: Date.now() };
-      return value;
-    })
-    .finally(() => {
-      versionInFlight = null;
-    });
+export function dataVersion(db: typeof Db): Promise<string> {
+  versionInFlight ??= readVersion(db).finally(() => {
+    versionInFlight = null;
+  });
   return versionInFlight;
 }
 
 /** Forget every cached result on this instance (after a write that changes them). */
 export function dropCachedResults() {
   entries.clear();
-  versionMemo = null;
 }
 
 /**
