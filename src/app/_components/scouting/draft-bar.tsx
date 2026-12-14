@@ -10,11 +10,12 @@ import type { TeamView } from "./types";
 // Live link between a board and its draft on the SLFF draft site.
 //
 // The board polls our server, never SLFF. The server answers from one shared
-// snapshot and only calls SLFF when that snapshot's window has passed: every
-// 15s while our pick is ≤2 away, 30s within 6, else once a minute, and much
-// less outside a live draft. So SLFF sees the same few calls however many
-// scouts are watching, and none when nobody has the board open. Refresh
-// fetches right away (at most once every 10s, which is SLFF's own cache time).
+// snapshot and only calls SLFF when its check plan says so (~20 calls a draft
+// night: each night's start, the latest time the pick 2 before ours can start,
+// the timer running out when we're 2 away, every 15s during the pick right
+// before ours, nothing on or after our pick). Between checks the board can be
+// behind if people pick early; Refresh does exactly one check (or reuses one
+// from the last 15s). SLFF is only called while someone has the board open.
 
 export type SlffState = RouterOutputs["slff"]["state"];
 
@@ -49,14 +50,20 @@ export function useSlffDraft({
     { year, draftId: draftId ?? 0 },
     {
       enabled: draftId != null,
-      // Poll when the server says its snapshot is next due, so a poll usually
-      // lands just after a fresh SLFF fetch instead of on a fixed timer.
+      // Ask our server right when the next planned check is due (that request
+      // is what makes the server call SLFF). Polls of our own server are cheap
+      // and never reach SLFF unless a check is due.
       refetchInterval: (q) => {
         const d = q.state.data;
         if (!d) return 15_000;
-        const due = new Date(d.sync.nextCheckAt).getTime() - Date.now() + 750;
+        const at = d.sync.plan.at;
+        if (!at) return MAX_POLL;
+        const due = new Date(at).getTime() - Date.now() + 1_000;
         return Math.min(MAX_POLL, Math.max(MIN_POLL, due));
       },
+      // Keep going in a background tab: scouts sit in Discord during a draft,
+      // and the planned checks must still happen.
+      refetchIntervalInBackground: true,
       refetchOnWindowFocus: true,
       retry: 1,
     },
@@ -126,7 +133,7 @@ export function useSlffDraft({
     overlay,
     otherDrafters,
     refresh: () => draftId != null && refreshM.mutate({ year, draftId }),
-    refreshing: refreshM.isPending || stateQ.isFetching,
+    refreshing: refreshM.isPending, // disabled until the one call returns
     refreshError: refreshM.error?.message ?? null,
     setLink: (id: number | null) =>
       scopeKey && setLinkM.mutate({ scopeKey, year, draftId: id }),
@@ -182,6 +189,13 @@ function healthOf(h: SlffDraftHook, now: number): Health {
   if (h.stateError && !s) return { level: "bad", label: "Not updating", detail: h.stateError };
   if (!s) return { level: "off", label: "Loading…", detail: "Reading the draft" };
   const { sync } = s;
+  if (!sync.enabled) {
+    return {
+      level: "off",
+      label: "SLFF calls off",
+      detail: "Turned off for the site (top bar). Showing the last snapshot.",
+    };
+  }
   const checked = sync.checkedAt ? new Date(sync.checkedAt).getTime() : null;
   const age = checked == null ? Infinity : now - checked;
   const last = checked == null ? "never" : `${ago(age)} ago`;
@@ -199,16 +213,32 @@ function healthOf(h: SlffDraftHook, now: number): Health {
       detail: `${sync.lastError ?? "SLFF error"} · last good check ${last}`,
     };
   }
-  // Late if nobody's refreshed it well past its window (e.g. a stuck lease).
-  if (age > sync.ttlMs * 2 + 20_000) {
-    return { level: "warn", label: "Delayed", detail: `Last checked ${last}` };
+  const extra = `\nSLFF calls tonight: ${sync.callsToday} (cap ${sync.callCap})${timerNote(s)}`;
+  // A planned check is well overdue though this board is open (e.g. a stuck
+  // lease): say so.
+  const planAt = sync.plan.at ? new Date(sync.plan.at).getTime() : null;
+  if (planAt != null && now - planAt > 45_000) {
+    return { level: "warn", label: "Delayed", detail: `A check was due ${ago(now - planAt)} ago · last check ${last}${extra}` };
   }
   const live = s.status === "In Progress";
   return {
     level: "ok",
     label: live ? "Live" : "Up to date",
-    detail: `Checked SLFF ${last}`,
+    detail: `Checked SLFF ${last}${extra}`,
   };
+}
+
+// What we know about the pick timer, for verifying it against live drafts.
+function timerNote(s: SlffState): string {
+  const t = s.pickTimer;
+  if (!t) return "";
+  const mins = (ms: number) => `${Math.round((ms / 60_000) * 10) / 10}m`;
+  const from =
+    t.source === "round_lengths"
+      ? `round_lengths [${t.roundLengths.join(",")}] (assumed minutes)`
+      : "default, no round_lengths";
+  const seen = t.seenMs ? `, longest seen ${mins(t.seenMs)}` : "";
+  return `\nPick timer: ${mins(t.ms)} from ${from}${seen}; nights: round_counts [${t.roundCounts.join(",")}]`;
 }
 
 function statusText(s: SlffState, now: number): string {
@@ -246,13 +276,26 @@ export function DraftBar({ h, boardTeams }: { h: SlffDraftHook; boardTeams: Team
   const health = healthOf(h, now);
   const check = useMemo(() => (s ? playsCheck(s, boardTeams) : null), [s, boardTeams]);
 
-  if (!h.enabled) return null;
-
   const teamById = new Map(s?.teams.map((t) => [t.teamId, t]) ?? []);
   const onClock = s?.current ? teamById.get(s.current.teamId) : undefined;
   const deadline = s?.current?.deadline ? Date.parse(s.current.deadline) : null;
-  const weAreUp = !!s?.current && s.current.teamId === s.ourTeamId;
-  const nextAt = s ? new Date(s.sync.nextCheckAt).getTime() : null;
+  const weAreUp =
+    s?.status === "In Progress" && !!s.current && s.current.teamId === s.ourTeamId;
+  const plan = s?.sync.plan;
+  const planAt = plan?.at ? new Date(plan.at).getTime() : null;
+  const checkedAt = s?.sync.checkedAt ? new Date(s.sync.checkedAt).getTime() : null;
+
+  // Put it in the tab title too, so it shows while the board is in the background.
+  useEffect(() => {
+    if (!weAreUp) return;
+    const prev = document.title;
+    document.title = `⏰ ON THE CLOCK · ${prev}`;
+    return () => {
+      document.title = prev;
+    };
+  }, [weAreUp]);
+
+  if (!h.enabled) return null;
 
   return (
     <div className={`draftbar${weAreUp ? " draftbar-up" : ""}`}>
@@ -285,14 +328,19 @@ export function DraftBar({ h, boardTeams }: { h: SlffDraftHook; boardTeams: Team
 
         {s?.status === "In Progress" && s.current && (
           <span className={`dbar-clock${weAreUp ? " dbar-clock-us" : ""}`} title={onClock?.name}>
-            {weAreUp ? "We're on the clock" : "On the clock"}
-            <b>{onClock?.short ?? s.current.short ?? "?"}</b>
+            {weAreUp ? "WE'RE ON THE CLOCK" : "On the clock"}
+            {!weAreUp && <b>{onClock?.short ?? s.current.short ?? "?"}</b>}
             {!weAreUp && onClock && <span className="dbar-dim">{onClock.name}</span>}
-            {deadline != null && (
-              <span className="dbar-mono" title="Time left before SLFF picks from their list or autodrafts">
-                {clock(deadline - now)}
-              </span>
-            )}
+            {deadline != null &&
+              (deadline > now ? (
+                <span className="dbar-mono" title="Time left before SLFF picks from the list or autodrafts">
+                  {clock(deadline - now)}
+                </span>
+              ) : (
+                <span className="dbar-dim" title="This is as of the last check; the next one will show who's up">
+                  timer ran out
+                </span>
+              ))}
           </span>
         )}
 
@@ -306,6 +354,31 @@ export function DraftBar({ h, boardTeams }: { h: SlffDraftHook; boardTeams: Team
         )}
 
         <span className="dbar-spacer" />
+
+        {s && (
+          <span
+            className="dbar-plan"
+            title={`${plan?.reason ?? ""}\nPicks can be behind between checks if people pick early: Refresh checks now.`}
+          >
+            {checkedAt != null && <>as of {ago(now - checkedAt)} ago · </>}
+            {planAt != null ? (
+              <>
+                next check{" "}
+                {planAt <= now
+                  ? "now"
+                  : planAt - now < 3_600_000
+                    ? `in ${clock(planAt - now)}`
+                    : new Date(planAt).toLocaleString(undefined, {
+                        weekday: "short",
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+              </>
+            ) : (
+              <>no checks planned</>
+            )}
+          </span>
+        )}
 
         {s && s.teams.length > 0 && (
           <label className="dbar-field" title="Our team in this season's SLFF league">
@@ -342,7 +415,7 @@ export function DraftBar({ h, boardTeams }: { h: SlffDraftHook; boardTeams: Team
             disabled={h.refreshing}
             title={
               (h.refreshError ? `${h.refreshError}\n` : "") +
-              (nextAt != null ? `Next automatic check in ${ago(nextAt - now)}` : "")
+              "One SLFF check now (reuses a check from the last 15s)"
             }
           >
             {h.refreshing ? "Checking…" : "↻ Refresh"}
@@ -351,6 +424,55 @@ export function DraftBar({ h, boardTeams }: { h: SlffDraftHook; boardTeams: Team
       </div>
 
       {open && check && s && <PlaysCheckPanel check={check} state={s} />}
+    </div>
+  );
+}
+
+// ---- Site-wide switch + call counter (top bar) ----
+
+export function SlffCallsControl() {
+  const utils = api.useUtils();
+  const q = api.slff.control.useQuery(undefined, {
+    refetchInterval: 20_000,
+    refetchIntervalInBackground: true,
+  });
+  const setM = api.slff.setEnabled.useMutation({
+    onSuccess: (data) => {
+      utils.slff.control.setData(undefined, data);
+      void utils.slff.state.invalidate();
+    },
+  });
+  const c = q.data;
+  const on = c?.enabled ?? true;
+  const busy = setM.isPending || !c;
+  const changed = c?.updatedBy
+    ? `\nLast switched by ${c.updatedBy}${c.updatedAt ? ` · ${new Date(c.updatedAt).toLocaleString()}` : ""}`
+    : "";
+  return (
+    <div
+      className="slff-ctl"
+      title={
+        `Calls to the SLFF draft site, for the whole site.\n` +
+        `Today (Eastern): ${c?.callsToday ?? "…"} · all time: ${c?.callsTotal ?? "…"}` +
+        `${changed}\nOff = no board calls SLFF; they keep their last snapshot.`
+      }
+    >
+      <span className="slff-ctl-k">SLFF</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="SLFF calls"
+        className={`slff-switch${on ? " slff-switch-on" : ""}`}
+        disabled={busy}
+        onClick={() => setM.mutate({ enabled: !on })}
+      >
+        <span className="slff-knob" />
+      </button>
+      <span className="slff-ctl-count">
+        {c ? c.callsToday : "…"}
+        <span className="slff-ctl-dim"> today</span>
+      </span>
     </div>
   );
 }

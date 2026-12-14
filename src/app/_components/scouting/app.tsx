@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "~/trpc/react";
 
 import { bucketAwards, type Pick } from "./data";
-import { DraftBar, useSlffDraft } from "./draft-bar";
+import { DraftBar, SlffCallsControl, useSlffDraft } from "./draft-bar";
 import { DiscordIcon } from "./icons";
 import { Leaderboard } from "./leaderboard";
 import { SchedulePage } from "./schedule";
@@ -697,6 +697,7 @@ function ScoutingBoard() {
           }}
         />
         <div className="topbar-right">
+          <SlffCallsControl />
           <SyncIndicator />
           <YearPicker value={selectedYear} onChange={setSelectedYear} />
           <AccountMenu

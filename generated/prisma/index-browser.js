@@ -291,6 +291,11 @@ exports.Prisma.SlffDraftScalarFieldEnum = {
   current: 'current',
   picksMade: 'picksMade',
   picksTotal: 'picksTotal',
+  roundLengths: 'roundLengths',
+  roundCounts: 'roundCounts',
+  timerSeenMs: 'timerSeenMs',
+  callDay: 'callDay',
+  callCount: 'callCount',
   detailAt: 'detailAt',
   statusAt: 'statusAt',
   lastError: 'lastError',
@@ -298,6 +303,17 @@ exports.Prisma.SlffDraftScalarFieldEnum = {
   errorStreak: 'errorStreak',
   backoffUntil: 'backoffUntil',
   leaseUntil: 'leaseUntil',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SlffControlScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  enabled: 'enabled',
+  callDay: 'callDay',
+  callsToday: 'callsToday',
+  callsTotal: 'callsTotal',
+  updatedBy: 'updatedBy',
   updatedAt: 'updatedAt'
 };
 
@@ -422,6 +438,7 @@ exports.Prisma.ModelName = {
   Pick: 'Pick',
   Draft: 'Draft',
   SlffDraft: 'SlffDraft',
+  SlffControl: 'SlffControl',
   SlffLink: 'SlffLink',
   SlffSeason: 'SlffSeason',
   SlffCache: 'SlffCache',

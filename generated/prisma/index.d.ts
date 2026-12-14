@@ -124,6 +124,11 @@ export type Draft = $Result.DefaultSelection<Prisma.$DraftPayload>
  */
 export type SlffDraft = $Result.DefaultSelection<Prisma.$SlffDraftPayload>
 /**
+ * Model SlffControl
+ * 
+ */
+export type SlffControl = $Result.DefaultSelection<Prisma.$SlffControlPayload>
+/**
  * Model SlffLink
  * 
  */
@@ -438,6 +443,16 @@ export class PrismaClient<
     * ```
     */
   get slffDraft(): Prisma.SlffDraftDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.slffControl`: Exposes CRUD operations for the **SlffControl** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SlffControls
+    * const slffControls = await prisma.slffControl.findMany()
+    * ```
+    */
+  get slffControl(): Prisma.SlffControlDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.slffLink`: Exposes CRUD operations for the **SlffLink** model.
@@ -978,6 +993,7 @@ export namespace Prisma {
     Pick: 'Pick',
     Draft: 'Draft',
     SlffDraft: 'SlffDraft',
+    SlffControl: 'SlffControl',
     SlffLink: 'SlffLink',
     SlffSeason: 'SlffSeason',
     SlffCache: 'SlffCache',
@@ -1004,7 +1020,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "post" | "account" | "session" | "user" | "verificationToken" | "district" | "event" | "team" | "teamEpa" | "eventTeam" | "regionGroup" | "districtTeam" | "teamAvatar" | "award" | "syncLog" | "cronLock" | "pick" | "draft" | "slffDraft" | "slffLink" | "slffSeason" | "slffCache" | "syncCursor" | "rating" | "teamEventResult" | "teamScore" | "scoreWeights"
+      modelProps: "post" | "account" | "session" | "user" | "verificationToken" | "district" | "event" | "team" | "teamEpa" | "eventTeam" | "regionGroup" | "districtTeam" | "teamAvatar" | "award" | "syncLog" | "cronLock" | "pick" | "draft" | "slffDraft" | "slffControl" | "slffLink" | "slffSeason" | "slffCache" | "syncCursor" | "rating" | "teamEventResult" | "teamScore" | "scoreWeights"
       txIsolationLevel: never
     }
     model: {
@@ -2414,6 +2430,80 @@ export namespace Prisma {
           }
         }
       }
+      SlffControl: {
+        payload: Prisma.$SlffControlPayload<ExtArgs>
+        fields: Prisma.SlffControlFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SlffControlFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SlffControlFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload>
+          }
+          findFirst: {
+            args: Prisma.SlffControlFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SlffControlFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload>
+          }
+          findMany: {
+            args: Prisma.SlffControlFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload>[]
+          }
+          create: {
+            args: Prisma.SlffControlCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload>
+          }
+          createMany: {
+            args: Prisma.SlffControlCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.SlffControlDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload>
+          }
+          update: {
+            args: Prisma.SlffControlUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload>
+          }
+          deleteMany: {
+            args: Prisma.SlffControlDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SlffControlUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.SlffControlUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SlffControlPayload>
+          }
+          aggregate: {
+            args: Prisma.SlffControlAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSlffControl>
+          }
+          groupBy: {
+            args: Prisma.SlffControlGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SlffControlGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.SlffControlFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.SlffControlAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.SlffControlCountArgs<ExtArgs>
+            result: $Utils.Optional<SlffControlCountAggregateOutputType> | number
+          }
+        }
+      }
       SlffLink: {
         payload: Prisma.$SlffLinkPayload<ExtArgs>
         fields: Prisma.SlffLinkFieldRefs
@@ -3104,6 +3194,7 @@ export namespace Prisma {
     pick?: PickOmit
     draft?: DraftOmit
     slffDraft?: SlffDraftOmit
+    slffControl?: SlffControlOmit
     slffLink?: SlffLinkOmit
     slffSeason?: SlffSeasonOmit
     slffCache?: SlffCacheOmit
@@ -21210,6 +21301,10 @@ export namespace Prisma {
     season: number | null
     picksMade: number | null
     picksTotal: number | null
+    roundLengths: number | null
+    roundCounts: number | null
+    timerSeenMs: number | null
+    callCount: number | null
     errorStreak: number | null
   }
 
@@ -21219,6 +21314,10 @@ export namespace Prisma {
     season: number | null
     picksMade: number | null
     picksTotal: number | null
+    roundLengths: number[]
+    roundCounts: number[]
+    timerSeenMs: number | null
+    callCount: number | null
     errorStreak: number | null
   }
 
@@ -21234,6 +21333,9 @@ export namespace Prisma {
     listSource: string | null
     picksMade: number | null
     picksTotal: number | null
+    timerSeenMs: number | null
+    callDay: string | null
+    callCount: number | null
     detailAt: Date | null
     statusAt: Date | null
     lastError: string | null
@@ -21256,6 +21358,9 @@ export namespace Prisma {
     listSource: string | null
     picksMade: number | null
     picksTotal: number | null
+    timerSeenMs: number | null
+    callDay: string | null
+    callCount: number | null
     detailAt: Date | null
     statusAt: Date | null
     lastError: string | null
@@ -21284,6 +21389,11 @@ export namespace Prisma {
     current: number
     picksMade: number
     picksTotal: number
+    roundLengths: number
+    roundCounts: number
+    timerSeenMs: number
+    callDay: number
+    callCount: number
     detailAt: number
     statusAt: number
     lastError: number
@@ -21302,6 +21412,10 @@ export namespace Prisma {
     season?: true
     picksMade?: true
     picksTotal?: true
+    roundLengths?: true
+    roundCounts?: true
+    timerSeenMs?: true
+    callCount?: true
     errorStreak?: true
   }
 
@@ -21311,6 +21425,10 @@ export namespace Prisma {
     season?: true
     picksMade?: true
     picksTotal?: true
+    roundLengths?: true
+    roundCounts?: true
+    timerSeenMs?: true
+    callCount?: true
     errorStreak?: true
   }
 
@@ -21326,6 +21444,9 @@ export namespace Prisma {
     listSource?: true
     picksMade?: true
     picksTotal?: true
+    timerSeenMs?: true
+    callDay?: true
+    callCount?: true
     detailAt?: true
     statusAt?: true
     lastError?: true
@@ -21348,6 +21469,9 @@ export namespace Prisma {
     listSource?: true
     picksMade?: true
     picksTotal?: true
+    timerSeenMs?: true
+    callDay?: true
+    callCount?: true
     detailAt?: true
     statusAt?: true
     lastError?: true
@@ -21376,6 +21500,11 @@ export namespace Prisma {
     current?: true
     picksMade?: true
     picksTotal?: true
+    roundLengths?: true
+    roundCounts?: true
+    timerSeenMs?: true
+    callDay?: true
+    callCount?: true
     detailAt?: true
     statusAt?: true
     lastError?: true
@@ -21491,6 +21620,11 @@ export namespace Prisma {
     current: JsonValue | null
     picksMade: number | null
     picksTotal: number | null
+    roundLengths: number[]
+    roundCounts: number[]
+    timerSeenMs: number | null
+    callDay: string | null
+    callCount: number
     detailAt: Date | null
     statusAt: Date | null
     lastError: string | null
@@ -21538,6 +21672,11 @@ export namespace Prisma {
     current?: boolean
     picksMade?: boolean
     picksTotal?: boolean
+    roundLengths?: boolean
+    roundCounts?: boolean
+    timerSeenMs?: boolean
+    callDay?: boolean
+    callCount?: boolean
     detailAt?: boolean
     statusAt?: boolean
     lastError?: boolean
@@ -21568,6 +21707,11 @@ export namespace Prisma {
     current?: boolean
     picksMade?: boolean
     picksTotal?: boolean
+    roundLengths?: boolean
+    roundCounts?: boolean
+    timerSeenMs?: boolean
+    callDay?: boolean
+    callCount?: boolean
     detailAt?: boolean
     statusAt?: boolean
     lastError?: boolean
@@ -21578,7 +21722,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SlffDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "draftId" | "leagueId" | "season" | "name" | "status" | "startTime" | "closeTime" | "listSource" | "teams" | "pool" | "single" | "double" | "picks" | "current" | "picksMade" | "picksTotal" | "detailAt" | "statusAt" | "lastError" | "lastErrorAt" | "errorStreak" | "backoffUntil" | "leaseUntil" | "updatedAt", ExtArgs["result"]["slffDraft"]>
+  export type SlffDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "draftId" | "leagueId" | "season" | "name" | "status" | "startTime" | "closeTime" | "listSource" | "teams" | "pool" | "single" | "double" | "picks" | "current" | "picksMade" | "picksTotal" | "roundLengths" | "roundCounts" | "timerSeenMs" | "callDay" | "callCount" | "detailAt" | "statusAt" | "lastError" | "lastErrorAt" | "errorStreak" | "backoffUntil" | "leaseUntil" | "updatedAt", ExtArgs["result"]["slffDraft"]>
 
   export type $SlffDraftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SlffDraft"
@@ -21601,6 +21745,11 @@ export namespace Prisma {
       current: Prisma.JsonValue | null
       picksMade: number | null
       picksTotal: number | null
+      roundLengths: number[]
+      roundCounts: number[]
+      timerSeenMs: number | null
+      callDay: string | null
+      callCount: number
       detailAt: Date | null
       statusAt: Date | null
       lastError: string | null
@@ -22018,6 +22167,11 @@ export namespace Prisma {
     readonly current: FieldRef<"SlffDraft", 'Json'>
     readonly picksMade: FieldRef<"SlffDraft", 'Int'>
     readonly picksTotal: FieldRef<"SlffDraft", 'Int'>
+    readonly roundLengths: FieldRef<"SlffDraft", 'Int[]'>
+    readonly roundCounts: FieldRef<"SlffDraft", 'Int[]'>
+    readonly timerSeenMs: FieldRef<"SlffDraft", 'Int'>
+    readonly callDay: FieldRef<"SlffDraft", 'String'>
+    readonly callCount: FieldRef<"SlffDraft", 'Int'>
     readonly detailAt: FieldRef<"SlffDraft", 'DateTime'>
     readonly statusAt: FieldRef<"SlffDraft", 'DateTime'>
     readonly lastError: FieldRef<"SlffDraft", 'String'>
@@ -22371,6 +22525,1009 @@ export namespace Prisma {
      * Omit specific fields from the SlffDraft
      */
     omit?: SlffDraftOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SlffControl
+   */
+
+  export type AggregateSlffControl = {
+    _count: SlffControlCountAggregateOutputType | null
+    _avg: SlffControlAvgAggregateOutputType | null
+    _sum: SlffControlSumAggregateOutputType | null
+    _min: SlffControlMinAggregateOutputType | null
+    _max: SlffControlMaxAggregateOutputType | null
+  }
+
+  export type SlffControlAvgAggregateOutputType = {
+    callsToday: number | null
+    callsTotal: number | null
+  }
+
+  export type SlffControlSumAggregateOutputType = {
+    callsToday: number | null
+    callsTotal: number | null
+  }
+
+  export type SlffControlMinAggregateOutputType = {
+    id: string | null
+    key: string | null
+    enabled: boolean | null
+    callDay: string | null
+    callsToday: number | null
+    callsTotal: number | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type SlffControlMaxAggregateOutputType = {
+    id: string | null
+    key: string | null
+    enabled: boolean | null
+    callDay: string | null
+    callsToday: number | null
+    callsTotal: number | null
+    updatedBy: string | null
+    updatedAt: Date | null
+  }
+
+  export type SlffControlCountAggregateOutputType = {
+    id: number
+    key: number
+    enabled: number
+    callDay: number
+    callsToday: number
+    callsTotal: number
+    updatedBy: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SlffControlAvgAggregateInputType = {
+    callsToday?: true
+    callsTotal?: true
+  }
+
+  export type SlffControlSumAggregateInputType = {
+    callsToday?: true
+    callsTotal?: true
+  }
+
+  export type SlffControlMinAggregateInputType = {
+    id?: true
+    key?: true
+    enabled?: true
+    callDay?: true
+    callsToday?: true
+    callsTotal?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type SlffControlMaxAggregateInputType = {
+    id?: true
+    key?: true
+    enabled?: true
+    callDay?: true
+    callsToday?: true
+    callsTotal?: true
+    updatedBy?: true
+    updatedAt?: true
+  }
+
+  export type SlffControlCountAggregateInputType = {
+    id?: true
+    key?: true
+    enabled?: true
+    callDay?: true
+    callsToday?: true
+    callsTotal?: true
+    updatedBy?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SlffControlAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffControl to aggregate.
+     */
+    where?: SlffControlWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffControls to fetch.
+     */
+    orderBy?: SlffControlOrderByWithRelationInput | SlffControlOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SlffControlWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffControls from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffControls.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SlffControls
+    **/
+    _count?: true | SlffControlCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SlffControlAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SlffControlSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SlffControlMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SlffControlMaxAggregateInputType
+  }
+
+  export type GetSlffControlAggregateType<T extends SlffControlAggregateArgs> = {
+        [P in keyof T & keyof AggregateSlffControl]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSlffControl[P]>
+      : GetScalarType<T[P], AggregateSlffControl[P]>
+  }
+
+
+
+
+  export type SlffControlGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SlffControlWhereInput
+    orderBy?: SlffControlOrderByWithAggregationInput | SlffControlOrderByWithAggregationInput[]
+    by: SlffControlScalarFieldEnum[] | SlffControlScalarFieldEnum
+    having?: SlffControlScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SlffControlCountAggregateInputType | true
+    _avg?: SlffControlAvgAggregateInputType
+    _sum?: SlffControlSumAggregateInputType
+    _min?: SlffControlMinAggregateInputType
+    _max?: SlffControlMaxAggregateInputType
+  }
+
+  export type SlffControlGroupByOutputType = {
+    id: string
+    key: string
+    enabled: boolean
+    callDay: string | null
+    callsToday: number
+    callsTotal: number
+    updatedBy: string | null
+    updatedAt: Date
+    _count: SlffControlCountAggregateOutputType | null
+    _avg: SlffControlAvgAggregateOutputType | null
+    _sum: SlffControlSumAggregateOutputType | null
+    _min: SlffControlMinAggregateOutputType | null
+    _max: SlffControlMaxAggregateOutputType | null
+  }
+
+  type GetSlffControlGroupByPayload<T extends SlffControlGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SlffControlGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SlffControlGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SlffControlGroupByOutputType[P]>
+            : GetScalarType<T[P], SlffControlGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SlffControlSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    enabled?: boolean
+    callDay?: boolean
+    callsToday?: boolean
+    callsTotal?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["slffControl"]>
+
+
+
+  export type SlffControlSelectScalar = {
+    id?: boolean
+    key?: boolean
+    enabled?: boolean
+    callDay?: boolean
+    callsToday?: boolean
+    callsTotal?: boolean
+    updatedBy?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SlffControlOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "enabled" | "callDay" | "callsToday" | "callsTotal" | "updatedBy" | "updatedAt", ExtArgs["result"]["slffControl"]>
+
+  export type $SlffControlPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SlffControl"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      key: string
+      enabled: boolean
+      callDay: string | null
+      callsToday: number
+      callsTotal: number
+      updatedBy: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["slffControl"]>
+    composites: {}
+  }
+
+  type SlffControlGetPayload<S extends boolean | null | undefined | SlffControlDefaultArgs> = $Result.GetResult<Prisma.$SlffControlPayload, S>
+
+  type SlffControlCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SlffControlFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SlffControlCountAggregateInputType | true
+    }
+
+  export interface SlffControlDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SlffControl'], meta: { name: 'SlffControl' } }
+    /**
+     * Find zero or one SlffControl that matches the filter.
+     * @param {SlffControlFindUniqueArgs} args - Arguments to find a SlffControl
+     * @example
+     * // Get one SlffControl
+     * const slffControl = await prisma.slffControl.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SlffControlFindUniqueArgs>(args: SelectSubset<T, SlffControlFindUniqueArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SlffControl that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SlffControlFindUniqueOrThrowArgs} args - Arguments to find a SlffControl
+     * @example
+     * // Get one SlffControl
+     * const slffControl = await prisma.slffControl.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SlffControlFindUniqueOrThrowArgs>(args: SelectSubset<T, SlffControlFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffControl that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffControlFindFirstArgs} args - Arguments to find a SlffControl
+     * @example
+     * // Get one SlffControl
+     * const slffControl = await prisma.slffControl.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SlffControlFindFirstArgs>(args?: SelectSubset<T, SlffControlFindFirstArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SlffControl that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffControlFindFirstOrThrowArgs} args - Arguments to find a SlffControl
+     * @example
+     * // Get one SlffControl
+     * const slffControl = await prisma.slffControl.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SlffControlFindFirstOrThrowArgs>(args?: SelectSubset<T, SlffControlFindFirstOrThrowArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffControls that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffControlFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SlffControls
+     * const slffControls = await prisma.slffControl.findMany()
+     * 
+     * // Get first 10 SlffControls
+     * const slffControls = await prisma.slffControl.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const slffControlWithIdOnly = await prisma.slffControl.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SlffControlFindManyArgs>(args?: SelectSubset<T, SlffControlFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SlffControl.
+     * @param {SlffControlCreateArgs} args - Arguments to create a SlffControl.
+     * @example
+     * // Create one SlffControl
+     * const SlffControl = await prisma.slffControl.create({
+     *   data: {
+     *     // ... data to create a SlffControl
+     *   }
+     * })
+     * 
+     */
+    create<T extends SlffControlCreateArgs>(args: SelectSubset<T, SlffControlCreateArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SlffControls.
+     * @param {SlffControlCreateManyArgs} args - Arguments to create many SlffControls.
+     * @example
+     * // Create many SlffControls
+     * const slffControl = await prisma.slffControl.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SlffControlCreateManyArgs>(args?: SelectSubset<T, SlffControlCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SlffControl.
+     * @param {SlffControlDeleteArgs} args - Arguments to delete one SlffControl.
+     * @example
+     * // Delete one SlffControl
+     * const SlffControl = await prisma.slffControl.delete({
+     *   where: {
+     *     // ... filter to delete one SlffControl
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SlffControlDeleteArgs>(args: SelectSubset<T, SlffControlDeleteArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SlffControl.
+     * @param {SlffControlUpdateArgs} args - Arguments to update one SlffControl.
+     * @example
+     * // Update one SlffControl
+     * const slffControl = await prisma.slffControl.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SlffControlUpdateArgs>(args: SelectSubset<T, SlffControlUpdateArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SlffControls.
+     * @param {SlffControlDeleteManyArgs} args - Arguments to filter SlffControls to delete.
+     * @example
+     * // Delete a few SlffControls
+     * const { count } = await prisma.slffControl.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SlffControlDeleteManyArgs>(args?: SelectSubset<T, SlffControlDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SlffControls.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffControlUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SlffControls
+     * const slffControl = await prisma.slffControl.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SlffControlUpdateManyArgs>(args: SelectSubset<T, SlffControlUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SlffControl.
+     * @param {SlffControlUpsertArgs} args - Arguments to update or create a SlffControl.
+     * @example
+     * // Update or create a SlffControl
+     * const slffControl = await prisma.slffControl.upsert({
+     *   create: {
+     *     // ... data to create a SlffControl
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SlffControl we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SlffControlUpsertArgs>(args: SelectSubset<T, SlffControlUpsertArgs<ExtArgs>>): Prisma__SlffControlClient<$Result.GetResult<Prisma.$SlffControlPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SlffControls that matches the filter.
+     * @param {SlffControlFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const slffControl = await prisma.slffControl.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: SlffControlFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a SlffControl.
+     * @param {SlffControlAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const slffControl = await prisma.slffControl.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: SlffControlAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of SlffControls.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffControlCountArgs} args - Arguments to filter SlffControls to count.
+     * @example
+     * // Count the number of SlffControls
+     * const count = await prisma.slffControl.count({
+     *   where: {
+     *     // ... the filter for the SlffControls we want to count
+     *   }
+     * })
+    **/
+    count<T extends SlffControlCountArgs>(
+      args?: Subset<T, SlffControlCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SlffControlCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SlffControl.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffControlAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SlffControlAggregateArgs>(args: Subset<T, SlffControlAggregateArgs>): Prisma.PrismaPromise<GetSlffControlAggregateType<T>>
+
+    /**
+     * Group by SlffControl.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SlffControlGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SlffControlGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SlffControlGroupByArgs['orderBy'] }
+        : { orderBy?: SlffControlGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SlffControlGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSlffControlGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SlffControl model
+   */
+  readonly fields: SlffControlFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SlffControl.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SlffControlClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SlffControl model
+   */
+  interface SlffControlFieldRefs {
+    readonly id: FieldRef<"SlffControl", 'String'>
+    readonly key: FieldRef<"SlffControl", 'String'>
+    readonly enabled: FieldRef<"SlffControl", 'Boolean'>
+    readonly callDay: FieldRef<"SlffControl", 'String'>
+    readonly callsToday: FieldRef<"SlffControl", 'Int'>
+    readonly callsTotal: FieldRef<"SlffControl", 'Int'>
+    readonly updatedBy: FieldRef<"SlffControl", 'String'>
+    readonly updatedAt: FieldRef<"SlffControl", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SlffControl findUnique
+   */
+  export type SlffControlFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffControl to fetch.
+     */
+    where: SlffControlWhereUniqueInput
+  }
+
+  /**
+   * SlffControl findUniqueOrThrow
+   */
+  export type SlffControlFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffControl to fetch.
+     */
+    where: SlffControlWhereUniqueInput
+  }
+
+  /**
+   * SlffControl findFirst
+   */
+  export type SlffControlFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffControl to fetch.
+     */
+    where?: SlffControlWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffControls to fetch.
+     */
+    orderBy?: SlffControlOrderByWithRelationInput | SlffControlOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffControls.
+     */
+    cursor?: SlffControlWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffControls from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffControls.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffControls.
+     */
+    distinct?: SlffControlScalarFieldEnum | SlffControlScalarFieldEnum[]
+  }
+
+  /**
+   * SlffControl findFirstOrThrow
+   */
+  export type SlffControlFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffControl to fetch.
+     */
+    where?: SlffControlWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffControls to fetch.
+     */
+    orderBy?: SlffControlOrderByWithRelationInput | SlffControlOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SlffControls.
+     */
+    cursor?: SlffControlWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffControls from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffControls.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SlffControls.
+     */
+    distinct?: SlffControlScalarFieldEnum | SlffControlScalarFieldEnum[]
+  }
+
+  /**
+   * SlffControl findMany
+   */
+  export type SlffControlFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * Filter, which SlffControls to fetch.
+     */
+    where?: SlffControlWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SlffControls to fetch.
+     */
+    orderBy?: SlffControlOrderByWithRelationInput | SlffControlOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SlffControls.
+     */
+    cursor?: SlffControlWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SlffControls from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SlffControls.
+     */
+    skip?: number
+    distinct?: SlffControlScalarFieldEnum | SlffControlScalarFieldEnum[]
+  }
+
+  /**
+   * SlffControl create
+   */
+  export type SlffControlCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SlffControl.
+     */
+    data: XOR<SlffControlCreateInput, SlffControlUncheckedCreateInput>
+  }
+
+  /**
+   * SlffControl createMany
+   */
+  export type SlffControlCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SlffControls.
+     */
+    data: SlffControlCreateManyInput | SlffControlCreateManyInput[]
+  }
+
+  /**
+   * SlffControl update
+   */
+  export type SlffControlUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SlffControl.
+     */
+    data: XOR<SlffControlUpdateInput, SlffControlUncheckedUpdateInput>
+    /**
+     * Choose, which SlffControl to update.
+     */
+    where: SlffControlWhereUniqueInput
+  }
+
+  /**
+   * SlffControl updateMany
+   */
+  export type SlffControlUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SlffControls.
+     */
+    data: XOR<SlffControlUpdateManyMutationInput, SlffControlUncheckedUpdateManyInput>
+    /**
+     * Filter which SlffControls to update
+     */
+    where?: SlffControlWhereInput
+    /**
+     * Limit how many SlffControls to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffControl upsert
+   */
+  export type SlffControlUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SlffControl to update in case it exists.
+     */
+    where: SlffControlWhereUniqueInput
+    /**
+     * In case the SlffControl found by the `where` argument doesn't exist, create a new SlffControl with this data.
+     */
+    create: XOR<SlffControlCreateInput, SlffControlUncheckedCreateInput>
+    /**
+     * In case the SlffControl was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SlffControlUpdateInput, SlffControlUncheckedUpdateInput>
+  }
+
+  /**
+   * SlffControl delete
+   */
+  export type SlffControlDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
+    /**
+     * Filter which SlffControl to delete.
+     */
+    where: SlffControlWhereUniqueInput
+  }
+
+  /**
+   * SlffControl deleteMany
+   */
+  export type SlffControlDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SlffControls to delete
+     */
+    where?: SlffControlWhereInput
+    /**
+     * Limit how many SlffControls to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SlffControl findRaw
+   */
+  export type SlffControlFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffControl aggregateRaw
+   */
+  export type SlffControlAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * SlffControl without action
+   */
+  export type SlffControlDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SlffControl
+     */
+    select?: SlffControlSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SlffControl
+     */
+    omit?: SlffControlOmit<ExtArgs> | null
   }
 
 
@@ -30659,6 +31816,11 @@ export namespace Prisma {
     current: 'current',
     picksMade: 'picksMade',
     picksTotal: 'picksTotal',
+    roundLengths: 'roundLengths',
+    roundCounts: 'roundCounts',
+    timerSeenMs: 'timerSeenMs',
+    callDay: 'callDay',
+    callCount: 'callCount',
     detailAt: 'detailAt',
     statusAt: 'statusAt',
     lastError: 'lastError',
@@ -30670,6 +31832,20 @@ export namespace Prisma {
   };
 
   export type SlffDraftScalarFieldEnum = (typeof SlffDraftScalarFieldEnum)[keyof typeof SlffDraftScalarFieldEnum]
+
+
+  export const SlffControlScalarFieldEnum: {
+    id: 'id',
+    key: 'key',
+    enabled: 'enabled',
+    callDay: 'callDay',
+    callsToday: 'callsToday',
+    callsTotal: 'callsTotal',
+    updatedBy: 'updatedBy',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SlffControlScalarFieldEnum = (typeof SlffControlScalarFieldEnum)[keyof typeof SlffControlScalarFieldEnum]
 
 
   export const SlffLinkScalarFieldEnum: {
@@ -30867,6 +32043,13 @@ export namespace Prisma {
    * Reference to a field of type 'Json'
    */
   export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
   /**
    * Deep Input Types
@@ -31959,6 +33142,11 @@ export namespace Prisma {
     current?: JsonNullableFilter<"SlffDraft">
     picksMade?: IntNullableFilter<"SlffDraft"> | number | null
     picksTotal?: IntNullableFilter<"SlffDraft"> | number | null
+    roundLengths?: IntNullableListFilter<"SlffDraft">
+    roundCounts?: IntNullableListFilter<"SlffDraft">
+    timerSeenMs?: IntNullableFilter<"SlffDraft"> | number | null
+    callDay?: StringNullableFilter<"SlffDraft"> | string | null
+    callCount?: IntFilter<"SlffDraft"> | number
     detailAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     statusAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     lastError?: StringNullableFilter<"SlffDraft"> | string | null
@@ -31987,6 +33175,11 @@ export namespace Prisma {
     current?: SortOrder
     picksMade?: SortOrder
     picksTotal?: SortOrder
+    roundLengths?: SortOrder
+    roundCounts?: SortOrder
+    timerSeenMs?: SortOrder
+    callDay?: SortOrder
+    callCount?: SortOrder
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
@@ -32018,6 +33211,11 @@ export namespace Prisma {
     current?: JsonNullableFilter<"SlffDraft">
     picksMade?: IntNullableFilter<"SlffDraft"> | number | null
     picksTotal?: IntNullableFilter<"SlffDraft"> | number | null
+    roundLengths?: IntNullableListFilter<"SlffDraft">
+    roundCounts?: IntNullableListFilter<"SlffDraft">
+    timerSeenMs?: IntNullableFilter<"SlffDraft"> | number | null
+    callDay?: StringNullableFilter<"SlffDraft"> | string | null
+    callCount?: IntFilter<"SlffDraft"> | number
     detailAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     statusAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     lastError?: StringNullableFilter<"SlffDraft"> | string | null
@@ -32046,6 +33244,11 @@ export namespace Prisma {
     current?: SortOrder
     picksMade?: SortOrder
     picksTotal?: SortOrder
+    roundLengths?: SortOrder
+    roundCounts?: SortOrder
+    timerSeenMs?: SortOrder
+    callDay?: SortOrder
+    callCount?: SortOrder
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
@@ -32082,6 +33285,11 @@ export namespace Prisma {
     current?: JsonNullableWithAggregatesFilter<"SlffDraft">
     picksMade?: IntNullableWithAggregatesFilter<"SlffDraft"> | number | null
     picksTotal?: IntNullableWithAggregatesFilter<"SlffDraft"> | number | null
+    roundLengths?: IntNullableListFilter<"SlffDraft">
+    roundCounts?: IntNullableListFilter<"SlffDraft">
+    timerSeenMs?: IntNullableWithAggregatesFilter<"SlffDraft"> | number | null
+    callDay?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
+    callCount?: IntWithAggregatesFilter<"SlffDraft"> | number
     detailAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
     statusAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
     lastError?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
@@ -32090,6 +33298,75 @@ export namespace Prisma {
     backoffUntil?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
     leaseUntil?: DateTimeWithAggregatesFilter<"SlffDraft"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SlffDraft"> | Date | string
+  }
+
+  export type SlffControlWhereInput = {
+    AND?: SlffControlWhereInput | SlffControlWhereInput[]
+    OR?: SlffControlWhereInput[]
+    NOT?: SlffControlWhereInput | SlffControlWhereInput[]
+    id?: StringFilter<"SlffControl"> | string
+    key?: StringFilter<"SlffControl"> | string
+    enabled?: BoolFilter<"SlffControl"> | boolean
+    callDay?: StringNullableFilter<"SlffControl"> | string | null
+    callsToday?: IntFilter<"SlffControl"> | number
+    callsTotal?: IntFilter<"SlffControl"> | number
+    updatedBy?: StringNullableFilter<"SlffControl"> | string | null
+    updatedAt?: DateTimeFilter<"SlffControl"> | Date | string
+  }
+
+  export type SlffControlOrderByWithRelationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    enabled?: SortOrder
+    callDay?: SortOrder
+    callsToday?: SortOrder
+    callsTotal?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffControlWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    key?: string
+    AND?: SlffControlWhereInput | SlffControlWhereInput[]
+    OR?: SlffControlWhereInput[]
+    NOT?: SlffControlWhereInput | SlffControlWhereInput[]
+    enabled?: BoolFilter<"SlffControl"> | boolean
+    callDay?: StringNullableFilter<"SlffControl"> | string | null
+    callsToday?: IntFilter<"SlffControl"> | number
+    callsTotal?: IntFilter<"SlffControl"> | number
+    updatedBy?: StringNullableFilter<"SlffControl"> | string | null
+    updatedAt?: DateTimeFilter<"SlffControl"> | Date | string
+  }, "id" | "key">
+
+  export type SlffControlOrderByWithAggregationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    enabled?: SortOrder
+    callDay?: SortOrder
+    callsToday?: SortOrder
+    callsTotal?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SlffControlCountOrderByAggregateInput
+    _avg?: SlffControlAvgOrderByAggregateInput
+    _max?: SlffControlMaxOrderByAggregateInput
+    _min?: SlffControlMinOrderByAggregateInput
+    _sum?: SlffControlSumOrderByAggregateInput
+  }
+
+  export type SlffControlScalarWhereWithAggregatesInput = {
+    AND?: SlffControlScalarWhereWithAggregatesInput | SlffControlScalarWhereWithAggregatesInput[]
+    OR?: SlffControlScalarWhereWithAggregatesInput[]
+    NOT?: SlffControlScalarWhereWithAggregatesInput | SlffControlScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SlffControl"> | string
+    key?: StringWithAggregatesFilter<"SlffControl"> | string
+    enabled?: BoolWithAggregatesFilter<"SlffControl"> | boolean
+    callDay?: StringNullableWithAggregatesFilter<"SlffControl"> | string | null
+    callsToday?: IntWithAggregatesFilter<"SlffControl"> | number
+    callsTotal?: IntWithAggregatesFilter<"SlffControl"> | number
+    updatedBy?: StringNullableWithAggregatesFilter<"SlffControl"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"SlffControl"> | Date | string
   }
 
   export type SlffLinkWhereInput = {
@@ -33742,6 +35019,11 @@ export namespace Prisma {
     current?: InputJsonValue | null
     picksMade?: number | null
     picksTotal?: number | null
+    roundLengths?: SlffDraftCreateroundLengthsInput | number[]
+    roundCounts?: SlffDraftCreateroundCountsInput | number[]
+    timerSeenMs?: number | null
+    callDay?: string | null
+    callCount?: number
     detailAt?: Date | string | null
     statusAt?: Date | string | null
     lastError?: string | null
@@ -33770,6 +35052,11 @@ export namespace Prisma {
     current?: InputJsonValue | null
     picksMade?: number | null
     picksTotal?: number | null
+    roundLengths?: SlffDraftCreateroundLengthsInput | number[]
+    roundCounts?: SlffDraftCreateroundCountsInput | number[]
+    timerSeenMs?: number | null
+    callDay?: string | null
+    callCount?: number
     detailAt?: Date | string | null
     statusAt?: Date | string | null
     lastError?: string | null
@@ -33797,6 +35084,11 @@ export namespace Prisma {
     current?: InputJsonValue | InputJsonValue | null
     picksMade?: NullableIntFieldUpdateOperationsInput | number | null
     picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    roundLengths?: SlffDraftUpdateroundLengthsInput | number[]
+    roundCounts?: SlffDraftUpdateroundCountsInput | number[]
+    timerSeenMs?: NullableIntFieldUpdateOperationsInput | number | null
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callCount?: IntFieldUpdateOperationsInput | number
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
@@ -33824,6 +35116,11 @@ export namespace Prisma {
     current?: InputJsonValue | InputJsonValue | null
     picksMade?: NullableIntFieldUpdateOperationsInput | number | null
     picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    roundLengths?: SlffDraftUpdateroundLengthsInput | number[]
+    roundCounts?: SlffDraftUpdateroundCountsInput | number[]
+    timerSeenMs?: NullableIntFieldUpdateOperationsInput | number | null
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callCount?: IntFieldUpdateOperationsInput | number
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
@@ -33852,6 +35149,11 @@ export namespace Prisma {
     current?: InputJsonValue | null
     picksMade?: number | null
     picksTotal?: number | null
+    roundLengths?: SlffDraftCreateroundLengthsInput | number[]
+    roundCounts?: SlffDraftCreateroundCountsInput | number[]
+    timerSeenMs?: number | null
+    callDay?: string | null
+    callCount?: number
     detailAt?: Date | string | null
     statusAt?: Date | string | null
     lastError?: string | null
@@ -33879,6 +35181,11 @@ export namespace Prisma {
     current?: InputJsonValue | InputJsonValue | null
     picksMade?: NullableIntFieldUpdateOperationsInput | number | null
     picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    roundLengths?: SlffDraftUpdateroundLengthsInput | number[]
+    roundCounts?: SlffDraftUpdateroundCountsInput | number[]
+    timerSeenMs?: NullableIntFieldUpdateOperationsInput | number | null
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callCount?: IntFieldUpdateOperationsInput | number
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
@@ -33906,6 +35213,11 @@ export namespace Prisma {
     current?: InputJsonValue | InputJsonValue | null
     picksMade?: NullableIntFieldUpdateOperationsInput | number | null
     picksTotal?: NullableIntFieldUpdateOperationsInput | number | null
+    roundLengths?: SlffDraftUpdateroundLengthsInput | number[]
+    roundCounts?: SlffDraftUpdateroundCountsInput | number[]
+    timerSeenMs?: NullableIntFieldUpdateOperationsInput | number | null
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callCount?: IntFieldUpdateOperationsInput | number
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
@@ -33913,6 +35225,79 @@ export namespace Prisma {
     errorStreak?: IntFieldUpdateOperationsInput | number
     backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     leaseUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffControlCreateInput = {
+    id?: string
+    key: string
+    enabled?: boolean
+    callDay?: string | null
+    callsToday?: number
+    callsTotal?: number
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffControlUncheckedCreateInput = {
+    id?: string
+    key: string
+    enabled?: boolean
+    callDay?: string | null
+    callsToday?: number
+    callsTotal?: number
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffControlUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callsToday?: IntFieldUpdateOperationsInput | number
+    callsTotal?: IntFieldUpdateOperationsInput | number
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffControlUncheckedUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callsToday?: IntFieldUpdateOperationsInput | number
+    callsTotal?: IntFieldUpdateOperationsInput | number
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffControlCreateManyInput = {
+    id?: string
+    key: string
+    enabled?: boolean
+    callDay?: string | null
+    callsToday?: number
+    callsTotal?: number
+    updatedBy?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type SlffControlUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callsToday?: IntFieldUpdateOperationsInput | number
+    callsTotal?: IntFieldUpdateOperationsInput | number
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SlffControlUncheckedUpdateManyInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    callDay?: NullableStringFieldUpdateOperationsInput | string | null
+    callsToday?: IntFieldUpdateOperationsInput | number
+    callsTotal?: IntFieldUpdateOperationsInput | number
+    updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -35446,6 +36831,11 @@ export namespace Prisma {
     current?: SortOrder
     picksMade?: SortOrder
     picksTotal?: SortOrder
+    roundLengths?: SortOrder
+    roundCounts?: SortOrder
+    timerSeenMs?: SortOrder
+    callDay?: SortOrder
+    callCount?: SortOrder
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
@@ -35462,6 +36852,10 @@ export namespace Prisma {
     season?: SortOrder
     picksMade?: SortOrder
     picksTotal?: SortOrder
+    roundLengths?: SortOrder
+    roundCounts?: SortOrder
+    timerSeenMs?: SortOrder
+    callCount?: SortOrder
     errorStreak?: SortOrder
   }
 
@@ -35477,6 +36871,9 @@ export namespace Prisma {
     listSource?: SortOrder
     picksMade?: SortOrder
     picksTotal?: SortOrder
+    timerSeenMs?: SortOrder
+    callDay?: SortOrder
+    callCount?: SortOrder
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
@@ -35499,6 +36896,9 @@ export namespace Prisma {
     listSource?: SortOrder
     picksMade?: SortOrder
     picksTotal?: SortOrder
+    timerSeenMs?: SortOrder
+    callDay?: SortOrder
+    callCount?: SortOrder
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
@@ -35515,6 +36915,10 @@ export namespace Prisma {
     season?: SortOrder
     picksMade?: SortOrder
     picksTotal?: SortOrder
+    roundLengths?: SortOrder
+    roundCounts?: SortOrder
+    timerSeenMs?: SortOrder
+    callCount?: SortOrder
     errorStreak?: SortOrder
   }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
@@ -35531,6 +36935,62 @@ export namespace Prisma {
     _min?: NestedJsonNullableFilter<$PrismaModel>
     _max?: NestedJsonNullableFilter<$PrismaModel>
     isSet?: boolean
+  }
+
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type SlffControlCountOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    enabled?: SortOrder
+    callDay?: SortOrder
+    callsToday?: SortOrder
+    callsTotal?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffControlAvgOrderByAggregateInput = {
+    callsToday?: SortOrder
+    callsTotal?: SortOrder
+  }
+
+  export type SlffControlMaxOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    enabled?: SortOrder
+    callDay?: SortOrder
+    callsToday?: SortOrder
+    callsTotal?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffControlMinOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    enabled?: SortOrder
+    callDay?: SortOrder
+    callsToday?: SortOrder
+    callsTotal?: SortOrder
+    updatedBy?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SlffControlSumOrderByAggregateInput = {
+    callsToday?: SortOrder
+    callsTotal?: SortOrder
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type SlffLinkCountOrderByAggregateInput = {
@@ -36293,6 +37753,14 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type SlffDraftCreateroundLengthsInput = {
+    set: number[]
+  }
+
+  export type SlffDraftCreateroundCountsInput = {
+    set: number[]
+  }
+
   export type SlffDraftUpdatesingleInput = {
     set?: string[]
     push?: string | string[]
@@ -36301,6 +37769,20 @@ export namespace Prisma {
   export type SlffDraftUpdatedoubleInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type SlffDraftUpdateroundLengthsInput = {
+    set?: number[]
+    push?: number | number[]
+  }
+
+  export type SlffDraftUpdateroundCountsInput = {
+    set?: number[]
+    push?: number | number[]
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type TeamEventResultCreateopponentsInput = {
@@ -36604,6 +38086,19 @@ export namespace Prisma {
     equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
     isSet?: boolean
+  }
+
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<

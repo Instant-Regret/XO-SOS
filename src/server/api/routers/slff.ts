@@ -10,13 +10,15 @@ import { type db as Db } from "~/server/db";
 import {
   draftsForSeason,
   getDraftState,
+  getSlffControl,
   matchDraft,
+  setSlffEnabled,
   SlffError,
 } from "~/server/lib/slff";
 
 // Live link between a board and its draft on the SLFF draft site. Boards poll
 // `state`; the server answers from the shared snapshot and only calls SLFF
-// when the snapshot's refresh window has passed (see ~/server/lib/slff).
+// when its check plan says a check is due (see ~/server/lib/slff).
 
 const yearInput = z.object({ year: z.number().int() });
 const draftInput = z.object({ year: z.number().int(), draftId: z.number().int().positive() });
@@ -71,6 +73,13 @@ const who = (u: { name?: string | null; email?: string | null; id: string }) =>
   u.name ?? u.email ?? u.id;
 
 export const slffRouter = createTRPCRouter({
+  // Site-wide switch for SLFF calls, plus how many we've made.
+  control: publicProcedure.query(({ ctx }) => getSlffControl(ctx.db)),
+
+  setEnabled: protectedProcedure
+    .input(z.object({ enabled: z.boolean() }))
+    .mutation(({ ctx, input }) => setSlffEnabled(ctx.db, input.enabled, who(ctx.session.user))),
+
   // The season's drafts, for the board's draft picker.
   drafts: publicProcedure
     .input(yearInput)
@@ -121,13 +130,14 @@ export const slffRouter = createTRPCRouter({
       });
     }),
 
-  // Polled by the board. Cheap: reads the shared snapshot, and refreshes it
-  // from SLFF only when its window has passed.
+  // Polled by the board. Cheap: reads the shared snapshot, and calls SLFF
+  // only when a planned check is due.
   state: publicProcedure
     .input(draftInput)
     .query(({ ctx, input }) => stateFor(ctx.db, input.year, input.draftId, false)),
 
-  // The board's Refresh button: fetch now (at most once every 10s per draft).
+  // The board's Refresh button: exactly one SLFF check, or the result of one
+  // made in the last 15s (e.g. a teammate just pressed it).
   refresh: protectedProcedure
     .input(draftInput)
     .mutation(({ ctx, input }) => stateFor(ctx.db, input.year, input.draftId, true)),

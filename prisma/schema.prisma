@@ -241,9 +241,9 @@ model Draft {
 // ---- SLFF draft site (slff.brennanbibic.com) ----
 
 // Snapshot of one SLFF draft, shared by every scout. Boards read this instead
-// of calling SLFF, and it is refreshed at most once per window (15–60s while
-// the draft is live, depending on how far away our next pick is), so the
-// number of SLFF calls doesn't grow with the number of people watching.
+// of calling SLFF; it is refreshed only when the check plan in
+// ~/server/lib/slff says so (draft-night starts and the picks around ours) or
+// on Refresh, so SLFF calls don't grow with the number of people watching.
 model SlffDraft {
     id          String    @id @default(auto()) @map("_id") @db.ObjectId
     draftId     Int       @unique
@@ -262,6 +262,11 @@ model SlffDraft {
     current     Json? // { teamId, short, round, pickNumber, deadline } or null
     picksMade   Int?
     picksTotal  Int?
+    roundLengths Int[]    @default([]) // per-round pick timer, minutes (unconfirmed)
+    roundCounts  Int[]    @default([]) // rounds per draft night (unconfirmed)
+    timerSeenMs  Int? // largest gap seen between consecutive pick deadlines
+    callDay      String? // Eastern date callCount belongs to
+    callCount    Int      @default(0) // SLFF calls made for this draft that day
     detailAt    DateTime? // last full /drafts/{id} fetch
     statusAt    DateTime? // last /draft-status/{id} fetch
     lastError   String?
@@ -270,6 +275,19 @@ model SlffDraft {
     backoffUntil DateTime? // after a 429 / 500, don't call SLFF before this
     leaseUntil  DateTime // one refresh at a time across serverless instances
     updatedAt   DateTime  @updatedAt
+}
+
+// Site-wide switch and counter for calls to the SLFF draft site (one doc,
+// key "global"). Off = nothing calls SLFF; boards show their last snapshot.
+model SlffControl {
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    key        String   @unique
+    enabled    Boolean  @default(true)
+    callDay    String? // Eastern date callsToday belongs to
+    callsToday Int      @default(0)
+    callsTotal Int      @default(0)
+    updatedBy  String?
+    updatedAt  DateTime @updatedAt
 }
 
 // Which SLFF draft a board (scopeKey = districtKey / eventKey) follows.

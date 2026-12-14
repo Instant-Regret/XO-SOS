@@ -8,9 +8,9 @@ import { type db as Db } from "~/server/db";
 // Client for the public SLFF draft site API (https://slff.brennanbibic.com/docs/api).
 //
 // Nothing here is called per viewer. Every board reads the shared SlffDraft
-// snapshot, and the snapshot is refreshed at most once per window, so SLFF
-// sees the same number of calls whether one scout or twenty have the board
-// open. SLFF's own caching: a live draft is cached 10s, an upcoming one 1m,
+// snapshot, and SLFF is only called when the check plan below says so (or
+// someone presses Refresh), so SLFF sees the same few calls whether one scout
+// or twenty have the board open, and none when nobody does. SLFF's own caching: a live draft is cached 10s, an upcoming one 1m,
 // closed 5m, finalized 1h. Polling faster than that only returns the same data.
 //
 // Limits (per IP): the full draft endpoint 12/min, league picks 5/min; going
@@ -27,10 +27,6 @@ const SEC = 1000;
 const MIN = 60 * SEC;
 const HOUR = 60 * MIN;
 
-// SLFF caches a live draft for 10s, so a manual refresh inside that window
-// would get the same answer back.
-const MIN_REFRESH_GAP = 10 * SEC;
-
 export class SlffError extends Error {
   constructor(
     message: string,
@@ -45,7 +41,57 @@ function msToNextMinute(now = Date.now()) {
   return MIN - (now % MIN);
 }
 
-async function slffGet(path: string): Promise<unknown> {
+// ---- Site-wide switch + call counter ----
+
+const CONTROL_KEY = "global";
+
+export async function getSlffControl(db: typeof Db) {
+  const c = await db.slffControl.findUnique({ where: { key: CONTROL_KEY } });
+  const today = easternDate(new Date());
+  return {
+    enabled: c?.enabled ?? true,
+    callsToday: c?.callDay === today ? c.callsToday : 0,
+    callsTotal: c?.callsTotal ?? 0,
+    updatedBy: c?.updatedBy ?? null,
+    updatedAt: c?.updatedAt ?? null,
+  };
+}
+
+export async function setSlffEnabled(db: typeof Db, enabled: boolean, updatedBy: string) {
+  await db.slffControl.upsert({
+    where: { key: CONTROL_KEY },
+    create: { key: CONTROL_KEY, enabled, updatedBy },
+    update: { enabled, updatedBy },
+  });
+  return getSlffControl(db);
+}
+
+async function countCall(db: typeof Db) {
+  const today = easternDate(new Date());
+  const c = await db.slffControl.findUnique({ where: { key: CONTROL_KEY } });
+  if (!c) {
+    await db.slffControl.create({
+      data: { key: CONTROL_KEY, callDay: today, callsToday: 1, callsTotal: 1 },
+    });
+    return;
+  }
+  await db.slffControl.update({
+    where: { key: CONTROL_KEY },
+    data:
+      c.callDay === today
+        ? { callsToday: { increment: 1 }, callsTotal: { increment: 1 } }
+        : { callDay: today, callsToday: 1, callsTotal: { increment: 1 } },
+  });
+}
+
+// Every SLFF request goes through here: it honours the site-wide switch and
+// counts the call (failed ones too; they still reach SLFF).
+async function slffGet(db: typeof Db, path: string): Promise<unknown> {
+  const control = await db.slffControl.findUnique({ where: { key: CONTROL_KEY } });
+  if (control && !control.enabled) {
+    throw new SlffError("SLFF calls are turned off", null, 0);
+  }
+  await countCall(db);
   let res: Response;
   try {
     res = await fetch(`${SLFF_BASE}${path}`, {
@@ -153,6 +199,8 @@ const detailSchema = z.object({
     start_time: z.string().nullish(),
     close_time: z.string().nullish(),
     team_list_source: z.string().nullish(),
+    round_lengths: z.array(z.number()).nullish(),
+    round_counts: z.array(z.number()).nullish(),
   }),
   league: z.object({ id: z.number(), season: z.number() }).nullish(),
   draftTeams: z
@@ -311,53 +359,324 @@ function ourNextPick(
   return null;
 }
 
-// ---- Refresh windows ----
+// ---- Draft-night schedule (Google sheet) ----
 
-// How long a status snapshot stays good. While live, the closer our pick, the
-// more often we look: a pick can be as short as a minute, so near our turn we
-// match the 15s rate SLFF's docs suggest, and far away once a minute is enough
-// (anyone can also hit Refresh).
-function statusTtl(doc: SlffDraft, ourNext: OurNext | null, now: number): number {
-  switch (doc.status) {
-    case "In Progress":
-      if (!ourNext || ourNext.picksAway <= 2) return 15 * SEC;
-      if (ourNext.picksAway <= 6) return 30 * SEC;
-      return 60 * SEC;
-    case "Scheduled":
-    case "Open": {
-      const start = doc.startTime?.getTime();
-      if (start == null) return 5 * MIN;
-      const until = start - now;
-      if (until <= 3 * MIN) return 15 * SEC;
-      if (until <= 30 * MIN) return 1 * MIN;
-      if (until <= 3 * HOUR) return 5 * MIN;
-      return 30 * MIN;
+// The league's draft-night sheet: which drafts run on which nights, three time
+// slots a night (8:00 / 8:30 / 9:00 PM Eastern). Cells read "Michigan 3" (day
+// 3 of Michigan) or "Peachtree" (a one-night draft); holiday rows have no
+// draft, so a draft's nights aren't assumed to be consecutive. It's Google,
+// not SLFF, so reading it costs no SLFF calls. The daily sync re-reads it.
+const SCHEDULE_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/1XZ0GNyCfer7sDy3pMWvhdpDqlytI88S72g9gsvD_xcM/export?format=csv&gid=886746699";
+const SCHEDULE_CACHE_KEY = "draft-schedule";
+
+export type ScheduleEntry = {
+  date: string; // YYYY-MM-DD (Eastern)
+  clock: string; // HH:MM Eastern, from the column header
+  label: string; // "Michigan 3"
+  base: string; // "Michigan"
+  day: number; // 3
+};
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+// "Dec 14, 2026" → "2026-12-14"
+function sheetDate(s: string): string | null {
+  const m = /^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2}),\s*(\d{4})$/.exec(s.trim());
+  if (!m) return null;
+  const mo = MONTHS.indexOf(m[1]!.toLowerCase());
+  if (mo < 0) return null;
+  return `${m[3]}-${String(mo + 1).padStart(2, "0")}-${m[2]!.padStart(2, "0")}`;
+}
+
+// "Draft 2 (8:30 PM)" → "20:30"
+function headerClock(h: string): string | null {
+  const m = /(\d{1,2}):(\d{2})\s*([AP])M/i.exec(h);
+  if (!m) return null;
+  let hr = Number(m[1]) % 12;
+  if (m[3]!.toUpperCase() === "P") hr += 12;
+  return `${String(hr).padStart(2, "0")}:${m[2]}`;
+}
+
+export function parseScheduleCsv(text: string): ScheduleEntry[] {
+  const [head, ...rows] = parseCsv(text);
+  if (!head) return [];
+  const slots = head
+    .map((h, i) => ({ i, clock: /draft/i.test(h) ? headerClock(h) : null }))
+    .filter((s): s is { i: number; clock: string } => s.clock != null);
+  const out: ScheduleEntry[] = [];
+  for (const r of rows) {
+    const date = sheetDate(r[0] ?? "");
+    if (!date) continue;
+    for (const s of slots) {
+      const label = (r[s.i] ?? "").trim();
+      if (!label) continue;
+      const m = /^(.*?)(?:\s+(\d{1,2}))?$/.exec(label)!;
+      out.push({ date, clock: s.clock, label, base: m[1]!.trim(), day: m[2] ? Number(m[2]) : 1 });
     }
-    case "Closed":
-      return 15 * MIN;
-    case "Finalized":
-      return 6 * HOUR;
-    default:
-      return 0; // never fetched
+  }
+  return out;
+}
+
+async function fetchSchedule(): Promise<ScheduleEntry[]> {
+  const res = await fetch(SCHEDULE_CSV_URL, {
+    cache: "no-store",
+    redirect: "follow",
+    signal: AbortSignal.timeout(10 * SEC),
+  });
+  if (!res.ok) throw new Error(`Draft schedule sheet returned ${res.status}`);
+  const entries = parseScheduleCsv(await res.text());
+  if (!entries.length) throw new Error("Draft schedule sheet has no draft rows (layout changed?)");
+  return entries;
+}
+
+/** Daily sync: re-read the draft-night sheet so edits are picked up. */
+export async function refreshDraftSchedule(db: typeof Db) {
+  const entries = await fetchSchedule();
+  const body = entries as unknown as Prisma.InputJsonValue;
+  await db.slffCache.upsert({
+    where: { key: SCHEDULE_CACHE_KEY },
+    create: { key: SCHEDULE_CACHE_KEY, body, fetchedAt: new Date() },
+    update: { body, fetchedAt: new Date() },
+  });
+  return { entries: entries.length };
+}
+
+async function draftSchedule(db: typeof Db): Promise<ScheduleEntry[]> {
+  // Normally kept fresh by the daily sync; only read here if it never ran.
+  try {
+    return await cached(db, SCHEDULE_CACHE_KEY, 36 * HOUR, fetchSchedule);
+  } catch {
+    return [];
   }
 }
 
-// The full draft (names, pool, 1/2-play lists, scores) changes rarely, and
-// it's the rate-limited endpoint, so it's fetched far less often.
-function detailTtl(status: string | null): number {
-  switch (status) {
-    case "Scheduled":
-    case "Open":
-      return 30 * MIN; // pool / teams can still change before the draft
-    case "In Progress":
-      return 30 * MIN;
-    case "Closed":
-      return 1 * HOUR; // scores fill in
-    case "Finalized":
-      return 24 * HOUR;
-    default:
-      return 0;
+function scheduleMatches(base: string, draftName: string): boolean {
+  const names = new Set([draftName, ...draftName.split("+")].map(normName).filter(Boolean));
+  return [base, ...base.split("/")].map(normName).some((b) => b && names.has(b));
+}
+
+const easternClockFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Toronto",
+  hourCycle: "h23",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+const easternDateFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Toronto",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const easternClock = (d: Date) => easternClockFmt.format(d); // "20:00"
+const easternDate = (d: Date) => easternDateFmt.format(d); // "2026-12-14"
+
+// When each of this draft's nights starts (UTC ms), in order. Every night
+// starts at night 1's clock time; the dates come from the sheet.
+// FRC seasons draft over the winter: Dec 2026 and Jan 2027 are both 2027.
+const seasonOf = (date: string) => Number(date.slice(0, 4)) + (Number(date.slice(5, 7)) >= 7 ? 1 : 0);
+
+function draftDayStarts(doc: SlffDraft, schedule: ScheduleEntry[]) {
+  const mine = doc.name
+    ? schedule.filter(
+        (e) =>
+          (doc.season == null || seasonOf(e.date) === doc.season) &&
+          scheduleMatches(e.base, doc.name!),
+      )
+    : [];
+  const clock = doc.startTime ? easternClock(doc.startTime) : null;
+  const starts = mine
+    .map((e) => easternToUtc(`${e.date}T${clock ?? e.clock}:00.000Z`)?.getTime())
+    .filter((t): t is number => t != null);
+  if (!starts.length && doc.startTime) starts.push(doc.startTime.getTime());
+  return { starts: [...new Set(starts)].sort((a, b) => a - b), fromSheet: mine.length > 0 };
+}
+
+// ---- Pick timer and draft nights ----
+
+// round_counts looks like rounds per draft night ([3,3] = two nights of 3)
+// and round_lengths like the per-round pick timer in minutes ([2,2,2]). The
+// docs don't say; until the live 2027 drafts confirm it, the current pick's
+// deadline_utc is the trusted source and these are only for looking ahead.
+// Without them, assume 3 rounds a night and a 1-minute timer (the shortest
+// SLFF uses), which errs towards checking early rather than late.
+function nightOfRound(doc: SlffDraft, round: number) {
+  const counts = doc.roundCounts.length ? doc.roundCounts : null;
+  let first = 0;
+  for (let night = 0; ; night++) {
+    const len = counts ? (counts[night] ?? counts[counts.length - 1]!) : 3;
+    if (len <= 0) return { night, first, last: first }; // malformed; don't loop
+    if (round < first + len) return { night, first, last: first + len - 1 };
+    first += len;
   }
+}
+
+function pickTimer(doc: SlffDraft, pickNo: number, n: number) {
+  const round = Math.floor((pickNo - 1) / n);
+  const { first } = nightOfRound(doc, round);
+  const lens = doc.roundLengths;
+  const mins = lens[round - first] ?? lens[lens.length - 1];
+  return mins && mins > 0
+    ? { ms: mins * MIN, source: "round_lengths" as const }
+    : { ms: MIN, source: "default" as const };
+}
+
+// Last pick number of the draft night that pick `pickNo` falls in.
+function lastPickOfNight(doc: SlffDraft, pickNo: number, n: number) {
+  const { last } = nightOfRound(doc, Math.floor((pickNo - 1) / n));
+  return (last + 1) * n;
+}
+
+// ---- When to check SLFF next ----
+//
+// The goal is as few SLFF calls as possible (~20 a draft night). Every
+// /draft-status call returns all picks so far, so each check catches up on
+// everything since the last one. The plan, worked out from the last snapshot:
+//   - first look: the full draft, once
+//   - each draft night: one check just after it starts
+//   - our pick more than 2 away: one check at the latest time the pick 2
+//     before ours can start (current deadline + a full timer per pick between)
+//   - our pick 2 away: one check when the current pick's timer runs out
+//   - the pick right before ours: every 15s (SLFF's suggested rate)
+//   - on and after our pick: nothing; plan the next step from our deadline
+//   - Closed / Finalized: never (Refresh still works)
+// A plan only fires while someone has the board open.
+
+const NIGHT_START_DELAY = 5 * SEC;
+// SLFF caches an upcoming draft for a minute, so the check at a night's start
+// can still say "Open". Until it says In Progress, look again every 30s for
+// the first few minutes of the night instead of waiting for the next night.
+const START_RETRY = 30 * SEC;
+const START_RETRY_WINDOW = 5 * MIN;
+const PRE_PICK_POLL = 15 * SEC;
+const MIN_AUTO_GAP = 15 * SEC;
+const STALE_RETRY = MIN; // SLFF still shows an expired timer
+const REUSE_WINDOW = 15 * SEC; // Refresh reuses a check this recent
+const DAILY_CALL_CAP = 80; // hard stop for automatic checks, per draft per night
+
+export type CheckPlan = { at: Date | null; reason: string };
+
+function planAroundOurPicks(doc: SlffDraft, ourTeamId: number | null): CheckPlan | null {
+  const teams = bySlot(asTeams(doc.teams));
+  const n = teams.length;
+  const cur = asCurrent(doc.current);
+  if (ourTeamId == null || !n || !cur?.pickNumber || !cur.deadline) return null;
+  if (!snakeFits(teams, asPicks(doc.picks))) return null;
+  const c = cur.pickNumber;
+  const deadline = Date.parse(cur.deadline);
+  if (!Number.isFinite(deadline)) return null;
+  const nightEnd = Math.min(doc.picksTotal ?? Infinity, lastPickOfNight(doc, c, n));
+  const nextOurs = (from: number) => {
+    for (let p = from; p <= nightEnd; p++) if (teamForPick(teams, p) === ourTeamId) return p;
+    return null;
+  };
+  // The latest pick k can start: the current pick ends by its deadline, and
+  // every pick between gets its full timer.
+  const latestStart = (k: number) => {
+    let t = deadline;
+    for (let p = c + 1; p < k; p++) t += pickTimer(doc, p, n).ms;
+    return t;
+  };
+
+  if (teamForPick(teams, c) === ourTeamId) {
+    const o2 = nextOurs(c + 1);
+    if (o2 == null) return null; // our last pick tonight
+    const target = o2 - 2;
+    return {
+      at: new Date(Math.max(deadline, latestStart(target)) + 2 * SEC),
+      reason:
+        target <= c
+          ? `After our pick, we're up again at #${o2}`
+          : `Latest pick #${target} can start (2 before our #${o2})`,
+    };
+  }
+  const o = nextOurs(c);
+  if (o == null) return null;
+  const away = o - c;
+  if (away === 1) {
+    return {
+      at: new Date((doc.statusAt?.getTime() ?? 0) + PRE_PICK_POLL),
+      reason: `Pick right before ours (#${o}): checking every 15s`,
+    };
+  }
+  if (away === 2) {
+    return { at: new Date(deadline + 2 * SEC), reason: `When pick #${c}'s timer runs out (we're #${o})` };
+  }
+  const target = o - 2;
+  return {
+    at: new Date(latestStart(target) + 2 * SEC),
+    reason: `Latest pick #${target} can start (2 before our #${o})`,
+  };
+}
+
+function planNextCheck(
+  doc: SlffDraft,
+  ourTeamId: number | null,
+  schedule: ScheduleEntry[],
+): CheckPlan {
+  if (!doc.statusAt || !doc.detailAt) return { at: new Date(0), reason: "First look at this draft" };
+  if (doc.status === "Closed" || doc.status === "Finalized") {
+    return { at: null, reason: `Draft is ${doc.status.toLowerCase()}: no more checks (Refresh still works)` };
+  }
+  const last = doc.statusAt.getTime();
+  const { starts } = draftDayStarts(doc, schedule);
+  const i = starts.findIndex((s) => s + NIGHT_START_DELAY > last);
+  const night: CheckPlan | null =
+    i >= 0 ? { at: new Date(starts[i]! + NIGHT_START_DELAY), reason: `Start of draft night ${i + 1}` } : null;
+  const pick = doc.status === "In Progress" ? planAroundOurPicks(doc, ourTeamId) : null;
+  const begun = [...starts].reverse().find((s) => s <= last);
+  const notStarted: CheckPlan | null =
+    doc.status !== "In Progress" && begun != null && last - begun < START_RETRY_WINDOW
+      ? { at: new Date(last + START_RETRY), reason: "Night has started but SLFF doesn't show it yet" }
+      : null;
+
+  const plan = [pick, night, notStarted]
+    .filter((p): p is { at: Date; reason: string } => p?.at != null)
+    .sort((a, b) => a.at.getTime() - b.at.getTime())[0];
+  if (!plan) return { at: null, reason: "Nothing scheduled: use Refresh" };
+  // A time the last check had already passed means SLFF still showed an
+  // expired timer then; look again in a minute instead of every poll.
+  if (plan.at.getTime() <= last) {
+    return { at: new Date(last + STALE_RETRY), reason: `${plan.reason} (SLFF was behind; retrying)` };
+  }
+  if (plan.at.getTime() < last + MIN_AUTO_GAP) return { at: new Date(last + MIN_AUTO_GAP), reason: plan.reason };
+  return plan;
+}
+
+function callsToday(doc: SlffDraft, now = new Date()) {
+  return doc.callDay === easternDate(now) ? doc.callCount : 0;
 }
 
 // ---- Snapshot refresh ----
@@ -365,47 +684,56 @@ function detailTtl(status: string | null): number {
 async function refreshDraft(
   db: typeof Db,
   doc: SlffDraft,
-  opts: { detail: boolean },
+  opts: { status: boolean; detail: boolean },
   now: Date,
 ): Promise<SlffDraft> {
   const data: Prisma.SlffDraftUpdateInput = { leaseUntil: new Date(0) };
   let failure: SlffError | null = null;
   let wantDetail = opts.detail;
+  let calls = 0;
 
-  // The status call is the cheap one SLFF suggests polling, so it runs every
-  // refresh; the rate-limited full draft only when something calls for it.
-  try {
-    const s = statusSchema.parse(await slffGet(`/draft-status/${doc.draftId}`));
-    const pool = new Set(asPool(doc.pool).map((p) => p.n));
-    // A status change (Open → In Progress → Closed → Finalized) or a picked
-    // team we've never seen means the full draft is worth reading again.
-    if (s.status !== doc.status) wantDetail = true;
-    if (pool.size && s.picks.some((p) => !pool.has(p.pick_id))) {
-      const age = doc.detailAt ? now.getTime() - doc.detailAt.getTime() : Infinity;
-      if (age > MIN) wantDetail = true;
+  if (opts.status) {
+    try {
+      calls++;
+      const s = statusSchema.parse(await slffGet(db, `/draft-status/${doc.draftId}`));
+      const pool = new Set(asPool(doc.pool).map((p) => p.n));
+      // A status change (Open → In Progress → Closed) or a picked team we've
+      // never seen means the full draft is worth reading again.
+      if (s.status !== doc.status) wantDetail = true;
+      if (pool.size && s.picks.some((p) => !pool.has(p.pick_id))) wantDetail = true;
+      const next = toCurrent(s.current);
+      Object.assign(data, {
+        status: s.status,
+        picksMade: s.picks_made ?? s.picks.length,
+        picksTotal: s.picks_total ?? null,
+        current: next, // MongoDB takes a plain null for Json?
+        picks: s.picks
+          .filter((p) => p.assigned_team_id != null)
+          .map((p) => ({
+            no: p.pick_number,
+            n: p.pick_id,
+            teamId: p.assigned_team_id!,
+            round: p.assigned_team_slot ?? null,
+          })) satisfies SlffPick[],
+        statusAt: now,
+      });
+      // Learn the pick timer: when the clock moved on by exactly one pick, the
+      // gap between the two deadlines is at most one timer (exactly one when
+      // the earlier pick ran out). The largest gap seen approaches the timer.
+      const prev = asCurrent(doc.current);
+      if (prev?.deadline && next?.deadline && prev.pickNumber != null && next.pickNumber === prev.pickNumber + 1) {
+        const gap = Date.parse(next.deadline) - Date.parse(prev.deadline);
+        if (gap > 0 && gap < 30 * MIN && gap > (doc.timerSeenMs ?? 0)) data.timerSeenMs = gap;
+      }
+    } catch (e) {
+      failure = toSlffError(e);
     }
-    Object.assign(data, {
-      status: s.status,
-      picksMade: s.picks_made ?? s.picks.length,
-      picksTotal: s.picks_total ?? null,
-      current: toCurrent(s.current), // MongoDB takes a plain null for Json?
-      picks: s.picks
-        .filter((p) => p.assigned_team_id != null)
-        .map((p) => ({
-          no: p.pick_number,
-          n: p.pick_id,
-          teamId: p.assigned_team_id!,
-          round: p.assigned_team_slot ?? null,
-        })) satisfies SlffPick[],
-      statusAt: now,
-    });
-  } catch (e) {
-    failure = toSlffError(e);
   }
 
   if (wantDetail && !failure) {
     try {
-      const d = detailSchema.parse(await slffGet(`/drafts/${doc.draftId}`));
+      calls++;
+      const d = detailSchema.parse(await slffGet(db, `/drafts/${doc.draftId}`));
       const lists = parseListSource(d.draft.team_list_source);
       const teams: SlffTeam[] = d.draftTeams.map((t) => ({
         teamId: t.team_id,
@@ -422,15 +750,47 @@ async function refreshDraft(
         listSource: lists.kind,
         single: lists.single,
         double: lists.double,
+        roundLengths: d.draft.round_lengths ?? [],
+        roundCounts: d.draft.round_counts ?? [],
         teams,
         pool: d.draftPicks.map((p) => ({ n: p.pick_id, score: p.score ?? null })) satisfies SlffPoolEntry[],
         detailAt: now,
       });
+      // First look (no status call): the full draft has the status, who's on
+      // the clock and every pick, just without pick numbers, so number them
+      // from the snake order.
+      if (!opts.status) {
+        const ordered = bySlot(teams);
+        const idx = new Map(ordered.map((t, i) => [t.teamId, i]));
+        const n = ordered.length;
+        const picks: SlffPick[] = d.draftPicks
+          .filter((p) => p.assigned_team_id != null)
+          .map((p) => {
+            const i = idx.get(p.assigned_team_id!);
+            const r = p.assigned_team_slot ?? null;
+            const no = i == null || r == null ? null : r * n + (r % 2 === 0 ? i : n - 1 - i) + 1;
+            return { no, n: p.pick_id, teamId: p.assigned_team_id!, round: r };
+          })
+          .sort((a, b) => (a.no ?? 1e9) - (b.no ?? 1e9));
+        Object.assign(data, {
+          status: d.status ?? null,
+          current: toCurrent(d.current),
+          picks,
+          picksMade: picks.length,
+          picksTotal: n * (d.draft.round_counts ?? []).reduce((a, b) => a + b, 0) || null,
+          statusAt: now,
+        });
+      }
     } catch (e) {
       failure = toSlffError(e);
     }
   }
 
+  const today = easternDate(now);
+  Object.assign(data, {
+    callDay: today,
+    callCount: (doc.callDay === today ? doc.callCount : 0) + calls,
+  });
   if (failure) {
     Object.assign(data, {
       lastError: failure.message,
@@ -457,9 +817,10 @@ function toSlffError(e: unknown): SlffError {
 export type DraftView = Awaited<ReturnType<typeof getDraftState>>;
 
 /**
- * Current snapshot of a draft, refreshing it from SLFF first if its window has
- * passed (or `force`, at most every 10s). Concurrent callers don't stack up:
- * one takes a short lease and refreshes, the rest get the current snapshot.
+ * Current snapshot of a draft. Calls SLFF only when the plan above says a
+ * check is due, or for `force` (the Refresh button): exactly one check per
+ * press, reusing any check from the last 15s. Concurrent callers don't stack
+ * up: one takes a short lease and checks, the rest get the current snapshot.
  */
 export async function getDraftState(
   db: typeof Db,
@@ -474,25 +835,19 @@ export async function getDraftState(
       create: { draftId, leaseUntil: new Date(0) },
       update: {},
     }));
-
+  const [schedule, control] = await Promise.all([draftSchedule(db), getSlffControl(db)]);
   const ourTeamId = resolveOurTeam(asTeams(doc.teams), opts.ourTeamId ?? null);
-  const ourNext = ourNextPick(
-    asTeams(doc.teams),
-    asPicks(doc.picks),
-    asCurrent(doc.current),
-    doc.picksTotal,
-    doc.status,
-    ourTeamId,
-  );
-  const ttl = statusTtl(doc, ourNext, now.getTime());
-  const statusAge = doc.statusAt ? now.getTime() - doc.statusAt.getTime() : Infinity;
-  const detailAge = doc.detailAt ? now.getTime() - doc.detailAt.getTime() : Infinity;
-  const needStatus = opts.force ? statusAge >= MIN_REFRESH_GAP : statusAge >= ttl;
-  const needDetail = detailAge >= detailTtl(doc.status);
+
+  const firstLook = !doc.detailAt || !doc.statusAt;
+  const sinceLast = doc.statusAt ? now.getTime() - doc.statusAt.getTime() : Infinity;
+  const plan = planNextCheck(doc, ourTeamId, schedule);
+  const due = opts.force
+    ? sinceLast >= REUSE_WINDOW
+    : plan.at != null && plan.at <= now && callsToday(doc, now) < DAILY_CALL_CAP;
   const backedOff = !!doc.backoffUntil && doc.backoffUntil > now;
 
   let refreshed = false;
-  if ((needStatus || needDetail) && !backedOff) {
+  if (due && !backedOff && control.enabled) {
     const lease = await db.slffDraft.updateMany({
       where: { draftId, leaseUntil: { lt: now } },
       data: { leaseUntil: new Date(now.getTime() + 15 * SEC) },
@@ -502,7 +857,7 @@ export async function getDraftState(
     // stop the draft from refreshing.
     if (lease.count >= 1) {
       try {
-        doc = await refreshDraft(db, doc, { detail: needDetail }, now);
+        doc = await refreshDraft(db, doc, { status: !firstLook, detail: firstLook }, now);
         refreshed = true;
       } catch (e) {
         await db.slffDraft
@@ -512,7 +867,7 @@ export async function getDraftState(
       }
     }
   }
-  return toView(doc, opts.ourTeamId ?? null, refreshed);
+  return toView(doc, opts.ourTeamId ?? null, schedule, refreshed, control.enabled);
 }
 
 function resolveOurTeam(teams: SlffTeam[], saved: number | null) {
@@ -520,24 +875,29 @@ function resolveOurTeam(teams: SlffTeam[], saved: number | null) {
   return teams.find((t) => t.name.trim().toLowerCase() === DEFAULT_OUR_TEAM_NAME)?.teamId ?? null;
 }
 
-function toView(doc: SlffDraft, savedOurTeamId: number | null, refreshed: boolean) {
-  const now = Date.now();
+function toView(
+  doc: SlffDraft,
+  savedOurTeamId: number | null,
+  schedule: ScheduleEntry[],
+  refreshed: boolean,
+  enabled: boolean,
+) {
   const teams = bySlot(asTeams(doc.teams));
   const picks = asPicks(doc.picks);
   const current = asCurrent(doc.current);
   const ourTeamId = resolveOurTeam(teams, savedOurTeamId);
   const ourNext = ourNextPick(teams, picks, current, doc.picksTotal, doc.status, ourTeamId);
-  const ttl = statusTtl(doc, ourNext, now);
-  const base = doc.statusAt?.getTime() ?? now;
-  let nextCheckAt = base + Math.max(ttl, MIN_REFRESH_GAP);
-  if (doc.backoffUntil && doc.backoffUntil.getTime() > nextCheckAt) {
-    nextCheckAt = doc.backoffUntil.getTime();
+  let plan = planNextCheck(doc, ourTeamId, schedule);
+  if (!enabled) {
+    plan = { at: null, reason: "SLFF calls are turned off for the site" };
+  } else if (plan.at && doc.backoffUntil && doc.backoffUntil > plan.at) {
+    plan = { at: doc.backoffUntil, reason: `${plan.reason} (waiting out an SLFF error)` };
+  } else if (plan.at && callsToday(doc) >= DAILY_CALL_CAP) {
+    plan = { at: null, reason: `Hit tonight's cap of ${DAILY_CALL_CAP} SLFF checks: use Refresh` };
   }
-  // A deadline passing changes who's on the clock: look right after it.
-  if (doc.status === "In Progress" && current?.deadline) {
-    const dl = Date.parse(current.deadline) + 2 * SEC;
-    if (dl > now && dl < nextCheckAt) nextCheckAt = Math.max(dl, base + MIN_REFRESH_GAP);
-  }
+  const nights = draftDayStarts(doc, schedule);
+  const timerPick = current?.pickNumber ?? (doc.picksMade ?? 0) + 1;
+  const timer = teams.length ? pickTimer(doc, timerPick, teams.length) : null;
   const num = (s: string) => (/^\d+$/.test(s) ? Number(s) : null);
   return {
     draftId: doc.draftId,
@@ -558,12 +918,22 @@ function toView(doc: SlffDraft, savedOurTeamId: number | null, refreshed: boolea
     picksMade: doc.picksMade,
     picksTotal: doc.picksTotal,
     ourNext,
+    nights: { starts: nights.starts.map((t) => new Date(t)), fromSheet: nights.fromSheet },
+    pickTimer: timer && {
+      ms: timer.ms,
+      source: timer.source,
+      seenMs: doc.timerSeenMs,
+      roundLengths: doc.roundLengths,
+      roundCounts: doc.roundCounts,
+    },
     sync: {
       checkedAt: doc.statusAt,
       detailAt: doc.detailAt,
-      ttlMs: ttl,
-      nextCheckAt: new Date(nextCheckAt),
+      plan,
+      enabled,
       refreshed,
+      callsToday: callsToday(doc),
+      callCap: DAILY_CALL_CAP,
       lastError: doc.lastError,
       lastErrorAt: doc.lastErrorAt,
       errorStreak: doc.errorStreak,
@@ -599,7 +969,7 @@ async function cached<T>(
 
 export async function leagueForSeason(db: typeof Db, year: number): Promise<number | null> {
   const leagues = await cached(db, "leagues", 6 * HOUR, async () =>
-    leaguesSchema.parse(await slffGet("/leagues")).leagues,
+    leaguesSchema.parse(await slffGet(db, "/leagues")).leagues,
   );
   const mine = leagues.filter((l) => l.short_name === "SLFF" && l.season === year);
   mine.sort((a, b) => Number(b.is_active ?? false) - Number(a.is_active ?? false) || b.id - a.id);
@@ -609,9 +979,10 @@ export async function leagueForSeason(db: typeof Db, year: number): Promise<numb
 export async function draftsForSeason(db: typeof Db, year: number) {
   const leagueId = await leagueForSeason(db, year);
   if (leagueId == null) return { leagueId: null, drafts: [] as SeasonDraft[] };
-  // New drafts appear within 5 minutes of SLFF creating them.
-  const drafts = await cached(db, `league:${leagueId}:drafts`, 5 * MIN, async () =>
-    leagueDraftsSchema.parse(await slffGet(`/leagues/${leagueId}/drafts`)).drafts.map(
+  // New drafts show up within an hour of SLFF creating them (an SLFF call,
+  // so kept rare; only made when someone opens a board).
+  const drafts = await cached(db, `league:${leagueId}:drafts`, HOUR, async () =>
+    leagueDraftsSchema.parse(await slffGet(db, `/leagues/${leagueId}/drafts`)).drafts.map(
       (d): SeasonDraft => ({
         id: d.id,
         name: d.draft_name,
