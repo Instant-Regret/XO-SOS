@@ -96,7 +96,11 @@ model Event {
   startDate       String?
   endDate         String?
   districtKey     String?
-  fieldStrength   Float? // mean unitless EPA of the event's roster (for XSOS)
+  fieldStrength   Float? // legacy: mean unitless EPA of the roster (no longer written)
+  // Event field strength for XSOS: mean predicted XROBOT / XAWARDS of the
+  // registered teams (weighted 4-year prediction, global "first 2" window).
+  fieldRobot      Float?
+  fieldAwards     Float?
   updatedAt       DateTime @updatedAt
 
   @@index([year])

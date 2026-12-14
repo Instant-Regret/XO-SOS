@@ -9,6 +9,7 @@ import {
   seedingPoints,
   type ScoreContext,
 } from "~/server/lib/scoring";
+import { getActiveWeights, predict } from "~/server/lib/scoring-fit";
 
 // TBA event_type: 0=regional, 1=district, 2=district_cmp, 3=cmp_division,
 // 4=cmp_finals, 5=district_cmp_division, 6=foc, 7=remote.
@@ -295,10 +296,17 @@ export async function computeYearScores(year: number) {
     }
   }
 
-  // team -> epa (this year), for XSOS.
+  // team -> EPA, for XSOS (event field strength + schedule difficulty). The
+  // season's own EPAs once Statbotics has any; before a season starts (e.g.
+  // 2027 in the offseason) the latest season that has them, same as the
+  // board's EPA column. Chosen per season, not per team, so it never mixes years.
+  let epaYear: number | null = null;
+  for (let y = year; y >= year - 4 && epaYear == null; y--) {
+    if (epaDocs.some((row) => row.epas.some((x) => x.year === y))) epaYear = y;
+  }
   const epaByTeam = new Map<number, number>();
   for (const row of epaDocs) {
-    const e = row.epas.find((x) => x.year === year);
+    const e = row.epas.find((x) => x.year === epaYear);
     if (e) epaByTeam.set(row.teamNumber, e.epaUnitless);
   }
   // team -> awards at (eventKey) this year.
@@ -545,32 +553,68 @@ export async function computeYearScores(year: number) {
     });
   }
 
-  // Event field strength = mean roster EPA, stored on the Event. Drives the
-  // XSOS schedule metric (how hard the events a team attends are vs the ones
-  // in its region it skips). Diff-before-write.
-  const rosters = await db.eventTeam.findMany({
-    where: { eventKey: { startsWith: String(year) } },
-    select: { eventKey: true, teamNumbers: true },
-  });
-  const existingFs = new Map(
-    (
-      await db.event.findMany({
-        where: { year },
-        select: { key: true, fieldStrength: true },
-      })
-    ).map((e) => [e.key, e.fieldStrength]),
-  );
+  await computeFieldStrengths(year);
+}
+
+/**
+ * Event field strength for XSOS, split into robot and awards: the mean
+ * predicted XROBOT and XAWARDS of each event's registered teams. Predictions
+ * are the board's own weighted-4-year values (global "first 2" window) from
+ * the seasons before `year`, so they're known before any match is played and
+ * don't depend on Statbotics. Teams with no history predict 0 (rookies), which
+ * fairly pulls a field down. Diff-before-write.
+ */
+export async function computeFieldStrengths(year: number) {
+  const [rosters, events, priorScores, weights] = await Promise.all([
+    db.eventTeam.findMany({
+      where: { eventKey: { startsWith: String(year) } },
+      select: { eventKey: true, teamNumbers: true },
+    }),
+    db.event.findMany({
+      where: { year },
+      select: { key: true, fieldRobot: true, fieldAwards: true },
+    }),
+    db.teamScore.findMany({
+      where: { year: { gte: year - 4, lt: year } },
+      select: { teamNumber: true, year: true, stdXrobot: true, stdXawards: true },
+    }),
+    getActiveWeights(),
+  ]);
+
+  const prior = new Map<number, Map<number, { r: number; a: number }>>();
+  for (const s of priorScores) {
+    const m = prior.get(s.teamNumber) ?? new Map<number, { r: number; a: number }>();
+    m.set(s.year, { r: s.stdXrobot, a: s.stdXawards });
+    prior.set(s.teamNumber, m);
+  }
+  const predicted = (n: number) => {
+    const ys = prior.get(n);
+    const at = (k: number) => ys?.get(year - k);
+    const pr = [1, 2, 3, 4].map((k) => at(k)?.r ?? 0) as [number, number, number, number];
+    const pa = [1, 2, 3, 4].map((k) => at(k)?.a ?? 0) as [number, number, number, number];
+    return { r: predict(weights.robot, pr), a: predict(weights.awards, pa) };
+  };
+
+  const existing = new Map(events.map((e) => [e.key, e]));
+  const r2 = (x: number) => Math.round(x * 100) / 100;
+  let updated = 0;
   await pool(rosters, 16, async (r) => {
-    if (!existingFs.has(r.eventKey)) return; // no matching Event row
-    const epas = r.teamNumbers
-      .map((n) => epaByTeam.get(n))
-      .filter((v): v is number => v != null);
-    const fs = epas.length
-      ? Math.round((epas.reduce((a, b) => a + b, 0) / epas.length) * 100) / 100
-      : null;
-    if (existingFs.get(r.eventKey) === fs) return; // unchanged
-    await db.event.update({ where: { key: r.eventKey }, data: { fieldStrength: fs } });
+    const ev = existing.get(r.eventKey);
+    if (!ev) return; // no matching Event row
+    let fieldRobot: number | null = null;
+    let fieldAwards: number | null = null;
+    // No scored seasons before this one at all (e.g. our first backfilled
+    // year): nothing to predict from, so leave it unknown rather than 0.
+    if (r.teamNumbers.length && priorScores.length) {
+      const ps = r.teamNumbers.map(predicted);
+      fieldRobot = r2(ps.reduce((t, p) => t + p.r, 0) / ps.length);
+      fieldAwards = r2(ps.reduce((t, p) => t + p.a, 0) / ps.length);
+    }
+    if (ev.fieldRobot === fieldRobot && ev.fieldAwards === fieldAwards) return;
+    await db.event.update({ where: { key: r.eventKey }, data: { fieldRobot, fieldAwards } });
+    updated++;
   });
+  return { year, events: rosters.length, updated };
 }
 
 // Round stored floats to 2 dp for stable diffing.

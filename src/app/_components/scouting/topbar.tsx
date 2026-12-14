@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { api } from "~/trpc/react";
 
-import { AVAILABLE_YEARS } from "./data";
+import { AVAILABLE_YEARS, CURRENT_YEAR } from "./data";
 import {
   DiscordIcon,
   IconChevronDown,
@@ -249,7 +249,7 @@ export function YearPicker({
             >
               <span>{y}</span>
               {y === value && <span className="yearpick-check">✓</span>}
-              {y === 2026 && <span className="yearpick-tag">current</span>}
+              {y === CURRENT_YEAR && <span className="yearpick-tag">current</span>}
             </button>
           ))}
         </div>

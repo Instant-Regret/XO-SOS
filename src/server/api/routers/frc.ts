@@ -64,7 +64,11 @@ export type TeamScoreColumns = {
   xval: number;
   xrobot: number;
   xawards: number;
-  xsos: number | null;
+  // Schedule strength, robot and awards: how much stronger (+) or weaker (−)
+  // the fields at a team's events are than the board's other events, in
+  // predicted XROBOT / XAWARDS points. Filled by mergeXsos.
+  xsosRobot: number | null;
+  xsosAwards: number | null;
   // Raw XVAL per season for the 5 per-year columns (window-dependent).
   yearVals: Record<number, number | null>;
   // Human-readable calculation per column, surfaced by debug mode.
@@ -73,7 +77,8 @@ export type TeamScoreColumns = {
     xrobot: string;
     xawards: string;
     xval: string;
-    xsos: string;
+    xsosRobot: string;
+    xsosAwards: string;
     yearVals: Record<number, string>;
   };
 };
@@ -189,14 +194,16 @@ function buildScoreColumns(
       xval: Math.round(xval * 10) / 10,
       xrobot: Math.round(xrobot * 10) / 10,
       xawards: Math.round(xawards * 10) / 10,
-      xsos: null, // filled by mergeXsos
+      xsosRobot: null, // filled by mergeXsos
+      xsosAwards: null,
       yearVals,
       debug: {
         window: windowName,
         xrobot: `XROBOT (${windowName}): ${robotCalc}`,
         xawards: `XAWARDS (${windowName}): ${awardsCalc}`,
         xval: `XVAL = XROBOT ${f1(xrobot)} + XAWARDS ${f1(xawards)} = ${f1(xval)}`,
-        xsos: "XSOS: —",
+        xsosRobot: "XSOS R: —",
+        xsosAwards: "XSOS A: —",
         yearVals: yearDebug,
       },
     });
@@ -297,14 +304,17 @@ function mergeYearBreakdown(
   }
 }
 
-// XSOS = how hard the events a team is attending are vs the events in its
-// region it is NOT attending. Signed delta of mean event field strength
-// (positive = its events are tougher than the ones it skipped). The region's
-// event set is every event the board's teams attend this year.
+// XSOS = how strong the fields at the events a team attends are vs the other
+// events its board's teams attend, split into robot and awards. Each event's
+// field is the mean predicted XROBOT / XAWARDS of its registered teams (see
+// computeFieldStrengths); XSOS R / XSOS A are the signed difference, in
+// points (positive = its events are tougher than the ones it skips).
+export type FieldStrength = { robot: number | null; awards: number | null };
+
 function mergeXsos(
   scoreByTeam: Map<number, TeamScoreColumns>,
   results: { teamNumber: number; eventKey: string }[],
-  fieldStrength: Map<string, number | null>,
+  fields: Map<string, FieldStrength>,
 ) {
   const regionEvents = [...new Set(results.map((r) => r.eventKey))];
   const attendedByTeam = new Map<number, Set<string>>();
@@ -313,24 +323,31 @@ function mergeXsos(
     s.add(r.eventKey);
     attendedByTeam.set(r.teamNumber, s);
   }
-  const mean = (keys: string[]): number | null => {
+  const mean = (keys: string[], part: keyof FieldStrength): number | null => {
     const vs = keys
-      .map((k) => fieldStrength.get(k))
+      .map((k) => fields.get(k)?.[part])
       .filter((v): v is number => v != null);
     return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
   };
+  const f1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
   for (const [team, col] of scoreByTeam) {
     const attended = attendedByTeam.get(team);
     if (!attended) continue;
-    const attAvg = mean([...attended]);
-    const skipAvg = mean(regionEvents.filter((k) => !attended.has(k)));
-    if (attAvg == null || skipAvg == null) {
-      col.debug.xsos = "XSOS: not enough schedule data";
-      continue;
+    const skipped = regionEvents.filter((k) => !attended.has(k));
+    for (const part of ["robot", "awards"] as const) {
+      const label = part === "robot" ? "XSOS R" : "XSOS A";
+      const what = part === "robot" ? "XROBOT" : "XAWARDS";
+      const key = part === "robot" ? "xsosRobot" : "xsosAwards";
+      const attAvg = mean([...attended], part);
+      const skipAvg = mean(skipped, part);
+      if (attAvg == null || skipAvg == null) {
+        col.debug[key] = `${label}: not enough schedule data`;
+        continue;
+      }
+      const delta = Math.round((attAvg - skipAvg) * 10) / 10;
+      col[key] = delta;
+      col.debug[key] = `${label}: its events' field ${f1(attAvg)} − board's other events ${f1(skipAvg)} = ${delta >= 0 ? "+" : ""}${f1(delta)} (mean predicted ${what})`;
     }
-    const delta = Math.round(attAvg - skipAvg);
-    col.xsos = delta;
-    col.debug.xsos = `XSOS: attended-events field ${Math.round(attAvg)} − region's other events ${Math.round(skipAvg)} = ${delta >= 0 ? "+" : ""}${delta}`;
   }
 }
 
@@ -695,13 +712,15 @@ export const frcRouter = createTRPCRouter({
       });
       const resultEvents = await ctx.db.event.findMany({
         where: { key: { in: [...new Set(yearResults.map((r) => r.eventKey))] } },
-        select: { key: true, districtKey: true, fieldStrength: true },
+        select: { key: true, districtKey: true, fieldRobot: true, fieldAwards: true },
       });
       const resultDistrict = new Map(
         resultEvents.map((e) => [e.key, e.districtKey] as const),
       );
-      const fieldStrength = new Map(
-        resultEvents.map((e) => [e.key, e.fieldStrength] as const),
+      const fields = new Map(
+        resultEvents.map(
+          (e) => [e.key, { robot: e.fieldRobot, awards: e.fieldAwards }] as const,
+        ),
       );
       mergeYearBreakdown(
         scoreByTeam,
@@ -712,7 +731,7 @@ export const frcRouter = createTRPCRouter({
         resultDistrict,
         window === "dct" ? input.districtKey : null,
       );
-      mergeXsos(scoreByTeam, yearResults, fieldStrength);
+      mergeXsos(scoreByTeam, yearResults, fields);
       const pickByTeam = buildPickMap(resultRows);
       const plays = await playsByTeam(
         ctx.db,
@@ -868,15 +887,15 @@ export const frcRouter = createTRPCRouter({
         },
       });
       mergeYearBreakdown(scoreByTeam, yearResults, awardsByTeam, input.year, "std");
-      const fieldStrength = new Map(
+      const fields = new Map(
         (
           await ctx.db.event.findMany({
             where: { key: { in: [...new Set(yearResults.map((r) => r.eventKey))] } },
-            select: { key: true, fieldStrength: true },
+            select: { key: true, fieldRobot: true, fieldAwards: true },
           })
-        ).map((e) => [e.key, e.fieldStrength] as const),
+        ).map((e) => [e.key, { robot: e.fieldRobot, awards: e.fieldAwards }] as const),
       );
-      mergeXsos(scoreByTeam, yearResults, fieldStrength);
+      mergeXsos(scoreByTeam, yearResults, fields);
       const pickByTeam = buildPickMap(resultRows);
       const plays = await playsByTeam(ctx.db, numbers, input.year, "std", null);
 
@@ -1045,13 +1064,15 @@ export const frcRouter = createTRPCRouter({
       });
       const resultEvents = await ctx.db.event.findMany({
         where: { key: { in: [...new Set(yearResults.map((r) => r.eventKey))] } },
-        select: { key: true, districtKey: true, fieldStrength: true },
+        select: { key: true, districtKey: true, fieldRobot: true, fieldAwards: true },
       });
       const resultDistrict = new Map(
         resultEvents.map((e) => [e.key, e.districtKey] as const),
       );
-      const fieldStrength = new Map(
-        resultEvents.map((e) => [e.key, e.fieldStrength] as const),
+      const fields = new Map(
+        resultEvents.map(
+          (e) => [e.key, { robot: e.fieldRobot, awards: e.fieldAwards }] as const,
+        ),
       );
       mergeYearBreakdown(
         scoreByTeam,
@@ -1062,7 +1083,7 @@ export const frcRouter = createTRPCRouter({
         resultDistrict,
         window === "dct" ? event?.districtKey ?? null : null,
       );
-      mergeXsos(scoreByTeam, yearResults, fieldStrength);
+      mergeXsos(scoreByTeam, yearResults, fields);
       const pickByTeam = buildPickMap(resultRows);
       // Champs pages ("full") count plays like the global board.
       const plays = await playsByTeam(
