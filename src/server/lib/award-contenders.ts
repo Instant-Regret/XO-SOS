@@ -2,25 +2,16 @@ import "server-only";
 
 import { type db as Db } from "~/server/db";
 
-// Award contenders: which teams at an event are realistic threats for the big
-// judged awards. Unlike robot performance there's no average to lean on, so
-// we rank by each team's record for that same award, recent and high-level
-// wins counting most:
-//   Impact (FIRST Impact / Chairman's, incl. championship finalists)
-//   Engineering Inspiration (EI)
-//   Excellence in Engineering (EiE)
-// Our award history starts in 2022.
+// Impact and Engineering Inspiration banners per team, for the schedule's
+// "who else at this event is an award threat" check. A banner = an Impact /
+// Chairman's or EI win at a regional, district event, district championship
+// or championship (finalists and offseason events don't count). Our award
+// history starts in 2022.
 
-export type AwardKind = "impact" | "ei" | "eie";
-export type WinLevel = "event" | "dcmp" | "cmp" | "cmpf"; // cmpf = Impact finalist at champs
-export type AwardWin = { year: number; level: WinLevel; event: string };
-export type AwardRecord = { score: number; wins: AwardWin[] };
-export type TeamAwardRecord = {
-  hof: boolean; // Hall of Fame: can't win Impact again
-  impact: AwardRecord;
-  ei: AwardRecord;
-  eie: AwardRecord;
-};
+export const AWARD_HISTORY_FROM = 2022;
+export type BannerLevel = "event" | "dcmp" | "cmp";
+export type Banner = { year: number; level: BannerLevel };
+export type TeamBanners = { hof: boolean; impact: Banner[]; ei: Banner[] };
 
 // Championship Impact (Chairman's) winners = the Hall of Fame, which is no
 // longer eligible for Impact. From TBA (event_type 4 Impact recipients,
@@ -32,58 +23,37 @@ const HALL_OF_FAME = new Set([
   4613, 1629, 321, 2486, 5985, 6352,
 ]);
 
-const LEVEL_WEIGHT: Record<WinLevel, number> = { event: 1, dcmp: 1.5, cmp: 2.5, cmpf: 2 };
-// Seasons ago → weight. 0 = earlier this season. Older than 5 seasons: 0.1.
-const RECENCY = [1, 1, 0.7, 0.45, 0.25, 0.15];
-const recency = (ago: number) => RECENCY[ago] ?? 0.1;
-export const AWARD_HISTORY_FROM = 2022;
-
-function kindOf(awardType: number, name: string): AwardKind | null {
+function kindOf(awardType: number, name: string): "impact" | "ei" | null {
   const n = name.toLowerCase();
-  if (awardType === 0 || awardType === 69 || /chairman|impact award/.test(n)) {
-    if (/junior|offseason/.test(n)) return null;
-    return "impact";
-  }
+  if (/finalist|junior|offseason/.test(n)) return null;
+  if (awardType === 0 || /chairman|impact award/.test(n)) return "impact";
   if (awardType === 9 || n.includes("engineering inspiration")) return "ei";
-  if (awardType === 21 || n.includes("excellence in engineering") || n.includes("engineering excellence")) return "eie";
   return null;
 }
 
 // TBA event_type: 0 regional, 1 district, 2 DCMP, 3 champs division,
-// 4 champs finals, 5 DCMP division. Offseason / unknown events don't count.
-function levelOf(eventType: number | undefined, awardType: number, name: string): WinLevel | null {
-  const finalist = awardType === 69 || /finalist/i.test(name);
-  switch (eventType) {
-    case 0:
-    case 1:
-      return "event";
-    case 2:
-    case 5:
-      return "dcmp";
-    case 3:
-    case 4:
-      return finalist ? "cmpf" : "cmp";
-    default:
-      return null;
-  }
+// 4 champs finals, 5 DCMP division. Anything else (offseason) doesn't count.
+function levelOf(eventType: number | undefined): BannerLevel | null {
+  if (eventType === 0 || eventType === 1) return "event";
+  if (eventType === 2 || eventType === 5) return "dcmp";
+  if (eventType === 3 || eventType === 4) return "cmp";
+  return null;
 }
 
-/**
- * Award records for `teams` as of season `year`: every Impact / EI / EiE win
- * from 2022 up to and including `year` (this season's wins come from events
- * already played). Score = Σ level weight × recency weight, 1 decimal.
- */
-export async function awardRecords(
+/** Impact / EI banners for `teams`, 2022 through season `year`, newest first. */
+export async function awardBanners(
   db: typeof Db,
   teams: number[],
   year: number,
-): Promise<Map<number, TeamAwardRecord>> {
+): Promise<Map<number, TeamBanners>> {
   const docs = await db.award.findMany({
     where: { teamNumber: { in: teams } },
     select: { teamNumber: true, awards: true },
   });
   const keys = new Set<string>();
-  for (const d of docs) for (const a of d.awards) if (a.year <= year) keys.add(a.eventKey);
+  for (const d of docs)
+    for (const a of d.awards)
+      if (a.year <= year && kindOf(a.awardType, a.name)) keys.add(a.eventKey);
   const typeByEvent = new Map(
     (
       await db.event.findMany({
@@ -93,35 +63,26 @@ export async function awardRecords(
     ).map((e) => [e.key, e.eventType]),
   );
 
-  const out = new Map<number, TeamAwardRecord>();
+  const out = new Map<number, TeamBanners>();
+  for (const n of teams)
+    if (HALL_OF_FAME.has(n)) out.set(n, { hof: true, impact: [], ei: [] });
   for (const d of docs) {
-    const rec: TeamAwardRecord = {
-      hof: HALL_OF_FAME.has(d.teamNumber),
-      impact: { score: 0, wins: [] },
-      ei: { score: 0, wins: [] },
-      eie: { score: 0, wins: [] },
-    };
+    const rec = out.get(d.teamNumber) ?? { hof: false, impact: [], ei: [] };
     const seen = new Set<string>();
     for (const a of d.awards) {
       if (a.year > year) continue;
       const kind = kindOf(a.awardType, a.name);
-      if (!kind) continue;
-      const level = levelOf(typeByEvent.get(a.eventKey), a.awardType, a.name);
-      if (!level) continue;
-      const dedupe = `${kind}:${a.eventKey}`;
-      if (seen.has(dedupe)) continue;
-      seen.add(dedupe);
-      if (kind === "impact" && level === "cmp" && typeByEvent.get(a.eventKey) === 4) rec.hof = true;
-      rec[kind].wins.push({ year: a.year, level, event: a.eventKey });
-      rec[kind].score += LEVEL_WEIGHT[level] * recency(year - a.year);
+      const level = kind && levelOf(typeByEvent.get(a.eventKey));
+      if (!kind || !level || seen.has(`${kind}:${a.eventKey}`)) continue;
+      seen.add(`${kind}:${a.eventKey}`);
+      if (kind === "impact" && typeByEvent.get(a.eventKey) === 4)
+        rec.hof = true;
+      rec[kind].push({ year: a.year, level });
     }
-    for (const k of ["impact", "ei", "eie"] as const) {
-      rec[k].score = Math.round(rec[k].score * 10) / 10;
-      rec[k].wins.sort((x, y) => y.year - x.year || x.event.localeCompare(y.event));
-    }
-    if (rec.hof || rec.impact.wins.length || rec.ei.wins.length || rec.eie.wins.length) {
+    rec.impact.sort((x, y) => y.year - x.year);
+    rec.ei.sort((x, y) => y.year - x.year);
+    if (rec.hof || rec.impact.length || rec.ei.length)
       out.set(d.teamNumber, rec);
-    }
   }
   return out;
 }

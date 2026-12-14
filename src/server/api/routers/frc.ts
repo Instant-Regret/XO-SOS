@@ -7,7 +7,7 @@ import {
 } from "~/server/api/trpc";
 import { getActiveWeights, predict, type Weights4 } from "~/server/lib/scoring-fit";
 import { eventBreakdown } from "~/server/lib/scoring-sync";
-import { awardRecords, AWARD_HISTORY_FROM } from "~/server/lib/award-contenders";
+import { awardBanners, AWARD_HISTORY_FROM } from "~/server/lib/award-contenders";
 import { type db as Db } from "~/server/db";
 
 // ---- EPA season ----
@@ -1196,10 +1196,10 @@ export const frcRouter = createTRPCRouter({
       });
     }),
 
-  // Impact / Engineering Inspiration / Excellence in Engineering records for
-  // every team on a region's schedule, so the schedule can rank each event's
-  // award contenders. Only teams with a win (or in the Hall of Fame) appear.
-  awardContenders: publicProcedure
+  // Impact / Engineering Inspiration banners for every team on a region's
+  // schedule, shown as icons in the schedule rows. Only teams with a banner
+  // (or in the Hall of Fame) appear.
+  awardBanners: publicProcedure
     .input(districtInput)
     .query(async ({ ctx, input }) => {
       const year = parseInt(input.districtKey.slice(0, 4), 10);
@@ -1217,7 +1217,7 @@ export const frcRouter = createTRPCRouter({
         select: { teamNumbers: true },
       });
       const numbers = [...new Set(eventTeams.flatMap((et) => et.teamNumbers))];
-      const records = await awardRecords(ctx.db, numbers, year);
+      const records = await awardBanners(ctx.db, numbers, year);
       return {
         year,
         from: AWARD_HISTORY_FROM,
