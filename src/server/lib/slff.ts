@@ -570,9 +570,10 @@ function pickTimer(doc: SlffDraft, pickNo: number, n: number) {
 
 const NIGHT_START_DELAY = 5 * SEC;
 // SLFF caches an upcoming draft for a minute, so the check at a night's start
-// can still say "Open". Until it says In Progress, look again every 30s for
-// the first few minutes of the night instead of waiting for the next night.
-const START_RETRY = 30 * SEC;
+// can still say "Open". Until it says In Progress, look again once a minute
+// (any sooner just gets the same cached answer) for the first few minutes of
+// the night instead of waiting for the next night.
+const START_RETRY = MIN;
 const START_RETRY_WINDOW = 5 * MIN;
 const MIN_AUTO_GAP = 15 * SEC;
 const STALE_RETRY = MIN; // SLFF still shows an expired timer
@@ -644,9 +645,10 @@ async function refreshDraft(
       calls++;
       const s = statusSchema.parse(await slffGet(db, `/draft-status/${doc.draftId}`));
       const pool = new Set(asPool(doc.pool).map((p) => p.n));
-      // A status change (Open → In Progress → Closed) or a picked team we've
-      // never seen means the full draft is worth reading again.
-      if (s.status !== doc.status) wantDetail = true;
+      // SLFF's advice: read the full draft once, then only /draft-status. We
+      // read it again only when the draft starts (teams and order are final
+      // then) or a pick names a team we've never seen.
+      if (s.status === "In Progress" && doc.status !== "In Progress") wantDetail = true;
       if (pool.size && s.picks.some((p) => !pool.has(p.pick_id))) wantDetail = true;
       const next = toCurrent(s.current);
       Object.assign(data, {
