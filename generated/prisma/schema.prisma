@@ -249,36 +249,37 @@ model Draft {
 // ~/server/lib/slff says so (draft-night starts and the picks around ours) or
 // on Refresh, so SLFF calls don't grow with the number of people watching.
 model SlffDraft {
-  id           String    @id @default(auto()) @map("_id") @db.ObjectId
-  draftId      Int       @unique
-  leagueId     Int?
-  season       Int?
-  name         String?
-  status       String? // Scheduled | Open | In Progress | Closed | Finalized
-  startTime    DateTime? // real UTC (SLFF's draft times are Eastern despite the "Z")
-  closeTime    DateTime?
-  listSource   String? // team_list_source kind: "custom", "district.FIN", "event.NEWTON"…
-  teams        Json? // [{ teamId, slot, short, name }]
-  pool         Json? // [{ n: "4400", score: 201 | null }] — every FRC team in the draft
-  single       String[]  @default([]) // custom lists only: 1-play teams per SLFF
-  double       String[]  @default([]) // custom lists only: 2-play teams per SLFF
-  picks        Json? // [{ no, n, teamId, round }] in draft order
-  current      Json? // { teamId, short, round, pickNumber, deadline } or null
-  picksMade    Int?
-  picksTotal   Int?
-  roundLengths Int[]     @default([]) // per-round pick timer, minutes (unconfirmed)
-  roundCounts  Int[]     @default([]) // rounds per draft night (unconfirmed)
-  timerSeenMs  Int? // largest gap seen between consecutive pick deadlines
-  callDay      String? // Eastern date callCount belongs to
-  callCount    Int       @default(0) // SLFF calls made for this draft that day
-  detailAt     DateTime? // last full /drafts/{id} fetch
-  statusAt     DateTime? // last /draft-status/{id} fetch
-  lastError    String?
-  lastErrorAt  DateTime?
-  errorStreak  Int       @default(0)
-  backoffUntil DateTime? // after a 429 / 500, don't call SLFF before this
-  leaseUntil   DateTime // one refresh at a time across serverless instances
-  updatedAt    DateTime  @updatedAt
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  draftId       Int       @unique
+  leagueId      Int?
+  season        Int?
+  name          String?
+  status        String? // Scheduled | Open | In Progress | Closed | Finalized
+  startTime     DateTime? // real UTC (SLFF's draft times are Eastern despite the "Z")
+  closeTime     DateTime?
+  listSource    String? // team_list_source kind: "custom", "district.FIN", "event.NEWTON"…
+  teams         Json? // [{ teamId, slot, short, name }]
+  pool          Json? // [{ n: "4400", score: 201 | null }] — every FRC team in the draft
+  single        String[]  @default([]) // custom lists only: 1-play teams per SLFF
+  double        String[]  @default([]) // custom lists only: 2-play teams per SLFF
+  picks         Json? // [{ no, n, teamId, round }] in draft order
+  current       Json? // { teamId, short, round, pickNumber, deadline } or null
+  picksMade     Int?
+  picksTotal    Int?
+  roundLengths  Int[]     @default([]) // per-round pick timer, minutes (unconfirmed)
+  roundCounts   Int[]     @default([]) // rounds per draft night (unconfirmed)
+  timerSeenMs   Int? // largest gap seen between consecutive pick deadlines
+  callDay       String? // Eastern date callCount belongs to
+  callCount     Int       @default(0) // SLFF calls made for this draft that day
+  detailAt      DateTime? // last full /drafts/{id} fetch
+  statusAt      DateTime? // last /draft-status/{id} fetch
+  lastError     String?
+  lastErrorKind String? // rate-limited | our-limit | server | unreachable | bad-response | off
+  lastErrorAt   DateTime?
+  errorStreak   Int       @default(0)
+  backoffUntil  DateTime? // after a 429 / 500, don't call SLFF before this
+  leaseUntil    DateTime // one refresh at a time across serverless instances
+  updatedAt     DateTime  @updatedAt
 }
 
 // Site-wide switch and counter for calls to the SLFF draft site (one doc,

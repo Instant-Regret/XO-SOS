@@ -274,6 +274,7 @@ model SlffDraft {
     detailAt    DateTime? // last full /drafts/{id} fetch
     statusAt    DateTime? // last /draft-status/{id} fetch
     lastError   String?
+    lastErrorKind String? // rate-limited | our-limit | server | unreachable | bad-response | off
     lastErrorAt DateTime?
     errorStreak Int       @default(0)
     backoffUntil DateTime? // after a 429 / 500, don't call SLFF before this

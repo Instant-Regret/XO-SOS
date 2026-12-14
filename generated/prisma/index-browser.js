@@ -301,6 +301,7 @@ exports.Prisma.SlffDraftScalarFieldEnum = {
   detailAt: 'detailAt',
   statusAt: 'statusAt',
   lastError: 'lastError',
+  lastErrorKind: 'lastErrorKind',
   lastErrorAt: 'lastErrorAt',
   errorStreak: 'errorStreak',
   backoffUntil: 'backoffUntil',
