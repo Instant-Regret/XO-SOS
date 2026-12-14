@@ -2,7 +2,49 @@
 
 import { useMemo, useState } from "react";
 
+import { api, type RouterOutputs } from "~/trpc/react";
+
+import { BannerSvg } from "./icons";
 import type { ScheduleEvent } from "./types";
+
+type TeamBanners = RouterOutputs["frc"]["awardBanners"]["teams"][number];
+
+const LEVEL: Record<string, string> = { event: "", dcmp: " DCMP", cmp: " CMP" };
+const bannerList = (bs: TeamBanners["impact"]) =>
+  bs
+    .map((b) => `'${String(b.year).slice(2)}${LEVEL[b.level] ?? ""}`)
+    .join(", ");
+
+// Impact (blue) and Engineering Inspiration (orange) banners since 2022, as
+// tiny icons with a count. Hall of Fame teams can't win Impact again, so they
+// get a grey "HOF" mark instead of an Impact threat.
+function RosterBanners({ b }: { b: TeamBanners | undefined }) {
+  if (!b) return null;
+  const parts: string[] = [];
+  if (b.hof) parts.push("Hall of Fame (can't win Impact)");
+  if (b.impact.length) parts.push(`Impact: ${bannerList(b.impact)}`);
+  if (b.ei.length) parts.push(`EI: ${bannerList(b.ei)}`);
+  return (
+    <span className="roster-aw" title={parts.join("\n")}>
+      {b.hof ? (
+        <span className="roster-aw-b roster-aw-hof">HOF</span>
+      ) : (
+        b.impact.length > 0 && (
+          <span className="roster-aw-b award-impact">
+            <BannerSvg width={8} height={10} />
+            {b.impact.length > 1 && b.impact.length}
+          </span>
+        )
+      )}
+      {b.ei.length > 0 && (
+        <span className="roster-aw-b award-ei">
+          <BannerSvg width={8} height={10} />
+          {b.ei.length > 1 && b.ei.length}
+        </span>
+      )}
+    </span>
+  );
+}
 
 function eventCode(key: string) {
   return key.replace(/^\d{4}/, "").toUpperCase();
@@ -15,7 +57,10 @@ function weekLabel(ev: ScheduleEvent): string | null {
   if (ev.startDate) {
     const d = new Date(ev.startDate);
     if (!Number.isNaN(d.getTime())) {
-      return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      return d.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+      });
     }
   }
   return null;
@@ -43,6 +88,15 @@ export function SchedulePage({
   onClearPins: () => void;
 }) {
   const [hoverTeam, setHoverTeam] = useState<number | null>(null);
+  const bannersQ = api.frc.awardBanners.useQuery(
+    { districtKey: districtKey ?? "" },
+    { enabled: !!districtKey, staleTime: 10 * 60_000 },
+  );
+  const banners = useMemo(
+    () =>
+      new Map((bannersQ.data?.teams ?? []).map((t) => [t.number, t] as const)),
+    [bannersQ.data],
+  );
 
   const orderedEvents = useMemo(() => {
     // Three tiers, each kept in week order (stable sort):
@@ -104,9 +158,7 @@ export function SchedulePage({
                 <button
                   key={n}
                   className="schedule-pin-chip"
-                  style={
-                    { "--pin": colorByTeam.get(n) } as React.CSSProperties
-                  }
+                  style={{ "--pin": colorByTeam.get(n) } as React.CSSProperties}
                   onClick={() => onTogglePin(n)}
                   title="Unpin"
                 >
@@ -128,14 +180,51 @@ export function SchedulePage({
         {orderedEvents.map((ev) => {
           const hasPinned = ev.roster.some((r) => pinnedTeams.has(r.number));
           const week = weekLabel(ev);
+          // How crowded the event is for each award: teams here with a
+          // banner (Hall of Fame teams don't count for Impact).
+          const impactTeams = ev.roster.filter((r) => {
+            const b = banners.get(r.number);
+            return b && !b.hof && b.impact.length > 0;
+          });
+          const eiTeams = ev.roster.filter(
+            (r) => (banners.get(r.number)?.ei.length ?? 0) > 0,
+          );
+          const who = (rs: typeof ev.roster, kind: "impact" | "ei") =>
+            rs
+              .map(
+                (r) => `${r.number} (${banners.get(r.number)![kind].length})`,
+              )
+              .join(", ");
           return (
             <article
               className={`event-col${hasPinned ? " event-col-pinned" : ""}`}
               key={ev.key}
             >
-              <header className="event-head">
-                <div className="event-name">{eventCode(ev.key)}</div>
-                {week && <div className="event-week">{week}</div>}
+              <header
+                className={`event-head${bannersQ.data ? " event-head-aw" : ""}`}
+              >
+                <div className="event-head-text">
+                  <div className="event-name">{eventCode(ev.key)}</div>
+                  {week && <div className="event-week">{week}</div>}
+                </div>
+                {bannersQ.data && (
+                  <div className="event-aw">
+                    <span
+                      className={`award-impact${impactTeams.length ? "" : " event-aw-zero"}`}
+                      title={`${impactTeams.length} team${impactTeams.length === 1 ? "" : "s"} here with an Impact banner since ${bannersQ.data.from}${impactTeams.length ? `: ${who(impactTeams, "impact")}` : ""}`}
+                    >
+                      <BannerSvg width={8} height={10} />
+                      {impactTeams.length}
+                    </span>
+                    <span
+                      className={`award-ei${eiTeams.length ? "" : " event-aw-zero"}`}
+                      title={`${eiTeams.length} team${eiTeams.length === 1 ? "" : "s"} here with an EI banner since ${bannersQ.data.from}${eiTeams.length ? `: ${who(eiTeams, "ei")}` : ""}`}
+                    >
+                      <BannerSvg width={8} height={10} />
+                      {eiTeams.length}
+                    </span>
+                  </div>
+                )}
               </header>
               <div className="event-roster">
                 {ev.roster.map((row, i) => {
@@ -166,6 +255,7 @@ export function SchedulePage({
                     >
                       <span className="roster-rank">{i + 1}</span>
                       <span className="roster-tag">{row.number}</span>
+                      <RosterBanners b={banners.get(row.number)} />
                       {!row.inDistrict && (
                         <span className="roster-guest-chip">G</span>
                       )}

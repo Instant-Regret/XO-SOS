@@ -7,6 +7,7 @@ import {
 } from "~/server/api/trpc";
 import { getActiveWeights, predict, type Weights4 } from "~/server/lib/scoring-fit";
 import { eventBreakdown } from "~/server/lib/scoring-sync";
+import { awardBanners, AWARD_HISTORY_FROM } from "~/server/lib/award-contenders";
 import { type db as Db } from "~/server/db";
 
 // ---- EPA season ----
@@ -1193,6 +1194,35 @@ export const frcRouter = createTRPCRouter({
           roster,
         };
       });
+    }),
+
+  // Impact / Engineering Inspiration banners for every team on a region's
+  // schedule, shown as icons in the schedule rows. Only teams with a banner
+  // (or in the Hall of Fame) appear.
+  awardBanners: publicProcedure
+    .input(districtInput)
+    .query(async ({ ctx, input }) => {
+      const year = parseInt(input.districtKey.slice(0, 4), 10);
+      if (!Number.isFinite(year)) return { year: null, from: AWARD_HISTORY_FROM, teams: [] };
+      const link = await ctx.db.districtTeam.findUnique({
+        where: { districtKey: input.districtKey },
+        select: { teamNumbers: true },
+      });
+      if (!link?.teamNumbers.length) return { year, from: AWARD_HISTORY_FROM, teams: [] };
+      const eventTeams = await ctx.db.eventTeam.findMany({
+        where: {
+          teamNumbers: { hasSome: link.teamNumbers },
+          eventKey: { startsWith: String(year) },
+        },
+        select: { teamNumbers: true },
+      });
+      const numbers = [...new Set(eventTeams.flatMap((et) => et.teamNumbers))];
+      const records = await awardBanners(ctx.db, numbers, year);
+      return {
+        year,
+        from: AWARD_HISTORY_FROM,
+        teams: [...records].map(([number, r]) => ({ number, ...r })),
+      };
     }),
 
   // ---- Collaborative draft state ----

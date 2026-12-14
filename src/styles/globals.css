@@ -1857,3 +1857,61 @@ body {
   color: var(--ink-3);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
+
+/* ============= Award banners (schedule) ============= */
+.roster-aw {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.roster-aw-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.roster-aw-b svg {
+  display: block;
+}
+.roster-aw-hof {
+  color: var(--ink-3);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+/* Banner counts sit to the right of the name/week, one per line, so the
+   header stays two lines tall. */
+.event-head-aw {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+.event-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.event-aw {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+.event-aw > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.event-aw-zero {
+  opacity: 0.35;
+}
