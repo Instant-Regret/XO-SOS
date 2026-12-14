@@ -8,6 +8,7 @@ import {
 import { getActiveWeights, predict, type Weights4 } from "~/server/lib/scoring-fit";
 import { eventBreakdown } from "~/server/lib/scoring-sync";
 import { awardBanners, AWARD_HISTORY_FROM } from "~/server/lib/award-contenders";
+import { avatarFields, avatarsFor } from "~/server/lib/avatars";
 import { type db as Db } from "~/server/db";
 
 // ---- EPA season ----
@@ -634,7 +635,7 @@ export const frcRouter = createTRPCRouter({
           }),
           ctx.db.teamAvatar.findMany({
             where: { teamNumber: { in: numbers } },
-            select: { teamNumber: true, avatars: true },
+            select: { teamNumber: true, avatars: true, noneCheckedAt: true },
           }),
           ctx.db.teamScore.findMany({
             where: { teamNumber: { in: numbers }, year: { gte: year - 4, lte: year } },
@@ -676,17 +677,7 @@ export const frcRouter = createTRPCRouter({
         ).map((e) => [e.key, e.startDate] as const),
       );
 
-      const avatarByTeam = new Map<number, string | null>();
-      for (const row of avatarDocs) {
-        const exact = row.avatars.find((a) => a.year === year);
-        const fallback =
-          exact ??
-          [...row.avatars]
-            .sort((a, b) => b.year - a.year)
-            .find((a) => a.year <= year) ??
-          null;
-        avatarByTeam.set(row.teamNumber, fallback?.base64 ?? null);
-      }
+      const avatarByTeam = avatarsFor(avatarDocs, year);
 
       // Official districts (a District row exists) score the district window
       // (first 2 district events + dcmp). Regional groupings like "west" have no
@@ -755,7 +746,7 @@ export const frcRouter = createTRPCRouter({
           stateProv: t.stateProv,
           country: t.country,
           epa: epaByTeam.get(t.number) ?? null,
-          avatarB64: avatarByTeam.get(t.number) ?? null,
+          ...avatarFields(avatarByTeam, t.number),
           awards: attachAwardDates(awardsByTeam.get(t.number) ?? [], dateByEvent),
           score: scoreByTeam.get(t.number) ?? null,
           picks: pickByTeam.get(t.number) ?? {},
@@ -800,7 +791,7 @@ export const frcRouter = createTRPCRouter({
           }),
           ctx.db.teamAvatar.findMany({
             where: { teamNumber: { in: numbers } },
-            select: { teamNumber: true, avatars: true },
+            select: { teamNumber: true, avatars: true, noneCheckedAt: true },
           }),
           ctx.db.districtTeam.findMany({
             where: { districtKey: { startsWith: String(input.year) } },
@@ -854,17 +845,7 @@ export const frcRouter = createTRPCRouter({
           })
         ).map((e) => [e.key, e.startDate] as const),
       );
-      const avatarByTeam = new Map<number, string | null>();
-      for (const row of avatarDocs) {
-        const exact = row.avatars.find((a) => a.year === input.year);
-        const fallback =
-          exact ??
-          [...row.avatars]
-            .sort((a, b) => b.year - a.year)
-            .find((a) => a.year <= input.year) ??
-          null;
-        avatarByTeam.set(row.teamNumber, fallback?.base64 ?? null);
-      }
+      const avatarByTeam = avatarsFor(avatarDocs, input.year);
 
       const scoreByTeam = buildScoreColumns(
         scoreRows,
@@ -915,7 +896,7 @@ export const frcRouter = createTRPCRouter({
             country: t?.country ?? null,
             districtAbbr: districtByTeam.get(r.teamNumber) ?? null,
             epa: r.epa,
-            avatarB64: avatarByTeam.get(r.teamNumber) ?? null,
+            ...avatarFields(avatarByTeam, r.teamNumber),
             awards: attachAwardDates(awardsByTeam.get(r.teamNumber) ?? [], dateByEvent),
             score: scoreByTeam.get(r.teamNumber) ?? null,
             picks: pickByTeam.get(r.teamNumber) ?? {},
@@ -985,7 +966,7 @@ export const frcRouter = createTRPCRouter({
           }),
           ctx.db.teamAvatar.findMany({
             where: { teamNumber: { in: numbers } },
-            select: { teamNumber: true, avatars: true },
+            select: { teamNumber: true, avatars: true, noneCheckedAt: true },
           }),
           ctx.db.teamScore.findMany({
             where: { teamNumber: { in: numbers }, year: { gte: year - 4, lte: year } },
@@ -1036,17 +1017,7 @@ export const frcRouter = createTRPCRouter({
           })
         ).map((e) => [e.key, e.startDate] as const),
       );
-      const avatarByTeam = new Map<number, string | null>();
-      for (const row of avatarDocs) {
-        const exact = row.avatars.find((a) => a.year === year);
-        const fallback =
-          exact ??
-          [...row.avatars]
-            .sort((a, b) => b.year - a.year)
-            .find((a) => a.year <= year) ??
-          null;
-        avatarByTeam.set(row.teamNumber, fallback?.base64 ?? null);
-      }
+      const avatarByTeam = avatarsFor(avatarDocs, year);
 
       const scoreByTeam = buildScoreColumns(scoreRows, weights, numbers, year, window);
       const yearResults = await ctx.db.teamEventResult.findMany({
@@ -1108,7 +1079,7 @@ export const frcRouter = createTRPCRouter({
           stateProv: t.stateProv,
           country: t.country,
           epa: epaByTeam.get(t.number) ?? null,
-          avatarB64: avatarByTeam.get(t.number) ?? null,
+          ...avatarFields(avatarByTeam, t.number),
           awards: attachAwardDates(awardsByTeam.get(t.number) ?? [], dateByEvent),
           score: scoreByTeam.get(t.number) ?? null,
           picks: pickByTeam.get(t.number) ?? {},

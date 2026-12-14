@@ -411,10 +411,19 @@ function ScoutingBoard() {
     // Cached avatars render instantly from a data URI; everything else goes
     // through our proxy (authed + year fallback + caching), which is reliable
     // where the TBA hotlink URL 403s for teams lacking that exact year.
-    const buildAvatarUrl = (year: number, number: number, b64: string | null) =>
+    // Teams TBA recently had no avatar for (noAvatar) get the number tile
+    // straight away, with no request at all.
+    const buildAvatarUrl = (
+      year: number,
+      number: number,
+      b64: string | null,
+      noAvatar: boolean,
+    ) =>
       b64
         ? `data:image/png;base64,${b64}`
-        : `/api/avatar/frc${number}?year=${year}`;
+        : noAvatar
+          ? ""
+          : `/api/avatar/frc${number}?year=${year}`;
 
     // Precomputed SLFF score columns from the board query (null until backfilled).
     const scoreFields = (
@@ -510,7 +519,7 @@ function ScoutingBoard() {
           number: t.number,
           name: t.nickname ?? t.name ?? `Team ${t.number}`,
           region: eventChip,
-          avatarUrl: buildAvatarUrl(data.year, t.number, t.avatarB64),
+          avatarUrl: buildAvatarUrl(data.year, t.number, t.avatarB64, t.noAvatar),
           ...scoreFields(t.score),
           ...playsFields(t.plays),
           epa: t.epa ?? 0,
@@ -531,7 +540,7 @@ function ScoutingBoard() {
           number: t.number,
           name: t.nickname ?? t.name ?? `Team ${t.number}`,
           region: districtChip,
-          avatarUrl: buildAvatarUrl(data.year, t.number, t.avatarB64),
+          avatarUrl: buildAvatarUrl(data.year, t.number, t.avatarB64, t.noAvatar),
           ...scoreFields(t.score),
           ...playsFields(t.plays),
           epa: t.epa ?? 0,
@@ -549,7 +558,7 @@ function ScoutingBoard() {
         number: t.number,
         name: t.nickname ?? t.name ?? `Team ${t.number}`,
         region: t.districtAbbr ? t.districtAbbr.toUpperCase() : "—",
-        avatarUrl: buildAvatarUrl(data.year, t.number, t.avatarB64),
+        avatarUrl: buildAvatarUrl(data.year, t.number, t.avatarB64, t.noAvatar),
         ...scoreFields(t.score),
         ...playsFields(t.plays),
         epa: t.epa ?? 0,

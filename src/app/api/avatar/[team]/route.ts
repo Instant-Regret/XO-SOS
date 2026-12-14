@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { db } from "~/server/db";
+import { avatarKnownMissing } from "~/server/lib/avatars";
 import { tba } from "~/server/lib/tba";
 
 export const runtime = "nodejs";
@@ -11,6 +12,13 @@ export const runtime = "nodejs";
 // the team's avatar from our cache (nearest year), and on a miss fetches it
 // from the TBA API with our auth key (no 403) and caches it. Teams with no
 // avatar at all get a clean 404, which the UI renders as the number tile.
+// That answer is remembered (noneCheckedAt) so boards stop asking, and the 404
+// is cacheable so a browser or Vercel's edge doesn't repeat it either.
+const NONE_CACHE = "public, max-age=86400, s-maxage=86400";
+
+function noAvatar() {
+  return new NextResponse(null, { status: 404, headers: { "Cache-Control": NONE_CACHE } });
+}
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ team: string }> },
@@ -29,8 +37,9 @@ export async function GET(
   // 1. Cache: exact year, else nearest prior, else newest available.
   const doc = await db.teamAvatar.findUnique({
     where: { teamNumber: number },
-    select: { avatars: true },
+    select: { teamNumber: true, avatars: true, noneCheckedAt: true },
   });
+  if (avatarKnownMissing(doc)) return noAvatar();
   let base64: string | null = null;
   if (doc?.avatars.length) {
     const exact = doc.avatars.find((a) => a.year === year);
@@ -44,6 +53,7 @@ export async function GET(
   // 2. Miss: fetch from TBA (authed) for the requested year then a couple prior,
   //    and cache the first hit so the next request is served locally.
   if (!base64) {
+    let lookupFailed = false;
     for (const y of [year, year - 1, year - 2]) {
       try {
         const media = await tba.teamMedia(`frc${number}`, y);
@@ -65,12 +75,20 @@ export async function GET(
           break;
         }
       } catch {
-        // ignore and try the next year / fall through to 404
+        // try the next year; don't remember a miss we couldn't confirm
+        lookupFailed = true;
       }
+    }
+    if (!base64 && !lookupFailed) {
+      await db.teamAvatar.upsert({
+        where: { teamNumber: number },
+        create: { teamNumber: number, avatars: [], noneCheckedAt: new Date() },
+        update: { noneCheckedAt: new Date() },
+      });
     }
   }
 
-  if (!base64) return new NextResponse(null, { status: 404 });
+  if (!base64) return noAvatar();
 
   return new NextResponse(Buffer.from(base64, "base64"), {
     status: 200,

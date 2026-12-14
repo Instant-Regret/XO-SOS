@@ -150,6 +150,9 @@ export function TeamMark({
       <img
         src={team.avatarUrl}
         alt={`Team ${num} avatar`}
+        // Only rows on screen fetch their avatar (most come inline anyway).
+        loading="lazy"
+        decoding="async"
         onError={() => setErrored(true)}
       />
     </div>
