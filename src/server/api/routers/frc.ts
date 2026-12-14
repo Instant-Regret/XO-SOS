@@ -1,6 +1,8 @@
 import { z } from "zod";
 
+import { dropCachedResults } from "~/server/api/result-cache";
 import {
+  cachedProcedure,
   createTRPCRouter,
   protectedProcedure,
   publicProcedure,
@@ -473,7 +475,7 @@ export const frcRouter = createTRPCRouter({
   // exist — so we union both: prefer District rows (they have a displayName)
   // and fall back to parsing the districtKey ("{year}{abbr}") for any
   // DistrictTeam without a matching District row.
-  allDistricts: publicProcedure.query(async ({ ctx }) => {
+  allDistricts: cachedProcedure.query(async ({ ctx }) => {
     const [districts, links, regionGroups] = await Promise.all([
       ctx.db.district.findMany({ orderBy: [{ year: "desc" }] }),
       ctx.db.districtTeam.findMany({ select: { districtKey: true } }),
@@ -620,7 +622,7 @@ export const frcRouter = createTRPCRouter({
 
   // Bulk fetch for the leaderboard: every team in a district, with their EPA
   // for the year derived from the districtKey, plus their full award history.
-  boardForDistrict: publicProcedure
+  boardForDistrict: cachedProcedure
     .input(districtInput)
     .query(async ({ ctx, input }) => {
       const year = parseInt(input.districtKey.slice(0, 4), 10);
@@ -786,7 +788,7 @@ export const frcRouter = createTRPCRouter({
 
   // Global top-100 leaderboard for a season — drives the default landing view
   // when no district has been searched.
-  topTeamsByYear: publicProcedure
+  topTeamsByYear: cachedProcedure
     .input(z.object({ year: z.number().int(), limit: z.number().int().min(1).max(500).optional() }))
     .query(async ({ ctx, input }) => {
       const limit = input.limit ?? 100;
@@ -965,7 +967,7 @@ export const frcRouter = createTRPCRouter({
 
   // Every event we know about, minimal fields, for the search bar. Newest
   // first so the current season surfaces at the top of the suggestions.
-  allEvents: publicProcedure.query(async ({ ctx }) => {
+  allEvents: cachedProcedure.query(async ({ ctx }) => {
     const events = await ctx.db.event.findMany({
       orderBy: [{ year: "desc" }, { startDate: "asc" }],
       select: {
@@ -982,7 +984,7 @@ export const frcRouter = createTRPCRouter({
 
   // Bulk fetch for the leaderboard, scoped to a single event's roster. Mirrors
   // boardForDistrict but resolves teams through the EventTeam link.
-  boardForEvent: publicProcedure
+  boardForEvent: cachedProcedure
     .input(eventInput)
     .query(async ({ ctx, input }) => {
       const year = parseInt(input.eventKey.slice(0, 4), 10);
@@ -1159,7 +1161,7 @@ export const frcRouter = createTRPCRouter({
   // Schedule: every event where at least one team in this district is on the
   // roster, restricted to the district's year. Returns full rosters with an
   // inDistrict flag so the UI can highlight or chip the visiting teams.
-  scheduleForDistrict: publicProcedure
+  scheduleForDistrict: cachedProcedure
     .input(districtInput)
     .query(async ({ ctx, input }) => {
       const year = parseInt(input.districtKey.slice(0, 4), 10);
@@ -1238,7 +1240,7 @@ export const frcRouter = createTRPCRouter({
   // Impact / Engineering Inspiration banners for every team on a region's
   // schedule, shown as icons in the schedule rows. Only teams with a banner
   // (or in the Hall of Fame) appear.
-  awardBanners: publicProcedure
+  awardBanners: cachedProcedure
     .input(districtInput)
     .query(async ({ ctx, input }) => {
       const year = parseInt(input.districtKey.slice(0, 4), 10);
@@ -1412,8 +1414,8 @@ export const frcRouter = createTRPCRouter({
         awards: z.array(z.number()).length(4),
       }),
     )
-    .mutation(({ ctx, input }) =>
-      ctx.db.scoreWeights.upsert({
+    .mutation(async ({ ctx, input }) => {
+      const saved = await ctx.db.scoreWeights.upsert({
         where: { key: "default" },
         create: {
           key: "default",
@@ -1423,16 +1425,22 @@ export const frcRouter = createTRPCRouter({
           actAwards: input.awards,
         },
         update: { actRobot: input.robot, actAwards: input.awards },
-      }),
-    ),
+      });
+      // Board scores depend on the weights (other instances see the new
+      // updatedAt on their next version check).
+      dropCachedResults();
+      return saved;
+    }),
 
   // Reset active weights to the fitted optimum.
   resetWeights: protectedProcedure.mutation(async ({ ctx }) => {
     const w = await ctx.db.scoreWeights.findUnique({ where: { key: "default" } });
     if (!w) return null;
-    return ctx.db.scoreWeights.update({
+    const saved = await ctx.db.scoreWeights.update({
       where: { key: "default" },
       data: { actRobot: w.optRobot, actAwards: w.optAwards },
     });
+    dropCachedResults();
+    return saved;
   }),
 });

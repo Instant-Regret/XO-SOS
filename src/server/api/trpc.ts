@@ -13,6 +13,7 @@ import { ZodError } from "zod";
 
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { cachedResult } from "~/server/api/result-cache";
 
 /**
  * 1. CONTEXT
@@ -109,6 +110,20 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
  * are logged in.
  */
 export const publicProcedure = t.procedure.use(timingMiddleware);
+
+/**
+ * Public query whose result is reused until the board data changes (see
+ * ~/server/api/result-cache). Only for queries whose output depends on nothing
+ * but their input and the synced data: never on the session or on picks,
+ * ratings or SLFF state.
+ */
+export const cachedProcedure = publicProcedure.use(
+  async ({ ctx, path, type, getRawInput, next }) => {
+    if (type !== "query") return next();
+    const key = `${path}:${JSON.stringify((await getRawInput()) ?? null)}`;
+    return cachedResult(ctx.db, key, () => next());
+  },
+);
 
 /**
  * Protected (authenticated) procedure
