@@ -30,6 +30,7 @@ export const BOARD_MODELS = new Set([
   "EventTeam",
   "DistrictTeam",
   "District",
+  "RegionGroup",
   "ScoreWeights",
 ]);
 
