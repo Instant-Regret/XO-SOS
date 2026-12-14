@@ -553,25 +553,18 @@ function pickTimer(doc: SlffDraft, pickNo: number, n: number) {
     : { ms: MIN, source: "default" as const };
 }
 
-// Last pick number of the draft night that pick `pickNo` falls in.
-function lastPickOfNight(doc: SlffDraft, pickNo: number, n: number) {
-  const { last } = nightOfRound(doc, Math.floor((pickNo - 1) / n));
-  return (last + 1) * n;
-}
-
 // ---- When to check SLFF next ----
 //
-// The goal is as few SLFF calls as possible. Every /draft-status call returns
-// all picks so far, so one check catches up on every pick since the last one
-// (that's the batching). The plan, worked out from the last snapshot:
+// One check after every pick, batched. SLFF can't tell us when a pick is
+// made, so each check is planned for when the current pick's timer runs out:
+// by then that pick is certainly done. Every /draft-status call returns all
+// picks so far, so if people picked early, that one check marks all of them
+// and the next one waits for the new current pick's timer. That makes at most
+// one call per pick, and fewer when picks are fast. Calls are shared: one
+// snapshot on our server serves every open board.
 //   - first look: the full draft, once
 //   - each draft night: one check just after it starts
-//   - our pick more than 2 away: one check at the latest time the pick 2
-//     before ours can start (current deadline + a full timer per pick between)
-//   - our pick 1 or 2 away: one check when the current pick's timer runs out,
-//     so at most one call per pick (early picks are caught by the same call;
-//     if the pick before ours ends early, Refresh shows it straight away)
-//   - on and after our pick: nothing; plan the next step from our deadline
+//   - in progress: one check when the current pick's timer runs out
 //   - Closed / Finalized: never (Refresh still works)
 // A plan only fires while someone has the board open.
 
@@ -588,58 +581,18 @@ const DAILY_CALL_CAP = 80; // hard stop for automatic checks, per draft per nigh
 
 export type CheckPlan = { at: Date | null; reason: string };
 
-function planAroundOurPicks(doc: SlffDraft, ourTeamId: number | null): CheckPlan | null {
-  const teams = bySlot(asTeams(doc.teams));
-  const n = teams.length;
+function planEveryPick(doc: SlffDraft): CheckPlan | null {
   const cur = asCurrent(doc.current);
-  if (ourTeamId == null || !n || !cur?.pickNumber || !cur.deadline) return null;
-  if (!snakeFits(teams, asPicks(doc.picks))) return null;
-  const c = cur.pickNumber;
+  if (!cur?.pickNumber || !cur.deadline) return null;
   const deadline = Date.parse(cur.deadline);
   if (!Number.isFinite(deadline)) return null;
-  const nightEnd = Math.min(doc.picksTotal ?? Infinity, lastPickOfNight(doc, c, n));
-  const nextOurs = (from: number) => {
-    for (let p = from; p <= nightEnd; p++) if (teamForPick(teams, p) === ourTeamId) return p;
-    return null;
-  };
-  // The latest pick k can start: the current pick ends by its deadline, and
-  // every pick between gets its full timer.
-  const latestStart = (k: number) => {
-    let t = deadline;
-    for (let p = c + 1; p < k; p++) t += pickTimer(doc, p, n).ms;
-    return t;
-  };
-
-  if (teamForPick(teams, c) === ourTeamId) {
-    const o2 = nextOurs(c + 1);
-    if (o2 == null) return null; // our last pick tonight
-    const target = o2 - 2;
-    return {
-      at: new Date(Math.max(deadline, latestStart(target)) + 2 * SEC),
-      reason:
-        target <= c
-          ? `After our pick, we're up again at #${o2}`
-          : `Latest pick #${target} can start (2 before our #${o2})`,
-    };
-  }
-  const o = nextOurs(c);
-  if (o == null) return null;
-  const away = o - c;
-  if (away <= 2) {
-    return { at: new Date(deadline + 2 * SEC), reason: `When pick #${c}'s timer runs out (we're #${o})` };
-  }
-  const target = o - 2;
   return {
-    at: new Date(latestStart(target) + 2 * SEC),
-    reason: `Latest pick #${target} can start (2 before our #${o})`,
+    at: new Date(deadline + 2 * SEC),
+    reason: `When pick #${cur.pickNumber}'s timer runs out`,
   };
 }
 
-function planNextCheck(
-  doc: SlffDraft,
-  ourTeamId: number | null,
-  schedule: ScheduleEntry[],
-): CheckPlan {
+function planNextCheck(doc: SlffDraft, schedule: ScheduleEntry[]): CheckPlan {
   if (!doc.statusAt || !doc.detailAt) return { at: new Date(0), reason: "First look at this draft" };
   if (doc.status === "Closed" || doc.status === "Finalized") {
     return { at: null, reason: `Draft is ${doc.status.toLowerCase()}: no more checks (Refresh still works)` };
@@ -649,7 +602,7 @@ function planNextCheck(
   const i = starts.findIndex((s) => s + NIGHT_START_DELAY > last);
   const night: CheckPlan | null =
     i >= 0 ? { at: new Date(starts[i]! + NIGHT_START_DELAY), reason: `Start of draft night ${i + 1}` } : null;
-  const pick = doc.status === "In Progress" ? planAroundOurPicks(doc, ourTeamId) : null;
+  const pick = doc.status === "In Progress" ? planEveryPick(doc) : null;
   const begun = [...starts].reverse().find((s) => s <= last);
   const notStarted: CheckPlan | null =
     doc.status !== "In Progress" && begun != null && last - begun < START_RETRY_WINDOW
@@ -830,11 +783,9 @@ export async function getDraftState(
       update: {},
     }));
   const [schedule, control] = await Promise.all([draftSchedule(db), getSlffControl(db)]);
-  const ourTeamId = resolveOurTeam(asTeams(doc.teams), opts.ourTeamId ?? null);
-
   const firstLook = !doc.detailAt || !doc.statusAt;
   const sinceLast = doc.statusAt ? now.getTime() - doc.statusAt.getTime() : Infinity;
-  const plan = planNextCheck(doc, ourTeamId, schedule);
+  const plan = planNextCheck(doc, schedule);
   const due = opts.force
     ? sinceLast >= REUSE_WINDOW
     : plan.at != null && plan.at <= now && callsToday(doc, now) < DAILY_CALL_CAP;
@@ -881,7 +832,7 @@ function toView(
   const current = asCurrent(doc.current);
   const ourTeamId = resolveOurTeam(teams, savedOurTeamId);
   const ourNext = ourNextPick(teams, picks, current, doc.picksTotal, doc.status, ourTeamId);
-  let plan = planNextCheck(doc, ourTeamId, schedule);
+  let plan = planNextCheck(doc, schedule);
   if (!enabled) {
     plan = { at: null, reason: "SLFF calls are turned off for the site" };
   } else if (plan.at && doc.backoffUntil && doc.backoffUntil > plan.at) {
