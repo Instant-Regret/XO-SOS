@@ -19,7 +19,21 @@ import { type db as Db } from "~/server/db";
  * does (e.g. 2026 for a 2027 that hasn't kicked off). Resolved per season, not
  * per team, so a board never mixes years. null if nothing in the last 4.
  */
+// Remembered per server instance for a few minutes: the answer only changes
+// when Statbotics first publishes a season, and every board load asks it
+// (one to five sequential queries otherwise).
+const EPA_YEAR_TTL_MS = 10 * 60 * 1000;
+const epaYearCache = new Map<number, { value: number | null; at: number }>();
+
 async function resolveEpaYear(db: typeof Db, year: number): Promise<number | null> {
+  const hit = epaYearCache.get(year);
+  if (hit && Date.now() - hit.at < EPA_YEAR_TTL_MS) return hit.value;
+  const value = await findEpaYear(db, year);
+  epaYearCache.set(year, { value, at: Date.now() });
+  return value;
+}
+
+async function findEpaYear(db: typeof Db, year: number): Promise<number | null> {
   for (let y = year; y >= year - 4; y--) {
     const hit = await db.teamEpa.findFirst({
       where: { epas: { some: { year: y } } },
@@ -619,76 +633,21 @@ export const frcRouter = createTRPCRouter({
       }
       const numbers = link.teamNumbers;
 
-      const [teams, epaDocs, awardDocs, avatarDocs, scoreRows, weights, resultRows] =
-        await Promise.all([
-          ctx.db.team.findMany({
-            where: { number: { in: numbers } },
-            orderBy: { number: "asc" },
-          }),
-          ctx.db.teamEpa.findMany({
-            where: { teamNumber: { in: numbers } },
-            select: { teamNumber: true, epas: true },
-          }),
-          ctx.db.award.findMany({
-            where: { teamNumber: { in: numbers } },
-            select: { teamNumber: true, awards: true },
-          }),
-          ctx.db.teamAvatar.findMany({
-            where: { teamNumber: { in: numbers } },
-            select: { teamNumber: true, avatars: true, noneCheckedAt: true },
-          }),
-          ctx.db.teamScore.findMany({
-            where: { teamNumber: { in: numbers }, year: { gte: year - 4, lte: year } },
-          }),
-          getActiveWeights(),
-          ctx.db.teamEventResult.findMany({
-            where: { teamNumber: { in: numbers }, allianceSeed: { not: null } },
-            select: {
-              teamNumber: true,
-              eventKey: true,
-              allianceSeed: true,
-              pickRole: true,
-            },
-          }),
-        ]);
-
-      const epaYear = await resolveEpaYear(ctx.db, year);
-      const epaByTeam = new Map<number, number | null>();
-      for (const row of epaDocs) {
-        epaByTeam.set(row.teamNumber, epaIn(row.epas, epaYear));
-      }
-
-      const awardsByTeam = new Map<
-        number,
-        { eventKey: string; awardType: number; name: string; year: number }[]
-      >();
-      for (const row of awardDocs) {
-        awardsByTeam.set(row.teamNumber, row.awards);
-      }
-      const awardEventKeys = new Set<string>();
-      for (const row of awardDocs)
-        for (const a of row.awards) awardEventKeys.add(a.eventKey);
-      const dateByEvent = new Map(
-        (
-          await ctx.db.event.findMany({
-            where: { key: { in: [...awardEventKeys] } },
-            select: { key: true, startDate: true },
-          })
-        ).map((e) => [e.key, e.startDate] as const),
-      );
-
-      const avatarByTeam = avatarsFor(avatarDocs, year);
-
+      // Everything below runs at once. Queries that need an earlier result
+      // (award event dates, the year's result events, the plays window) chain
+      // off just that one promise instead of waiting for the whole batch.
+      const districtKey = input.districtKey;
+      const awardDocsP = ctx.db.award.findMany({
+        where: { teamNumber: { in: numbers } },
+        select: { teamNumber: true, awards: true },
+      });
       // Official districts (a District row exists) score the district window
       // (first 2 district events + dcmp). Regional groupings like "west" have no
       // District row → the regional window (regionals one-play / 50% district).
-      const districtMeta = await ctx.db.district.findUnique({
-        where: { key: input.districtKey },
-        select: { key: true },
-      });
-      const window: ScoreWindow = districtMeta ? "dct" : "reg";
-      const scoreByTeam = buildScoreColumns(scoreRows, weights, numbers, year, window);
-      const yearResults = await ctx.db.teamEventResult.findMany({
+      const windowP = ctx.db.district
+        .findUnique({ where: { key: districtKey }, select: { key: true } })
+        .then((meta): ScoreWindow => (meta ? "dct" : "reg"));
+      const yearResultsP = ctx.db.teamEventResult.findMany({
         where: { teamNumber: { in: numbers }, year },
         select: {
           teamNumber: true,
@@ -702,10 +661,87 @@ export const frcRouter = createTRPCRouter({
           elimWins: true,
         },
       });
-      const resultEvents = await ctx.db.event.findMany({
-        where: { key: { in: [...new Set(yearResults.map((r) => r.eventKey))] } },
-        select: { key: true, districtKey: true, fieldRobot: true, fieldAwards: true },
-      });
+
+      const [
+        teams,
+        epaDocs,
+        awardDocs,
+        avatarDocs,
+        scoreRows,
+        weights,
+        resultRows,
+        epaYear,
+        dateByEvent,
+        window,
+        yearResults,
+        resultEvents,
+        plays,
+      ] = await Promise.all([
+        ctx.db.team.findMany({
+          where: { number: { in: numbers } },
+          orderBy: { number: "asc" },
+        }),
+        ctx.db.teamEpa.findMany({
+          where: { teamNumber: { in: numbers } },
+          select: { teamNumber: true, epas: true },
+        }),
+        awardDocsP,
+        ctx.db.teamAvatar.findMany({
+          where: { teamNumber: { in: numbers } },
+          select: { teamNumber: true, avatars: true, noneCheckedAt: true },
+        }),
+        ctx.db.teamScore.findMany({
+          where: { teamNumber: { in: numbers }, year: { gte: year - 4, lte: year } },
+        }),
+        getActiveWeights(),
+        ctx.db.teamEventResult.findMany({
+          where: { teamNumber: { in: numbers }, allianceSeed: { not: null } },
+          select: {
+            teamNumber: true,
+            eventKey: true,
+            allianceSeed: true,
+            pickRole: true,
+          },
+        }),
+        resolveEpaYear(ctx.db, year),
+        awardDocsP.then(async (docs) => {
+          const keys = new Set<string>();
+          for (const row of docs) for (const a of row.awards) keys.add(a.eventKey);
+          const events = await ctx.db.event.findMany({
+            where: { key: { in: [...keys] } },
+            select: { key: true, startDate: true },
+          });
+          return new Map(events.map((e) => [e.key, e.startDate] as const));
+        }),
+        windowP,
+        yearResultsP,
+        yearResultsP.then((rows) =>
+          ctx.db.event.findMany({
+            where: { key: { in: [...new Set(rows.map((r) => r.eventKey))] } },
+            select: { key: true, districtKey: true, fieldRobot: true, fieldAwards: true },
+          }),
+        ),
+        windowP.then((w) =>
+          playsByTeam(ctx.db, numbers, year, w, w === "dct" ? districtKey : null),
+        ),
+      ]);
+
+      const epaByTeam = new Map<number, number | null>();
+      for (const row of epaDocs) {
+        epaByTeam.set(row.teamNumber, epaIn(row.epas, epaYear));
+      }
+
+      const awardsByTeam = new Map<
+        number,
+        { eventKey: string; awardType: number; name: string; year: number }[]
+      >();
+      for (const row of awardDocs) {
+        awardsByTeam.set(row.teamNumber, row.awards);
+      }
+
+      const avatarByTeam = avatarsFor(avatarDocs, year);
+
+      const scoreByTeam = buildScoreColumns(scoreRows, weights, numbers, year, window);
       const resultDistrict = new Map(
         resultEvents.map((e) => [e.key, e.districtKey] as const),
       );
@@ -721,17 +757,10 @@ export const frcRouter = createTRPCRouter({
         year,
         window,
         resultDistrict,
-        window === "dct" ? input.districtKey : null,
+        window === "dct" ? districtKey : null,
       );
       mergeXsos(scoreByTeam, yearResults, fields);
       const pickByTeam = buildPickMap(resultRows);
-      const plays = await playsByTeam(
-        ctx.db,
-        numbers,
-        year,
-        window,
-        window === "dct" ? input.districtKey : null,
-      );
 
       return {
         year,
