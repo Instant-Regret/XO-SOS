@@ -577,6 +577,13 @@ const START_RETRY = MIN;
 const START_RETRY_WINDOW = 5 * MIN;
 const MIN_AUTO_GAP = 15 * SEC;
 const STALE_RETRY = MIN; // SLFF still shows an expired timer
+// ...but only for this long after that timer ran out. Past that the draft
+// isn't moving (e.g. paused between nights), so wait for the next draft night
+// or a Refresh instead of checking every minute all day.
+const STALE_WINDOW = 3 * MIN;
+// SLFF allows 12 full-draft reads a minute per IP. Keep ours to 10 across the
+// whole site so two servers at once still can't go over.
+const FULL_READS_PER_MIN = 10;
 const REUSE_WINDOW = 15 * SEC; // Refresh reuses a check this recent
 const DAILY_CALL_CAP = 80; // hard stop for automatic checks, per draft per night
 
@@ -603,7 +610,15 @@ function planNextCheck(doc: SlffDraft, schedule: ScheduleEntry[]): CheckPlan {
   const i = starts.findIndex((s) => s + NIGHT_START_DELAY > last);
   const night: CheckPlan | null =
     i >= 0 ? { at: new Date(starts[i]! + NIGHT_START_DELAY), reason: `Start of draft night ${i + 1}` } : null;
-  const pick = doc.status === "In Progress" ? planEveryPick(doc) : null;
+  let pick = doc.status === "In Progress" ? planEveryPick(doc) : null;
+  if (pick?.at && pick.at.getTime() <= last) {
+    // The last check had already passed this timer: SLFF was behind. Look
+    // again in a minute, but give up after a few minutes of no movement.
+    pick =
+      last - pick.at.getTime() < STALE_WINDOW
+        ? { at: new Date(last + STALE_RETRY), reason: `${pick.reason} (SLFF was behind; retrying)` }
+        : null;
+  }
   const begun = [...starts].reverse().find((s) => s <= last);
   const notStarted: CheckPlan | null =
     doc.status !== "In Progress" && begun != null && last - begun < START_RETRY_WINDOW
@@ -613,12 +628,7 @@ function planNextCheck(doc: SlffDraft, schedule: ScheduleEntry[]): CheckPlan {
   const plan = [pick, night, notStarted]
     .filter((p): p is { at: Date; reason: string } => p?.at != null)
     .sort((a, b) => a.at.getTime() - b.at.getTime())[0];
-  if (!plan) return { at: null, reason: "Nothing scheduled: use Refresh" };
-  // A time the last check had already passed means SLFF still showed an
-  // expired timer then; look again in a minute instead of every poll.
-  if (plan.at.getTime() <= last) {
-    return { at: new Date(last + STALE_RETRY), reason: `${plan.reason} (SLFF was behind; retrying)` };
-  }
+  if (!plan) return { at: null, reason: "Nothing happening: no checks until the next draft night (Refresh still works)" };
   if (plan.at.getTime() < last + MIN_AUTO_GAP) return { at: new Date(last + MIN_AUTO_GAP), reason: plan.reason };
   return plan;
 }
@@ -628,6 +638,20 @@ function callsToday(doc: SlffDraft, now = new Date()) {
 }
 
 // ---- Snapshot refresh ----
+
+// How long until another full-draft read fits in our per-minute budget (0 =
+// now). Counted from the drafts' detailAt stamps, shared by every server.
+async function fullReadWait(db: typeof Db, now: Date) {
+  const recent = await db.slffDraft.findMany({
+    where: { detailAt: { gte: new Date(now.getTime() - MIN) } },
+    select: { detailAt: true },
+    orderBy: { detailAt: "desc" },
+    take: FULL_READS_PER_MIN,
+  });
+  if (recent.length < FULL_READS_PER_MIN) return 0;
+  const oldest = recent[recent.length - 1]!.detailAt!.getTime();
+  return Math.max(SEC, oldest + MIN - now.getTime() + SEC);
+}
 
 async function refreshDraft(
   db: typeof Db,
@@ -679,6 +703,21 @@ async function refreshDraft(
     }
   }
 
+  if (wantDetail && !failure) {
+    const wait = await fullReadWait(db, now);
+    if (wait > 0) {
+      // Over our share of SLFF's 12-a-minute limit. A first look waits for a
+      // slot; a later re-read is skipped and happens on a later check.
+      wantDetail = false;
+      if (!opts.status) {
+        failure = new SlffError(
+          `Waiting for SLFF's limit: ${FULL_READS_PER_MIN} full-draft reads in the last minute`,
+          null,
+          wait,
+        );
+      }
+    }
+  }
   if (wantDetail && !failure) {
     try {
       calls++;
@@ -926,9 +965,13 @@ export async function leagueForSeason(db: typeof Db, year: number): Promise<numb
 export async function draftsForSeason(db: typeof Db, year: number) {
   const leagueId = await leagueForSeason(db, year);
   if (leagueId == null) return { leagueId: null, drafts: [] as SeasonDraft[] };
-  // New drafts show up within an hour of SLFF creating them (an SLFF call,
-  // so kept rare; only made when someone opens a board).
-  const drafts = await cached(db, `league:${leagueId}:drafts`, HOUR, async () =>
+  // An SLFF call, only made when someone opens a board. Until the season's
+  // drafts exist, look hourly so they show up soon after SLFF creates them;
+  // after that the list barely changes, so every 12 hours.
+  const key = `league:${leagueId}:drafts`;
+  const prev = await db.slffCache.findUnique({ where: { key }, select: { body: true } });
+  const ttl = Array.isArray(prev?.body) && prev.body.length > 0 ? 12 * HOUR : HOUR;
+  const drafts = await cached(db, key, ttl, async () =>
     leagueDraftsSchema.parse(await slffGet(db, `/leagues/${leagueId}/drafts`)).drafts.map(
       (d): SeasonDraft => ({
         id: d.id,
