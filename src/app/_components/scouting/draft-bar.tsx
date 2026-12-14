@@ -23,6 +23,13 @@ export type SlffPick = { status: PickStatus; by: string; title: string };
 
 const MIN_POLL = 5_000;
 const MAX_POLL = 10 * 60_000;
+// Spread out the requests made when a planned check comes due. Without this,
+// every open tab asks the server 1s after the same pick deadline, and that
+// burst makes Vercel start many function instances at once, each opening its
+// own MongoDB connections. Only one request calls SLFF (it takes the lease);
+// the rest read the saved snapshot, so a few seconds' spread costs nothing.
+const DUE_DELAY = 1_000;
+const DUE_JITTER = 5_000;
 
 export function useSlffDraft({
   year,
@@ -58,7 +65,8 @@ export function useSlffDraft({
         if (!d) return 15_000;
         const at = d.sync.plan.at;
         if (!at) return MAX_POLL;
-        const due = new Date(at).getTime() - Date.now() + 1_000;
+        const due =
+          new Date(at).getTime() - Date.now() + DUE_DELAY + Math.random() * DUE_JITTER;
         return Math.min(MAX_POLL, Math.max(MIN_POLL, due));
       },
       // Keep going in a background tab: scouts sit in Discord during a draft,
