@@ -548,7 +548,7 @@ body {
    by the fr parts. The board's min-width is the sum of those minimums + gaps +
    padding — narrower viewports scroll the board sideways instead of squeezing. */
 .board {
-  min-width: 1530px;
+  min-width: 1643px;
 }
 .board-head,
 .row {
@@ -564,7 +564,8 @@ body {
     minmax(96px, 0.9fr) /* pick */
     minmax(86px, 0.8fr) /* XROBOT */
     minmax(98px, 0.8fr) /* XAWARDS */
-    minmax(64px, 0.7fr) /* XSOS */
+    minmax(86px, 0.7fr) /* XSOS R */
+    minmax(86px, 0.7fr) /* XSOS A */
     repeat(5, minmax(60px, 0.7fr)) /* per-year XVAL */
     minmax(172px, 1.5fr); /* awards (4 icons with 2-digit counts) */
   gap: 5px;

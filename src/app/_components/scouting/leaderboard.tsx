@@ -8,9 +8,13 @@ import { AwardsCell, PickPill, StarRating, TeamMark } from "./primitives";
 import type { ExtraColumn, Filters, Sort, TeamView } from "./types";
 
 // Extra-column cell text. XROBOT/XAWARDS are the predicted (or full-season)
-// point values; XSOS is a signed schedule delta (how much tougher, +, or
-// easier, −, a team's events are vs the ones it skipped); the y{year} columns
-// are that season's raw XVAL. Missing data renders a long dash.
+// point values; XSOS R / XSOS A are signed schedule deltas in predicted
+// XROBOT / XAWARDS points (how much tougher, +, or easier, −, the fields at a
+// team's events are vs the ones it skipped); the y{year} columns are that
+// season's raw XVAL. Missing data renders a long dash.
+const signed = (v: number | null) =>
+  v == null ? "—" : v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1);
+
 function extraValue(team: TeamView, col: ExtraColumn): string {
   // A computed number of 0 is real data and shows "0"; only genuinely-missing
   // values (null) render a dash.
@@ -19,8 +23,10 @@ function extraValue(team: TeamView, col: ExtraColumn): string {
       return team.xRobot.toFixed(1);
     case "xawards":
       return team.xAwards.toFixed(1);
-    case "xsos":
-      return team.xsos == null ? "—" : team.xsos > 0 ? `+${team.xsos}` : String(team.xsos);
+    case "xsosr":
+      return signed(team.xsosRobot);
+    case "xsosa":
+      return signed(team.xsosAwards);
     default: {
       const y = col.year;
       if (y == null) return "—";
@@ -88,8 +94,10 @@ export function Leaderboard({
         return t.debug.xrobot;
       case "xawards":
         return t.debug.xawards;
-      case "xsos":
-        return t.debug.xsos;
+      case "xsosr":
+        return t.debug.xsosRobot;
+      case "xsosa":
+        return t.debug.xsosAwards;
       default:
         return col.year != null ? t.debug.yearVals[col.year] : undefined;
     }
@@ -121,8 +129,10 @@ export function Leaderboard({
         return t.xRobot || null;
       case "xawards":
         return t.xAwards || null;
-      case "xsos":
-        return t.xsos;
+      case "xsosr":
+        return t.xsosRobot;
+      case "xsosa":
+        return t.xsosAwards;
       default:
         return col.year != null ? t.yearVals[col.year] ?? null : null;
     }

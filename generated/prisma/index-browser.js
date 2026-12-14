@@ -181,6 +181,8 @@ exports.Prisma.EventScalarFieldEnum = {
   endDate: 'endDate',
   districtKey: 'districtKey',
   fieldStrength: 'fieldStrength',
+  fieldRobot: 'fieldRobot',
+  fieldAwards: 'fieldAwards',
   updatedAt: 'updatedAt'
 };
 
