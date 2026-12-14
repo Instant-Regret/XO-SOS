@@ -21369,6 +21369,7 @@ export namespace Prisma {
     detailAt: Date | null
     statusAt: Date | null
     lastError: string | null
+    lastErrorKind: string | null
     lastErrorAt: Date | null
     errorStreak: number | null
     backoffUntil: Date | null
@@ -21394,6 +21395,7 @@ export namespace Prisma {
     detailAt: Date | null
     statusAt: Date | null
     lastError: string | null
+    lastErrorKind: string | null
     lastErrorAt: Date | null
     errorStreak: number | null
     backoffUntil: Date | null
@@ -21427,6 +21429,7 @@ export namespace Prisma {
     detailAt: number
     statusAt: number
     lastError: number
+    lastErrorKind: number
     lastErrorAt: number
     errorStreak: number
     backoffUntil: number
@@ -21480,6 +21483,7 @@ export namespace Prisma {
     detailAt?: true
     statusAt?: true
     lastError?: true
+    lastErrorKind?: true
     lastErrorAt?: true
     errorStreak?: true
     backoffUntil?: true
@@ -21505,6 +21509,7 @@ export namespace Prisma {
     detailAt?: true
     statusAt?: true
     lastError?: true
+    lastErrorKind?: true
     lastErrorAt?: true
     errorStreak?: true
     backoffUntil?: true
@@ -21538,6 +21543,7 @@ export namespace Prisma {
     detailAt?: true
     statusAt?: true
     lastError?: true
+    lastErrorKind?: true
     lastErrorAt?: true
     errorStreak?: true
     backoffUntil?: true
@@ -21658,6 +21664,7 @@ export namespace Prisma {
     detailAt: Date | null
     statusAt: Date | null
     lastError: string | null
+    lastErrorKind: string | null
     lastErrorAt: Date | null
     errorStreak: number
     backoffUntil: Date | null
@@ -21710,6 +21717,7 @@ export namespace Prisma {
     detailAt?: boolean
     statusAt?: boolean
     lastError?: boolean
+    lastErrorKind?: boolean
     lastErrorAt?: boolean
     errorStreak?: boolean
     backoffUntil?: boolean
@@ -21745,6 +21753,7 @@ export namespace Prisma {
     detailAt?: boolean
     statusAt?: boolean
     lastError?: boolean
+    lastErrorKind?: boolean
     lastErrorAt?: boolean
     errorStreak?: boolean
     backoffUntil?: boolean
@@ -21752,7 +21761,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SlffDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "draftId" | "leagueId" | "season" | "name" | "status" | "startTime" | "closeTime" | "listSource" | "teams" | "pool" | "single" | "double" | "picks" | "current" | "picksMade" | "picksTotal" | "roundLengths" | "roundCounts" | "timerSeenMs" | "callDay" | "callCount" | "detailAt" | "statusAt" | "lastError" | "lastErrorAt" | "errorStreak" | "backoffUntil" | "leaseUntil" | "updatedAt", ExtArgs["result"]["slffDraft"]>
+  export type SlffDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "draftId" | "leagueId" | "season" | "name" | "status" | "startTime" | "closeTime" | "listSource" | "teams" | "pool" | "single" | "double" | "picks" | "current" | "picksMade" | "picksTotal" | "roundLengths" | "roundCounts" | "timerSeenMs" | "callDay" | "callCount" | "detailAt" | "statusAt" | "lastError" | "lastErrorKind" | "lastErrorAt" | "errorStreak" | "backoffUntil" | "leaseUntil" | "updatedAt", ExtArgs["result"]["slffDraft"]>
 
   export type $SlffDraftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SlffDraft"
@@ -21783,6 +21792,7 @@ export namespace Prisma {
       detailAt: Date | null
       statusAt: Date | null
       lastError: string | null
+      lastErrorKind: string | null
       lastErrorAt: Date | null
       errorStreak: number
       backoffUntil: Date | null
@@ -22205,6 +22215,7 @@ export namespace Prisma {
     readonly detailAt: FieldRef<"SlffDraft", 'DateTime'>
     readonly statusAt: FieldRef<"SlffDraft", 'DateTime'>
     readonly lastError: FieldRef<"SlffDraft", 'String'>
+    readonly lastErrorKind: FieldRef<"SlffDraft", 'String'>
     readonly lastErrorAt: FieldRef<"SlffDraft", 'DateTime'>
     readonly errorStreak: FieldRef<"SlffDraft", 'Int'>
     readonly backoffUntil: FieldRef<"SlffDraft", 'DateTime'>
@@ -31856,6 +31867,7 @@ export namespace Prisma {
     detailAt: 'detailAt',
     statusAt: 'statusAt',
     lastError: 'lastError',
+    lastErrorKind: 'lastErrorKind',
     lastErrorAt: 'lastErrorAt',
     errorStreak: 'errorStreak',
     backoffUntil: 'backoffUntil',
@@ -33192,6 +33204,7 @@ export namespace Prisma {
     detailAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     statusAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     lastError?: StringNullableFilter<"SlffDraft"> | string | null
+    lastErrorKind?: StringNullableFilter<"SlffDraft"> | string | null
     lastErrorAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     errorStreak?: IntFilter<"SlffDraft"> | number
     backoffUntil?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
@@ -33225,6 +33238,7 @@ export namespace Prisma {
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
+    lastErrorKind?: SortOrder
     lastErrorAt?: SortOrder
     errorStreak?: SortOrder
     backoffUntil?: SortOrder
@@ -33261,6 +33275,7 @@ export namespace Prisma {
     detailAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     statusAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     lastError?: StringNullableFilter<"SlffDraft"> | string | null
+    lastErrorKind?: StringNullableFilter<"SlffDraft"> | string | null
     lastErrorAt?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
     errorStreak?: IntFilter<"SlffDraft"> | number
     backoffUntil?: DateTimeNullableFilter<"SlffDraft"> | Date | string | null
@@ -33294,6 +33309,7 @@ export namespace Prisma {
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
+    lastErrorKind?: SortOrder
     lastErrorAt?: SortOrder
     errorStreak?: SortOrder
     backoffUntil?: SortOrder
@@ -33335,6 +33351,7 @@ export namespace Prisma {
     detailAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
     statusAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
     lastError?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
+    lastErrorKind?: StringNullableWithAggregatesFilter<"SlffDraft"> | string | null
     lastErrorAt?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
     errorStreak?: IntWithAggregatesFilter<"SlffDraft"> | number
     backoffUntil?: DateTimeNullableWithAggregatesFilter<"SlffDraft"> | Date | string | null
@@ -35083,6 +35100,7 @@ export namespace Prisma {
     detailAt?: Date | string | null
     statusAt?: Date | string | null
     lastError?: string | null
+    lastErrorKind?: string | null
     lastErrorAt?: Date | string | null
     errorStreak?: number
     backoffUntil?: Date | string | null
@@ -35116,6 +35134,7 @@ export namespace Prisma {
     detailAt?: Date | string | null
     statusAt?: Date | string | null
     lastError?: string | null
+    lastErrorKind?: string | null
     lastErrorAt?: Date | string | null
     errorStreak?: number
     backoffUntil?: Date | string | null
@@ -35148,6 +35167,7 @@ export namespace Prisma {
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorKind?: NullableStringFieldUpdateOperationsInput | string | null
     lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     errorStreak?: IntFieldUpdateOperationsInput | number
     backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -35180,6 +35200,7 @@ export namespace Prisma {
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorKind?: NullableStringFieldUpdateOperationsInput | string | null
     lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     errorStreak?: IntFieldUpdateOperationsInput | number
     backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -35213,6 +35234,7 @@ export namespace Prisma {
     detailAt?: Date | string | null
     statusAt?: Date | string | null
     lastError?: string | null
+    lastErrorKind?: string | null
     lastErrorAt?: Date | string | null
     errorStreak?: number
     backoffUntil?: Date | string | null
@@ -35245,6 +35267,7 @@ export namespace Prisma {
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorKind?: NullableStringFieldUpdateOperationsInput | string | null
     lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     errorStreak?: IntFieldUpdateOperationsInput | number
     backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -35277,6 +35300,7 @@ export namespace Prisma {
     detailAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     statusAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    lastErrorKind?: NullableStringFieldUpdateOperationsInput | string | null
     lastErrorAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     errorStreak?: IntFieldUpdateOperationsInput | number
     backoffUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -36905,6 +36929,7 @@ export namespace Prisma {
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
+    lastErrorKind?: SortOrder
     lastErrorAt?: SortOrder
     errorStreak?: SortOrder
     backoffUntil?: SortOrder
@@ -36943,6 +36968,7 @@ export namespace Prisma {
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
+    lastErrorKind?: SortOrder
     lastErrorAt?: SortOrder
     errorStreak?: SortOrder
     backoffUntil?: SortOrder
@@ -36968,6 +36994,7 @@ export namespace Prisma {
     detailAt?: SortOrder
     statusAt?: SortOrder
     lastError?: SortOrder
+    lastErrorKind?: SortOrder
     lastErrorAt?: SortOrder
     errorStreak?: SortOrder
     backoffUntil?: SortOrder

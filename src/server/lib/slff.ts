@@ -27,13 +27,39 @@ const SEC = 1000;
 const MIN = 60 * SEC;
 const HOUR = 60 * MIN;
 
+// What stopped a check, so the board can label it:
+//   rate-limited  SLFF answered 429 (too many requests from our IP)
+//   our-limit     our own site-wide cap on full-draft reads
+//   server        SLFF answered 5xx
+//   unreachable   no answer (timeout / network)
+//   bad-response  an answer we can't use (other 4xx, unexpected shape)
+//   off           the site-wide switch is off
+export type SlffErrorKind =
+  | "rate-limited"
+  | "our-limit"
+  | "server"
+  | "unreachable"
+  | "bad-response"
+  | "off";
+
 export class SlffError extends Error {
+  readonly kind: SlffErrorKind;
   constructor(
     message: string,
     readonly status: number | null,
     readonly retryAfterMs: number,
+    kind?: SlffErrorKind,
   ) {
     super(message);
+    this.kind =
+      kind ??
+      (status === 429
+        ? "rate-limited"
+        : status != null && status >= 500
+          ? "server"
+          : status == null
+            ? "unreachable"
+            : "bad-response");
   }
 }
 
@@ -89,7 +115,7 @@ async function countCall(db: typeof Db) {
 async function slffGet(db: typeof Db, path: string): Promise<unknown> {
   const control = await db.slffControl.findUnique({ where: { key: CONTROL_KEY } });
   if (control && !control.enabled) {
-    throw new SlffError("SLFF calls are turned off", null, 0);
+    throw new SlffError("SLFF calls are turned off", null, 0, "off");
   }
   await countCall(db);
   let res: Response;
@@ -711,9 +737,10 @@ async function refreshDraft(
       wantDetail = false;
       if (!opts.status) {
         failure = new SlffError(
-          `Waiting for SLFF's limit: ${FULL_READS_PER_MIN} full-draft reads in the last minute`,
+          `Our cap of ${FULL_READS_PER_MIN} full-draft reads a minute is used up (SLFF allows 12)`,
           null,
           wait,
+          "our-limit",
         );
       }
     }
@@ -782,12 +809,13 @@ async function refreshDraft(
   if (failure) {
     Object.assign(data, {
       lastError: failure.message,
+      lastErrorKind: failure.kind,
       lastErrorAt: now,
       errorStreak: { increment: 1 },
       backoffUntil: new Date(now.getTime() + failure.retryAfterMs),
     });
   } else {
-    Object.assign(data, { lastError: null, errorStreak: 0, backoffUntil: null });
+    Object.assign(data, { lastError: null, lastErrorKind: null, errorStreak: 0, backoffUntil: null });
   }
   return db.slffDraft.update({ where: { draftId: doc.draftId }, data });
 }
@@ -795,7 +823,7 @@ async function refreshDraft(
 function toSlffError(e: unknown): SlffError {
   if (e instanceof SlffError) return e;
   if (e instanceof z.ZodError) {
-    return new SlffError("SLFF returned data in an unexpected shape", null, 5 * MIN);
+    return new SlffError("SLFF returned data in an unexpected shape", null, 5 * MIN, "bad-response");
   }
   return new SlffError(e instanceof Error ? e.message : String(e), null, 30 * SEC);
 }
@@ -921,6 +949,7 @@ function toView(
       callsToday: callsToday(doc),
       callCap: DAILY_CALL_CAP,
       lastError: doc.lastError,
+      lastErrorKind: doc.lastErrorKind as SlffErrorKind | null,
       lastErrorAt: doc.lastErrorAt,
       errorStreak: doc.errorStreak,
       backoffUntil: doc.backoffUntil,
