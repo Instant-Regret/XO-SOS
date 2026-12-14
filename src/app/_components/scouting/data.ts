@@ -1,8 +1,10 @@
 // Type-only module + a couple of constants. Real data lives in MongoDB and
 // is fetched via tRPC; nothing in here hits the database.
 
-export type PickStatus = "available" | "ours" | "taken";
-export type Pick = { status: PickStatus; by: string | null };
+// "out" = not in the linked SLFF draft's pool, so nobody can draft the team.
+export type PickStatus = "available" | "ours" | "taken" | "out";
+// A pick a scout sets by hand ("out" only ever comes from SLFF).
+export type Pick = { status: Exclude<PickStatus, "out">; by: string | null };
 
 export type AwardEntry = {
   year: number;

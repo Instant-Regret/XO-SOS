@@ -65,6 +65,13 @@ export type TeamView = {
   stars: number; // local-only state
   pickStatus: PickStatus;
   pickedBy: string | null;
+  // "slff" when the pick comes from the linked SLFF draft (read-only on the
+  // board); "manual" when a scout set it here.
+  pickSource: "slff" | "manual";
+  pickTitle: string | null; // hover text for an SLFF pick
+  // SLFF's own split for the linked region draft: 1 / 2 play, 0 = on neither
+  // list. null when there's no linked draft or it has no split (districts).
+  slffPlays: 0 | 1 | 2 | null;
   // All owners across every board for the year — shown read-only on the
   // top-100 / event views (a team can be taken in more than one region).
   owners: string[];

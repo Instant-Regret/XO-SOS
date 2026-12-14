@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "~/trpc/react";
 
 import { bucketAwards, CURRENT_YEAR, type Pick } from "./data";
+import { DraftBar, SlffCallsControl, useSlffDraft } from "./draft-bar";
 import { DiscordIcon } from "./icons";
 import { Leaderboard } from "./leaderboard";
 import { SchedulePage } from "./schedule";
@@ -252,7 +253,25 @@ function ScoutingBoard() {
   const canPick = !!selectedDistrictKey && !selectedEventKey;
 
   const draftersQ = api.frc.drafters.useQuery({ year: scopeYear });
-  const drafters = useMemo(() => draftersQ.data ?? [], [draftersQ.data]);
+
+  // The board's draft on the SLFF site (district / region / event boards). Its
+  // picks overlay the manual ones, and its drafters replace the handle list.
+  const boardName = selectedEventKey
+    ? (allEventsQ.data?.find((e) => e.key === selectedEventKey)?.name ?? null)
+    : selectedAbbr
+      ? (allDistricts.find((d) => d.abbreviation === selectedAbbr)?.displayName ??
+        selectedAbbr)
+      : null;
+  const slff = useSlffDraft({
+    year: scopeYear,
+    scopeKey: selectedEventKey ?? selectedDistrictKey,
+    boardName,
+    abbr: selectedEventKey ? null : selectedAbbr,
+  });
+  const drafters = useMemo(
+    () => slff.otherDrafters ?? draftersQ.data ?? [],
+    [slff.otherDrafters, draftersQ.data],
+  );
 
   // Editable, per-board picks (region board only).
   const picksQ = api.frc.picksForScope.useQuery(
@@ -429,12 +448,43 @@ function ScoutingBoard() {
       playEvents: plays?.events.map((e) => e.name) ?? [],
     });
 
-    // Pick fields for a row: editable single pick on a region board, else a
-    // read-only aggregate of all owners across boards.
+    // Pick fields for a row. A linked SLFF draft wins: its picks, and "not in
+    // draft" for teams outside its pool. Otherwise the editable single pick on
+    // a region board, else a read-only aggregate of all owners across boards.
+    const { picks: slffPicks, pool: slffPool, plays: slffSplit, hasSplit } =
+      slff.overlay;
+    const slffPlaysFor = (number: number): TeamView["slffPlays"] =>
+      hasSplit ? (slffSplit.get(number) ?? 0) : null;
     const pickFor = (number: number) => {
+      const s = slffPicks.get(number);
+      if (s) {
+        return {
+          pickStatus: s.status,
+          pickedBy: s.by,
+          owners: [] as string[],
+          pickSource: "slff" as const,
+          pickTitle: s.title,
+          slffPlays: slffPlaysFor(number),
+        };
+      }
+      if (slffPool && !slffPool.has(number)) {
+        return {
+          pickStatus: "out" as const,
+          pickedBy: null,
+          owners: [] as string[],
+          pickSource: "slff" as const,
+          pickTitle: "Not in the SLFF draft pool, so nobody can draft this team",
+          slffPlays: slffPlaysFor(number),
+        };
+      }
+      const extra = {
+        pickSource: "manual" as const,
+        pickTitle: null,
+        slffPlays: slffPlaysFor(number),
+      };
       if (canPick) {
         const p = picksByTeam.get(number) ?? DEFAULT_PICK;
-        return { pickStatus: p.status, pickedBy: p.by, owners: [] as string[] };
+        return { pickStatus: p.status, pickedBy: p.by, owners: [] as string[], ...extra };
       }
       const owners = ownersByTeam.get(number) ?? [];
       const pickStatus = owners.includes("Ours")
@@ -446,6 +496,7 @@ function ScoutingBoard() {
         pickStatus,
         pickedBy: owners.length ? owners.join(", ") : null,
         owners,
+        ...extra,
       };
     };
 
@@ -514,6 +565,7 @@ function ScoutingBoard() {
     canPick,
     picksByTeam,
     ownersByTeam,
+    slff.overlay,
     ratingsByTeam,
     selectedAbbr,
     selectedEventKey,
@@ -589,6 +641,9 @@ function ScoutingBoard() {
     if (!canPick) return; // picks are only editable on a region/district board
     const number = parseInt(id.replace(/^frc/, ""), 10);
     if (!Number.isFinite(number)) return;
+    // SLFF owns picks it has made (and its pool); those aren't editable here.
+    const { picks: slffPicks, pool: slffPool } = slff.overlay;
+    if (slffPicks.has(number) || (slffPool && !slffPool.has(number))) return;
     const cur = picksByTeam.get(number) ?? DEFAULT_PICK;
     const idx = pickCycle.findIndex(
       (p) => p.status === cur.status && (p.by ?? null) === (cur.by ?? null),
@@ -645,6 +700,7 @@ function ScoutingBoard() {
           }}
         />
         <div className="topbar-right">
+          <SlffCallsControl />
           <SyncIndicator />
           <YearPicker value={selectedYear} onChange={setSelectedYear} />
           <AccountMenu
@@ -666,6 +722,7 @@ function ScoutingBoard() {
 
       <div className="shell">
         <main className="main">
+          {page === "board" && <DraftBar h={slff} boardTeams={teamsForYear} />}
           {page === "board" && (
             <Leaderboard
               teams={visible}
@@ -679,6 +736,7 @@ function ScoutingBoard() {
               onSetStars={setStarsFor}
               emptyMessage={boardEmpty}
               canPick={canPick}
+              draftLinked={!!slff.state}
               pinnedTeams={pinnedTeams}
               colorByTeam={colorByTeam}
               onTogglePin={togglePin}

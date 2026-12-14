@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "~/server/db";
 import { env } from "~/env";
+import { refreshDraftSchedule } from "~/server/lib/slff";
 import { getAllTeamYears, getTeamYear } from "~/server/lib/statbotics";
 import { computeYearScores, syncEventResults } from "~/server/lib/scoring-sync";
 import { syncRegionGroups } from "~/server/lib/region-groups";
@@ -641,6 +642,12 @@ export async function syncYearData(year: number) {
 
 export async function syncAll() {
   const year = syncYear();
+  // The SLFF draft-night sheet (Google, not SLFF: costs no SLFF calls). Read
+  // first and on its own so a long TBA sync can't crowd it out, and so a sheet
+  // problem never fails the sync.
+  await logSync("draftSchedule", () => refreshDraftSchedule(db)).catch((err) =>
+    console.warn(`[sync] draft schedule skipped: ${err instanceof Error ? err.message : String(err)}`),
+  );
   return logSync(`syncAll:${year}`, () => syncYearData(year));
 }
 

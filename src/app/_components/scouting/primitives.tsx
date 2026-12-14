@@ -8,6 +8,7 @@ import { BannerSvg, TrophySvg, WrenchSvg } from "./icons";
 export function pickLabel(status: PickStatus, by: string | null) {
   if (status === "available") return "Available";
   if (status === "ours") return "Ours";
+  if (status === "out") return "Out"; // not in the SLFF draft pool
   // Taken: show only who has the team (the dot already signals "taken").
   return by ?? "";
 }
@@ -15,6 +16,7 @@ export function pickLabel(status: PickStatus, by: string | null) {
 export function pickDotColor(status: PickStatus) {
   if (status === "ours") return "var(--accent)";
   if (status === "taken") return "var(--bad)";
+  if (status === "out") return "var(--ink-3)";
   return "var(--ok)";
 }
 
@@ -99,6 +101,25 @@ export function PickPill({
       <span className="pick-dot" style={{ background: pickDotColor(status) }} />
       {status !== "available" && pickLabel(status, pickedBy)}
     </button>
+  );
+}
+
+// A pick read from the linked SLFF draft. Not clickable: SLFF is the source
+// of truth for it, so cycling it here would just be overwritten.
+export function SlffPickPill({
+  status,
+  pickedBy,
+  title,
+}: {
+  status: PickStatus;
+  pickedBy: string | null;
+  title: string | null;
+}) {
+  return (
+    <span className={`pick pick-${status} pick-slff`} title={title ?? undefined}>
+      <span className="pick-dot" style={{ background: pickDotColor(status) }} />
+      {pickLabel(status, pickedBy)}
+    </span>
   );
 }
 
