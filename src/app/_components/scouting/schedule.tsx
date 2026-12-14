@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { AwardRivals } from "./award-rivals";
 import type { ScheduleEvent } from "./types";
 
 function eventCode(key: string) {
@@ -119,6 +120,13 @@ export function SchedulePage({
           </div>
         )}
       </div>
+      <AwardRivals
+        districtKey={districtKey}
+        events={events}
+        pinnedTeams={pinnedTeams}
+        colorByTeam={colorByTeam}
+        onTogglePin={onTogglePin}
+      />
       <div
         className="event-columns"
         style={{
