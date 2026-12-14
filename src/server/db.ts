@@ -1,18 +1,31 @@
 import { env } from "~/env";
 import { PrismaClient } from "../../generated/prisma";
 
-// Cap the MongoDB connection pool. The driver defaults to maxPoolSize=100 per
-// client, so each dev server / serverless instance could open ~100 connections
-// and blow past Atlas's cluster limit. A small pool is plenty (board queries do
-// a handful of parallel reads; the sync's concurrency just queues on it).
-function withPoolLimit(url: string, max: number): string {
-  if (/[?&]maxPoolSize=/i.test(url)) return url; // respect an explicit setting
-  return `${url}${url.includes("?") ? "&" : "?"}maxPoolSize=${max}`;
+// Keep MongoDB connections low. Every Vercel function instance gets its own
+// client, and each client holds a pool per node plus monitoring connections to
+// all 3 nodes. The driver default (maxPoolSize=100) blew past Atlas's 500-per-
+// node limit, and even 10 per instance added up when a pick deadline made many
+// tabs hit the server at once. Board requests run a handful of queries, and the
+// sync's concurrency just queues on the pool, so 5 is plenty. maxIdleTimeMS
+// lets an instance drop connections it hasn't used for a minute instead of
+// holding them until Vercel retires it.
+const POOL_OPTIONS: Record<string, string> = {
+  maxPoolSize: "5",
+  maxIdleTimeMS: "60000",
+};
+
+function withPoolOptions(url: string): string {
+  const extra = Object.entries(POOL_OPTIONS)
+    // respect anything set explicitly in DATABASE_URL
+    .filter(([k]) => !new RegExp(`[?&]${k}=`, "i").test(url))
+    .map(([k, v]) => `${k}=${v}`);
+  if (!extra.length) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}${extra.join("&")}`;
 }
 
 const createPrismaClient = () =>
   new PrismaClient({
-    datasources: { db: { url: withPoolLimit(env.DATABASE_URL, 10) } },
+    datasources: { db: { url: withPoolOptions(env.DATABASE_URL) } },
     log:
       env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
