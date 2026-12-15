@@ -602,10 +602,15 @@ const NIGHT_START_DELAY = 5 * SEC;
 const START_RETRY = MIN;
 const START_RETRY_WINDOW = 5 * MIN;
 const MIN_AUTO_GAP = 15 * SEC;
-const STALE_RETRY = MIN; // SLFF still shows an expired timer
+// SLFF caches a live draft's status for 10s, so a check right after a pick's
+// timer runs out can get an answer from before it ran out. Wait past that.
+const PICK_CHECK_DELAY = 11 * SEC;
+// If SLFF still shows the expired timer, look again this soon (SLFF suggests
+// polling draft-status about every 15s; no sooner than MIN_AUTO_GAP anyway)...
+const STALE_RETRY = 15 * SEC;
 // ...but only for this long after that timer ran out. Past that the draft
 // isn't moving (e.g. paused between nights), so wait for the next draft night
-// or a Refresh instead of checking every minute all day.
+// or a Refresh instead of checking every 15s all day.
 const STALE_WINDOW = 3 * MIN;
 // SLFF allows 12 full-draft reads a minute per IP. Keep ours to 10 across the
 // whole site so two servers at once still can't go over.
@@ -621,7 +626,7 @@ function planEveryPick(doc: SlffDraft): CheckPlan | null {
   const deadline = Date.parse(cur.deadline);
   if (!Number.isFinite(deadline)) return null;
   return {
-    at: new Date(deadline + 2 * SEC),
+    at: new Date(deadline + PICK_CHECK_DELAY),
     reason: `When pick #${cur.pickNumber}'s timer runs out`,
   };
 }
@@ -639,7 +644,7 @@ function planNextCheck(doc: SlffDraft, schedule: ScheduleEntry[]): CheckPlan {
   let pick = doc.status === "In Progress" ? planEveryPick(doc) : null;
   if (pick?.at && pick.at.getTime() <= last) {
     // The last check had already passed this timer: SLFF was behind. Look
-    // again in a minute, but give up after a few minutes of no movement.
+    // again in 15s, but give up after a few minutes of no movement.
     pick =
       last - pick.at.getTime() < STALE_WINDOW
         ? { at: new Date(last + STALE_RETRY), reason: `${pick.reason} (SLFF was behind; retrying)` }
