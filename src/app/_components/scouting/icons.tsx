@@ -102,6 +102,19 @@ export const IconLock = () => (
   </svg>
 );
 
+export const IconPodium = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+  >
+    <path d="M9 21V8h6v13M3 21v-8h6M15 21v-5h6v5M2 21h20" />
+  </svg>
+);
+
 export const IconSearch = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" className="search-icon">
     <circle

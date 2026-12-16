@@ -11,6 +11,7 @@ import { DiscordIcon } from "./icons";
 import { Leaderboard } from "./leaderboard";
 import { SchedulePage } from "./schedule";
 import { Sidebar } from "./sidebar";
+import { StandingsPage } from "./standings";
 import {
   AccountMenu,
   Logo,
@@ -763,6 +764,25 @@ function ScoutingBoard() {
               colorByTeam={colorByTeam}
               onTogglePin={togglePin}
               onClearPins={() => setPinnedTeams(new Set())}
+            />
+          )}
+          {page === "standings" && (
+            <StandingsPage
+              teams={teamsForYear}
+              slffState={slff.state}
+              canPick={canPick}
+              drafters={drafters}
+              boardLabel={
+                selectedEventKey
+                  ? selectedEventKey.replace(/^\d{4}/, "").toUpperCase()
+                  : selectedAbbr
+                    ? selectedAbbr.toUpperCase()
+                    : null
+              }
+              loading={
+                (selectedEventKey ? boardForEventQ.isLoading : boardQ.isLoading) ||
+                slff.stateLoading
+              }
             />
           )}
         </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCal, IconGrid, IconLock, IconStar } from "./icons";
+import { IconCal, IconGrid, IconLock, IconPodium, IconStar } from "./icons";
 import type { Filters, PageId, TeamView } from "./types";
 
 export function Sidebar({
@@ -66,6 +66,13 @@ export function Sidebar({
         <IconLock />
         <span>Taken</span>
         <span className="nav-count">{takenCount}</span>
+      </button>
+      <button
+        className={`nav-row ${page === "standings" ? "nav-active" : ""}`}
+        onClick={() => setPage("standings")}
+      >
+        <IconPodium />
+        <span>Standings</span>
       </button>
     </nav>
   );

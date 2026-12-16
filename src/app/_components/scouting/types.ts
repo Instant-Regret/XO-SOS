@@ -1,6 +1,6 @@
 import type { AwardLog, PickStatus } from "./data";
 
-export type PageId = "board" | "schedule";
+export type PageId = "board" | "schedule" | "standings";
 
 export type Filters = {
   pickStatus: PickStatus | null;
