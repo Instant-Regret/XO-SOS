@@ -1923,3 +1923,122 @@ body {
 .event-aw-zero {
   opacity: 0.35;
 }
+
+/* ============= Standings ============= */
+.standings-note {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--ink-3);
+  max-width: 760px;
+}
+.st-board {
+  min-width: 760px;
+}
+.st-head,
+.st-row {
+  display: grid;
+  grid-template-columns:
+    34px /* # */
+    minmax(160px, 2fr) /* drafter */
+    repeat(5, minmax(70px, 0.7fr)) /* picks, XROBOT, XAWARDS, per pick, behind */
+    minmax(120px, 1.2fr); /* projected */
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+}
+.st-head {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.st-head > div:last-child {
+  text-align: right;
+}
+.st-row {
+  border-bottom: 1px solid var(--border);
+}
+.st-row:last-child {
+  border-bottom: 0;
+}
+.st-ours {
+  background: color-mix(in oklch, var(--accent) 7%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.st-rank {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.st-who {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.st-short {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.st-name {
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-num {
+  text-align: right;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.st-dim {
+  color: var(--ink-3);
+}
+.st-short-picks {
+  color: var(--star);
+}
+.st-total {
+  text-align: right;
+}
+.st-bar {
+  height: 4px;
+  background: var(--surface-3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.st-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.st-teams {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.st-team {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.st-team b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.st-team-missing {
+  border-style: dashed;
+}
