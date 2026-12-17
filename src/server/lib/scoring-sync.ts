@@ -9,7 +9,7 @@ import {
   seedingPoints,
   type ScoreContext,
 } from "~/server/lib/scoring";
-import { getActiveWeights, predict } from "~/server/lib/scoring-fit";
+import { getActiveWeights, predict, priorsFor } from "~/server/lib/scoring-fit";
 
 // TBA event_type: 0=regional, 1=district, 2=district_cmp, 3=cmp_division,
 // 4=cmp_finals, 5=district_cmp_division, 6=foc, 7=remote.
@@ -561,8 +561,9 @@ export async function computeYearScores(year: number) {
  * predicted XROBOT and XAWARDS of each event's registered teams. Predictions
  * are the board's own weighted-4-year values (global "first 2" window) from
  * the seasons before `year`, so they're known before any match is played and
- * don't depend on Statbotics. Teams with no history predict 0 (rookies), which
- * fairly pulls a field down. Diff-before-write.
+ * don't depend on Statbotics. Young teams are predicted from the seasons they
+ * have; teams with no history predict 0 (rookies), which fairly pulls a field
+ * down. Diff-before-write.
  */
 export async function computeFieldStrengths(year: number) {
   const [rosters, events, priorScores, weights] = await Promise.all([
@@ -587,12 +588,13 @@ export async function computeFieldStrengths(year: number) {
     m.set(s.year, { r: s.stdXrobot, a: s.stdXawards });
     prior.set(s.teamNumber, m);
   }
+  const noHistory = new Map<number, { r: number; a: number }>();
   const predicted = (n: number) => {
-    const ys = prior.get(n);
-    const at = (k: number) => ys?.get(year - k);
-    const pr = [1, 2, 3, 4].map((k) => at(k)?.r ?? 0) as [number, number, number, number];
-    const pa = [1, 2, 3, 4].map((k) => at(k)?.a ?? 0) as [number, number, number, number];
-    return { r: predict(weights.robot, pr), a: predict(weights.awards, pa) };
+    const ys = prior.get(n) ?? noHistory;
+    return {
+      r: predict(weights.robot, priorsFor(ys, year, (v) => v.r)),
+      a: predict(weights.awards, priorsFor(ys, year, (v) => v.a)),
+    };
   };
 
   const existing = new Map(events.map((e) => [e.key, e]));

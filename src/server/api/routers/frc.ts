@@ -6,7 +6,14 @@ import {
   protectedProcedure,
   publicProcedure,
 } from "~/server/api/trpc";
-import { getActiveWeights, predict, type Weights4 } from "~/server/lib/scoring-fit";
+import {
+  getActiveWeights,
+  predict,
+  priorScale,
+  priorsFor,
+  type Priors,
+  type Weights4,
+} from "~/server/lib/scoring-fit";
 import { eventBreakdown } from "~/server/lib/scoring-sync";
 import { awardBanners, AWARD_HISTORY_FROM } from "~/server/lib/award-contenders";
 import { avatarFields, avatarsFor } from "~/server/lib/avatars";
@@ -183,22 +190,26 @@ function buildScoreColumns(
       robotCalc = `full-season XROBOT = ${f1(xrobot)}`;
       awardsCalc = `full-season XAWARDS = ${f1(xawards)}`;
     } else {
-      // Predict from the same window's prior-year values.
-      const priorsR = [1, 2, 3, 4].map((k) => {
-        const s = ys.get(year - k);
-        return s ? robotOf(s) : 0;
-      }) as [number, number, number, number];
-      const priorsA = [1, 2, 3, 4].map((k) => {
-        const s = ys.get(year - k);
-        return s ? awardsOf(s) : 0;
-      }) as [number, number, number, number];
+      // Predict from the same window's prior-year values. Seasons before the
+      // team's first are left out (see predict), not counted as 0.
+      const priorsR = priorsFor(ys, year, robotOf);
+      const priorsA = priorsFor(ys, year, awardsOf);
       xrobot = predict(weights.robot, priorsR);
       xawards = predict(weights.awards, priorsA);
       xval = xrobot + xawards;
-      const term = (w: Weights4, p: number[], k: number) =>
-        `${w[k]!.toFixed(2)}×${f1(p[k]!)}[${year - 1 - k}]`;
-      robotCalc = `${[0, 1, 2, 3].map((k) => term(weights.robot, priorsR, k)).join(" + ")} = ${f1(xrobot)}`;
-      awardsCalc = `${[0, 1, 2, 3].map((k) => term(weights.awards, priorsA, k)).join(" + ")} = ${f1(xawards)}`;
+      const calc = (w: Weights4, p: Priors, result: number) => {
+        const terms = [0, 1, 2, 3]
+          .filter((k) => p[k] != null)
+          .map((k) => `${w[k]!.toFixed(2)}×${f1(p[k]!)}[${year - 1 - k}]`);
+        if (!terms.length) return "no earlier seasons = 0.0";
+        const scale = priorScale(w, p)!;
+        const sum = terms.join(" + ");
+        return scale > 1.0001
+          ? `(${sum}) × ${scale.toFixed(2)} (only ${terms.length} season${terms.length === 1 ? "" : "s"}) = ${f1(result)}`
+          : `${sum} = ${f1(result)}`;
+      };
+      robotCalc = calc(weights.robot, priorsR, xrobot);
+      awardsCalc = calc(weights.awards, priorsA, xawards);
     }
 
     const yearDebug: Record<number, string> = {};
