@@ -168,7 +168,50 @@ export async function getActiveWeights(): Promise<{
   };
 }
 
-// The weighted-4-year prediction for one component given prior-year values.
-export function predict(weights: Weights4, priors: [number, number, number, number]): number {
-  return weights[0] * priors[0] + weights[1] * priors[1] + weights[2] * priors[2] + weights[3] * priors[3];
+// A team's value in each of the four seasons before the predicted one (Y−1
+// first), or null for a season before the team's first one: it didn't exist
+// yet (or it's before our data starts). A season after its first with no
+// score, when it sat out, is 0.
+export type Priors = [number | null, number | null, number | null, number | null];
+
+// How much the known seasons' weights are scaled up so they add up to the
+// full set: 1 for a team with all four seasons, more for a younger team.
+// null when there's no known season at all (a rookie).
+export function priorScale(weights: Weights4, priors: Priors): number | null {
+  let total = 0;
+  let known = 0;
+  for (let k = 0; k < 4; k++) {
+    total += weights[k]!;
+    if (priors[k] != null) known += weights[k]!;
+  }
+  return known > 0 ? total / known : null;
+}
+
+// The weighted-4-year prediction for one component. Seasons before the team
+// existed are left out and the rest scaled up to the same total weight, so a
+// two-season team is predicted from its two seasons instead of as if it had
+// scored 0 in the two before it was founded. A rookie predicts 0.
+export function predict(weights: Weights4, priors: Priors): number {
+  const scale = priorScale(weights, priors);
+  if (scale == null) return 0;
+  let sum = 0;
+  for (let k = 0; k < 4; k++) sum += weights[k]! * (priors[k] ?? 0);
+  return sum * scale;
+}
+
+// Priors from a team's values by season: seasons before its first known one
+// are null.
+export function priorsFor<T>(
+  byYear: Map<number, T>,
+  year: number,
+  valueOf: (v: T) => number,
+): Priors {
+  let first = Infinity;
+  for (const y of byYear.keys()) first = Math.min(first, y);
+  return [1, 2, 3, 4].map((k) => {
+    const y = year - k;
+    if (y < first) return null;
+    const v = byYear.get(y);
+    return v == null ? 0 : valueOf(v);
+  }) as Priors;
 }
