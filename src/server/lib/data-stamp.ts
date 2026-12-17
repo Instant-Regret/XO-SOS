@@ -32,6 +32,7 @@ export const BOARD_MODELS = new Set([
   "District",
   "RegionGroup",
   "ScoreWeights",
+  "ProjectionSnapshot",
 ]);
 
 export const WRITE_OPERATIONS = new Set([

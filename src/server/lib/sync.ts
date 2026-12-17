@@ -7,6 +7,7 @@ import { refreshDraftSchedule } from "~/server/lib/slff";
 import { getAllTeamYears, getTeamYear } from "~/server/lib/statbotics";
 import { computeYearScores, syncEventResults } from "~/server/lib/scoring-sync";
 import { syncRegionGroups } from "~/server/lib/region-groups";
+import { saveSeasonProjections } from "~/server/lib/projection";
 import { EVENT_TYPE, tba, type TbaEvent, type TbaTeam } from "~/server/lib/tba";
 
 // Process N items concurrently; resolve when all are done. Failures are logged
@@ -652,7 +653,26 @@ export async function syncAll() {
   await logSync("draftSchedule", () => refreshDraftSchedule(db)).catch((err) =>
     console.warn(`[sync] draft schedule skipped: ${err instanceof Error ? err.message : String(err)}`),
   );
-  return logSync(`syncAll:${year}`, () => syncYearData(year));
+  const result = await logSync(`syncAll:${year}`, () => syncYearData(year));
+  await saveProjections([year, year + 1]);
+  return result;
+}
+
+// Save this season's and next season's projections for the season review
+// (each freezes once its season's first event starts). On its own so a
+// failure here never fails the sync.
+export async function saveProjections(years: number[]) {
+  const out = [];
+  for (const y of years) {
+    out.push(
+      await logSync(`projections:${y}`, () => saveSeasonProjections(y)).catch((err) => {
+        const error = err instanceof Error ? err.message : String(err);
+        console.warn(`[sync] projections ${y} skipped: ${error}`);
+        return { year: y, error };
+      }),
+    );
+  }
+  return out;
 }
 
 // Re-pull only match results (to repopulate elimWins after the 5-pts-per-WIN
