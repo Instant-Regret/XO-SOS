@@ -403,6 +403,26 @@ model TeamScore {
     @@index([year])
 }
 
+// Each team's projected XROBOT / XAWARDS for a season, per scoring window,
+// saved by the daily sync until the season's first event starts and then
+// left frozen. The season review compares results against these, so later
+// weight edits or refits don't rewrite what drafters saw at draft time.
+model ProjectionSnapshot {
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    teamNumber Int
+    year       Int
+    stdXrobot  Float
+    stdXawards Float
+    regXrobot  Float
+    regXawards Float
+    dctXrobot  Float
+    dctXawards Float
+    savedAt    DateTime @updatedAt
+
+    @@unique([teamNumber, year])
+    @@index([year])
+}
+
 // Prediction weights for the weighted-4-year XROBOT/XAWARDS. `opt*` are the
 // regression-fitted optimum; `act*` are the editable active weights ("reset to
 // optimal" copies opt -> act). Arrays are [w_{y-1}, w_{y-2}, w_{y-3}, w_{y-4}].

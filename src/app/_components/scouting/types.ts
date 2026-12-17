@@ -51,6 +51,17 @@ export type TeamView = {
   xsosRobot: number | null;
   xsosAwards: number | null;
   yearVals: Record<number, number | null>; // raw XVAL per season for the year columns
+  // Projected (saved pre-season) vs actual for the season review; null on
+  // champs-division boards. actXval is null until the team has a result.
+  review: {
+    projXrobot: number;
+    projXawards: number;
+    projXval: number;
+    saved: boolean;
+    actXrobot: number | null;
+    actXawards: number | null;
+    actXval: number | null;
+  } | null;
   // Per-column calculation strings, shown as tooltips in debug mode.
   debug?: {
     window: string;

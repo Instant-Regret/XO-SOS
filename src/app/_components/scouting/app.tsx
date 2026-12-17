@@ -436,6 +436,7 @@ function ScoutingBoard() {
             xsosRobot: number | null;
             xsosAwards: number | null;
             yearVals: Record<number, number | null>;
+            review?: TeamView["review"];
             debug?: TeamView["debug"];
           }
         | null
@@ -447,6 +448,7 @@ function ScoutingBoard() {
       xsosRobot: score?.xsosRobot ?? null,
       xsosAwards: score?.xsosAwards ?? null,
       yearVals: score?.yearVals ?? {},
+      review: score?.review ?? null,
       debug: score?.debug,
     });
 
@@ -768,6 +770,7 @@ function ScoutingBoard() {
           )}
           {page === "standings" && (
             <StandingsPage
+              year={scopeYear}
               teams={teamsForYear}
               slffState={slff.state}
               canPick={canPick}

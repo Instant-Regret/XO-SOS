@@ -401,6 +401,19 @@ exports.Prisma.TeamScoreScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ProjectionSnapshotScalarFieldEnum = {
+  id: 'id',
+  teamNumber: 'teamNumber',
+  year: 'year',
+  stdXrobot: 'stdXrobot',
+  stdXawards: 'stdXawards',
+  regXrobot: 'regXrobot',
+  regXawards: 'regXawards',
+  dctXrobot: 'dctXrobot',
+  dctXawards: 'dctXawards',
+  savedAt: 'savedAt'
+};
+
 exports.Prisma.ScoreWeightsScalarFieldEnum = {
   id: 'id',
   key: 'key',
@@ -450,6 +463,7 @@ exports.Prisma.ModelName = {
   Rating: 'Rating',
   TeamEventResult: 'TeamEventResult',
   TeamScore: 'TeamScore',
+  ProjectionSnapshot: 'ProjectionSnapshot',
   ScoreWeights: 'ScoreWeights'
 };
 

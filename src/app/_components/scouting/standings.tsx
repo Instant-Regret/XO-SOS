@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import type { SlffState } from "./draft-bar";
+import { RegionReview, SeasonReviewAll } from "./season-review";
 import type { TeamView } from "./types";
 
 // Who is "winning" the draft on paper: each drafter's picks summed by XVAL,
@@ -94,7 +95,9 @@ export function StandingsPage({
   drafters,
   boardLabel,
   loading,
+  year,
 }: {
+  year: number;
   teams: TeamView[];
   slffState: SlffState | null;
   canPick: boolean;
@@ -120,13 +123,21 @@ export function StandingsPage({
       .sort((a, b) => b.xVal - a.xVal || a.short.localeCompare(b.short));
   }, [built]);
 
-  if (!boardLabel) {
-    return (
-      <div className="empty">
-        Search a region above to see its draft standings.
-      </div>
-    );
-  }
+  // SLFF's official points per FRC team (the draft pool's scores).
+  const slffPoints = useMemo(() => {
+    if (!slffState) return null;
+    const m = new Map<number, number>();
+    for (const p of slffState.pool) if (p.number != null && p.score != null) m.set(p.number, p.score);
+    return m;
+  }, [slffState]);
+
+  const reviewDrafters = useMemo(
+    () =>
+      ranked.map((e) => ({ key: e.key, short: e.short, name: e.name, ours: e.ours, teams: e.teams })),
+    [ranked],
+  );
+
+  if (!boardLabel) return <SeasonReviewAll year={year} />;
   if (loading) return <div className="empty">Loading standings…</div>;
   if (!built) {
     return (
@@ -235,6 +246,12 @@ export function StandingsPage({
           })}
         </div>
       </div>
+      <RegionReview
+        year={year}
+        drafters={reviewDrafters}
+        boardTeams={teams}
+        slffPoints={slffPoints}
+      />
     </div>
   );
 }

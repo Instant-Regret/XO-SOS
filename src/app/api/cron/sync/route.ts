@@ -5,6 +5,7 @@ import {
   backfillYears,
   recomputeYears,
   rescoreYears,
+  saveProjections,
   syncAll,
   syncAllEpas,
   syncChampsEvents,
@@ -107,6 +108,19 @@ export async function GET(req: NextRequest) {
       result = out;
     } else if (task === "fit") {
       result = await fitWeights();
+    } else if (task === "projections") {
+      // Save season projections now (normally done after the daily sync).
+      const years = (params.get("years") ?? "")
+        .split(",")
+        .map((y) => Number(y.trim()))
+        .filter((y) => Number.isInteger(y) && y > 2000);
+      if (years.length === 0) {
+        return NextResponse.json(
+          { ok: false, error: "projections needs ?years=YYYY,YYYY" },
+          { status: 400 },
+        );
+      }
+      result = await saveProjections(years);
     } else {
       // The scheduled job. Schedules runs can overlap, be redelivered, or be
       // started by hand ("Run now"); two concurrent syncs would double the

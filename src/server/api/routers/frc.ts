@@ -17,6 +17,15 @@ import {
 import { eventBreakdown } from "~/server/lib/scoring-sync";
 import { awardBanners, AWARD_HISTORY_FROM } from "~/server/lib/award-contenders";
 import { avatarFields, avatarsFor } from "~/server/lib/avatars";
+import {
+  awardsIn,
+  projectionsFor,
+  robotIn,
+  seasonStarted,
+  type ProjWindow,
+  type WindowScores,
+} from "~/server/lib/projection";
+import { draftRosters } from "~/server/lib/slff";
 import { type db as Db } from "~/server/db";
 
 // ---- EPA season ----
@@ -95,6 +104,19 @@ export type TeamScoreColumns = {
   xsosAwards: number | null;
   // Raw XVAL per season for the 5 per-year columns (window-dependent).
   yearVals: Record<number, number | null>;
+  // Projected vs actual for the season review. Projected is the saved
+  // pre-season copy when there is one (saved: true), else the projection
+  // computed now. Actual is null until the team has a result this season.
+  // null on champs-division boards, which show actual values only.
+  review: {
+    projXrobot: number;
+    projXawards: number;
+    projXval: number;
+    saved: boolean;
+    actXrobot: number | null;
+    actXawards: number | null;
+    actXval: number | null;
+  } | null;
   // Human-readable calculation per column, surfaced by debug mode.
   debug: {
     window: string;
@@ -106,6 +128,26 @@ export type TeamScoreColumns = {
     yearVals: Record<number, string>;
   };
 };
+
+// Saved pre-season projections for these teams (empty for a season from
+// before snapshots existed: the review then uses projections computed now).
+// Never rejects: it's started before the board's other queries and awaited
+// after them, and a failure here should only cost the review its saved copy.
+async function savedProjections(
+  db: typeof Db,
+  year: number,
+  numbers: number[],
+): Promise<Map<number, WindowScores>> {
+  try {
+    const rows = await db.projectionSnapshot.findMany({
+      where: { year, teamNumber: { in: numbers } },
+    });
+    return new Map(rows.map((r) => [r.teamNumber, r]));
+  } catch (err) {
+    console.warn(`[board] saved projections unavailable: ${err instanceof Error ? err.message : String(err)}`);
+    return new Map();
+  }
+}
 
 // Score window: "std" = first 2 events any type (global leaderboard), "reg" =
 // regional groupings (regionals one-play, or 50% district), "dct" = official
@@ -120,6 +162,8 @@ function buildScoreColumns(
   numbers: number[],
   year: number,
   window: ScoreWindow,
+  // Saved pre-season projections for `year` (see ProjectionSnapshot).
+  saved: Map<number, WindowScores> = new Map(),
 ): Map<number, TeamScoreColumns> {
   // Per-window field accessors.
   const valOf = (s: ScoreRow) =>
@@ -218,7 +262,25 @@ function buildScoreColumns(
       yearDebug[y] = v == null ? `${y}: no data` : `${y} ${windowName} XVAL = ${f1(v)}`;
     }
 
+    const r1 = (x: number) => Math.round(x * 10) / 10;
+    let review: TeamScoreColumns["review"] = null;
+    if (window !== "full") {
+      const snap = saved.get(n);
+      const projR = snap ? robotIn(snap, window) : xrobot;
+      const projA = snap ? awardsIn(snap, window) : xawards;
+      review = {
+        projXrobot: r1(projR),
+        projXawards: r1(projA),
+        projXval: r1(projR + projA),
+        saved: !!snap,
+        actXrobot: cur ? r1(robotOf(cur)) : null,
+        actXawards: cur ? r1(awardsOf(cur)) : null,
+        actXval: cur ? r1(valOf(cur)) : null,
+      };
+    }
+
     out.set(n, {
+      review,
       xval: Math.round(xval * 10) / 10,
       xrobot: Math.round(xrobot * 10) / 10,
       xawards: Math.round(xawards * 10) / 10,
@@ -468,6 +530,86 @@ const scopeInput = z.object({ scopeKey: z.string().min(1) });
 // Default drafter handles used when a year has no Draft document yet.
 const DEFAULT_DRAFTERS = ["@kai", "@rho", "@mira", "@vex", "@juno", "@pax"];
 
+// ---- Season review: projected (pre-season) vs actual ----
+
+type ReviewTeam = {
+  number: number;
+  name: string;
+  proj: { r: number; a: number; v: number };
+  act: { r: number; a: number; v: number };
+  delta: number;
+};
+type ReviewOwner = { board: string; drafter: string; ours: boolean };
+type ReviewMover = ReviewTeam & { owners: ReviewOwner[]; why: string | null };
+
+const MOVERS = 15;
+const DRAFT_MOVERS = 3;
+
+// Per-event breakdown of a team's season in one window ("why" it scored
+// what it did), from the same code debug mode uses on the board.
+async function seasonBreakdowns(
+  db: typeof Db,
+  numbers: number[],
+  year: number,
+  window: ProjWindow,
+  districtKey: string | null,
+): Promise<Map<number, string>> {
+  if (!numbers.length) return new Map();
+  const [results, awardDocs] = await Promise.all([
+    db.teamEventResult.findMany({
+      where: { teamNumber: { in: numbers }, year },
+      select: {
+        teamNumber: true,
+        eventKey: true,
+        eventType: true,
+        startDate: true,
+        qualRank: true,
+        numTeams: true,
+        allianceSeed: true,
+        pickRole: true,
+        elimWins: true,
+      },
+    }),
+    db.award.findMany({
+      where: { teamNumber: { in: numbers } },
+      select: { teamNumber: true, awards: true },
+    }),
+  ]);
+  const eventDistrict =
+    window === "dct"
+      ? new Map(
+          (
+            await db.event.findMany({
+              where: { key: { in: [...new Set(results.map((r) => r.eventKey))] } },
+              select: { key: true, districtKey: true },
+            })
+          ).map((e) => [e.key, e.districtKey] as const),
+        )
+      : undefined;
+  const cols = buildScoreColumns([], { robot: [0, 0, 0, 0], awards: [0, 0, 0, 0] }, numbers, year, window);
+  mergeYearBreakdown(
+    cols,
+    results,
+    new Map(awardDocs.map((d) => [d.teamNumber, d.awards] as const)),
+    year,
+    window,
+    eventDistrict,
+    window === "dct" ? districtKey : null,
+  );
+  const out = new Map<number, string>();
+  for (const [n, c] of cols) {
+    const why = c.debug.yearVals[year];
+    if (why && !why.endsWith("no data")) out.set(n, why);
+  }
+  return out;
+}
+
+// The scoring window a draft's team list implies: district lists score the
+// district window, custom (regional grouping) lists the regional one.
+// Champs-division drafts score the full season, which has no projection.
+const listWindow = (listSource: string | null): ProjWindow | null =>
+  listSource?.startsWith("district.") ? "dct" : listSource === "custom" ? "reg" : null;
+
 export const frcRouter = createTRPCRouter({
   districts: publicProcedure
     .input(yearInput)
@@ -674,6 +816,7 @@ export const frcRouter = createTRPCRouter({
         },
       });
 
+      const savedProjP = savedProjections(ctx.db, year, numbers);
       const [
         teams,
         epaDocs,
@@ -753,7 +896,8 @@ export const frcRouter = createTRPCRouter({
 
       const avatarByTeam = avatarsFor(avatarDocs, year);
 
-      const scoreByTeam = buildScoreColumns(scoreRows, weights, numbers, year, window);
+      const savedProj = await savedProjP;
+      const scoreByTeam = buildScoreColumns(scoreRows, weights, numbers, year, window, savedProj);
       const resultDistrict = new Map(
         resultEvents.map((e) => [e.key, e.districtKey] as const),
       );
@@ -793,6 +937,211 @@ export const frcRouter = createTRPCRouter({
           picks: pickByTeam.get(t.number) ?? {},
           plays: plays.get(t.number) ?? null,
         })),
+      };
+    }),
+
+  // Season review across every region: how the saved pre-season projections
+  // held up, the biggest gainers and losers (and who drafted them), and each
+  // SLFF draft's projected vs actual standings.
+  seasonReview: cachedProcedure
+    .input(yearInput)
+    .query(async ({ ctx, input }) => {
+      const year = input.year;
+      const [started, proj, actualRows, drafts, ourSeason, links, manualPicks] = await Promise.all([
+        seasonStarted(year),
+        projectionsFor(year),
+        ctx.db.teamScore.findMany({
+          where: { year },
+          select: {
+            teamNumber: true,
+            year: true,
+            stdXrobot: true,
+            stdXawards: true,
+            regXrobot: true,
+            regXawards: true,
+            dctXrobot: true,
+            dctXawards: true,
+          },
+        }),
+        ctx.db.slffDraft.findMany({
+          where: { season: year },
+          select: { draftId: true, name: true, listSource: true, teams: true, picks: true, pool: true },
+        }),
+        ctx.db.slffSeason.findUnique({ where: { year }, select: { ourTeamId: true } }),
+        ctx.db.slffLink.findMany({
+          where: { year, draftId: { not: null } },
+          select: { scopeKey: true, draftId: true },
+        }),
+        ctx.db.pick.findMany({
+          where: { year, status: { not: "available" } },
+          select: { scopeKey: true, teamNumber: true, status: true, by: true },
+        }),
+      ]);
+      const actual = new Map(actualRows.map((r) => [r.teamNumber, r]));
+      const zero: WindowScores = {
+        stdXrobot: 0, stdXawards: 0, regXrobot: 0, regXawards: 0, dctXrobot: 0, dctXawards: 0,
+      };
+      const r1 = (x: number) => Math.round(x * 10) / 10;
+      const review = (n: number, w: ProjWindow) => {
+        const p = proj.byTeam.get(n) ?? zero;
+        const a = actual.get(n);
+        if (!a) return null;
+        const pr = robotIn(p, w), pa = awardsIn(p, w);
+        const ar = robotIn(a, w), aa = awardsIn(a, w);
+        return {
+          proj: { r: r1(pr), a: r1(pa), v: r1(pr + pa) },
+          act: { r: r1(ar), a: r1(aa), v: r1(ar + aa) },
+          delta: r1(ar + aa - pr - pa),
+        };
+      };
+
+      // Who drafted each team: SLFF drafts, plus hand-set picks on boards
+      // that aren't linked to an SLFF draft.
+      const owners = new Map<number, ReviewOwner[]>();
+      const addOwner = (n: number, o: ReviewOwner) =>
+        owners.set(n, [...(owners.get(n) ?? []), o]);
+      const rosters = drafts.map((d) => ({
+        d,
+        ...draftRosters(d, ourSeason?.ourTeamId ?? null),
+      }));
+      for (const { d, teams, picks, ourTeamId } of rosters) {
+        const byId = new Map(teams.map((t) => [t.teamId, t]));
+        for (const p of picks) {
+          addOwner(p.number, {
+            board: d.name ?? `Draft ${d.draftId}`,
+            drafter: byId.get(p.teamId)?.short ?? "?",
+            ours: p.teamId === ourTeamId,
+          });
+        }
+      }
+      const linked = new Set(links.map((l) => l.scopeKey));
+      // The board each draft is linked to (its district, for the breakdown).
+      const boardOfDraft = new Map(links.map((l) => [l.draftId, l.scopeKey] as const));
+      for (const p of manualPicks) {
+        if (linked.has(p.scopeKey)) continue;
+        addOwner(p.teamNumber, {
+          board: p.scopeKey.replace(/^\d{4}/, "").toUpperCase(),
+          drafter: p.status === "ours" ? "Us" : (p.by ?? "Unknown"),
+          ours: p.status === "ours",
+        });
+      }
+
+      // Every team with a result, global ("first 2 events") window.
+      const all = [...actual.keys()].flatMap((n) => {
+        const r = review(n, "std");
+        return r ? [{ number: n, ...r }] : [];
+      });
+      const n = all.length;
+      let accuracy: { teams: number; meanMiss: number; correlation: number | null } | null = null;
+      if (n) {
+        const mp = all.reduce((s, t) => s + t.proj.v, 0) / n;
+        const ma = all.reduce((s, t) => s + t.act.v, 0) / n;
+        let c = 0, vp = 0, va = 0;
+        for (const t of all) {
+          c += (t.proj.v - mp) * (t.act.v - ma);
+          vp += (t.proj.v - mp) ** 2;
+          va += (t.act.v - ma) ** 2;
+        }
+        accuracy = {
+          teams: n,
+          meanMiss: r1(all.reduce((s, t) => s + Math.abs(t.delta), 0) / n),
+          correlation: vp && va ? Math.round((c / Math.sqrt(vp * va)) * 100) / 100 : null,
+        };
+      }
+      const byDelta = [...all].sort((a, b) => b.delta - a.delta);
+      const gainers = byDelta.slice(0, MOVERS);
+      const losers = byDelta.slice(-MOVERS).reverse();
+
+      // Each SLFF draft, in its own scoring window.
+      const draftReviews = await Promise.all(
+        rosters.map(async ({ d, teams, picks, ourTeamId, slffPoints }) => {
+          const window = listWindow(d.listSource);
+          if (!window || !picks.length) return null;
+          const rows = teams.map((t) => ({
+            short: t.short,
+            name: t.name !== t.short ? t.name : null,
+            ours: t.teamId === ourTeamId,
+            picks: 0,
+            pending: 0,
+            proj: 0,
+            act: 0,
+            slff: 0,
+            teamId: t.teamId,
+          }));
+          const row = new Map(rows.map((r) => [r.teamId, r]));
+          const picked: (ReviewTeam & { drafter: string; ours: boolean })[] = [];
+          for (const p of picks) {
+            const r = row.get(p.teamId);
+            if (!r) continue;
+            r.picks++;
+            const pv = proj.byTeam.get(p.number) ?? zero;
+            r.proj += robotIn(pv, window) + awardsIn(pv, window);
+            r.slff += slffPoints.get(p.number) ?? 0;
+            const rv = review(p.number, window);
+            if (!rv) {
+              r.pending++;
+              continue;
+            }
+            r.act += rv.act.v;
+            picked.push({ number: p.number, name: "", ...rv, drafter: r.short, ours: r.ours });
+          }
+          const sorted = [...picked].sort((a, b) => b.delta - a.delta);
+          const movers = [...sorted.slice(0, DRAFT_MOVERS), ...sorted.slice(-DRAFT_MOVERS).reverse()];
+          const why = await seasonBreakdowns(
+            ctx.db,
+            [...new Set(movers.map((m) => m.number))],
+            year,
+            window,
+            window === "dct" ? (boardOfDraft.get(d.draftId) ?? null) : null,
+          );
+          const withWhy = (m: (typeof picked)[number]) => ({ ...m, why: why.get(m.number) ?? null });
+          return {
+            draftId: d.draftId,
+            name: d.name ?? `Draft ${d.draftId}`,
+            window: window,
+            hasSlffPoints: rows.some((r) => r.slff > 0),
+            drafters: rows
+              .map(({ teamId: _t, ...r }) => ({ ...r, proj: r1(r.proj), act: r1(r.act), slff: r1(r.slff) }))
+              .sort((a, b) => b.act - a.act || b.proj - a.proj),
+            gainers: sorted.slice(0, DRAFT_MOVERS).filter((m) => m.delta > 0).map(withWhy),
+            losers: sorted.slice(-DRAFT_MOVERS).reverse().filter((m) => m.delta < 0).map(withWhy),
+          };
+        }),
+      );
+
+      const moverNumbers = [...new Set([...gainers, ...losers].map((t) => t.number))];
+      const draftNumbers = draftReviews.flatMap((d) => (d ? [...d.gainers, ...d.losers].map((m) => m.number) : []));
+      const [why, teamDocs] = await Promise.all([
+        seasonBreakdowns(ctx.db, moverNumbers, year, "std", null),
+        ctx.db.team.findMany({
+          where: { number: { in: [...new Set([...moverNumbers, ...draftNumbers])] } },
+          select: { number: true, nickname: true, name: true },
+        }),
+      ]);
+      const nameOf = new Map(teamDocs.map((t) => [t.number, t.nickname ?? t.name ?? `Team ${t.number}`]));
+      const mover = (t: (typeof all)[number]): ReviewMover => ({
+        ...t,
+        name: nameOf.get(t.number) ?? `Team ${t.number}`,
+        owners: owners.get(t.number) ?? [],
+        why: why.get(t.number) ?? null,
+      });
+
+      return {
+        year,
+        started,
+        saved: proj.saved,
+        hasResults: n > 0,
+        accuracy,
+        gainers: gainers.map(mover),
+        losers: losers.map(mover),
+        drafts: draftReviews
+          .filter((d) => d != null)
+          .map((d) => ({
+            ...d,
+            gainers: d.gainers.map((m) => ({ ...m, name: nameOf.get(m.number) ?? `Team ${m.number}` })),
+            losers: d.losers.map((m) => ({ ...m, name: nameOf.get(m.number) ?? `Team ${m.number}` })),
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
       };
     }),
 
@@ -845,6 +1194,7 @@ export const frcRouter = createTRPCRouter({
           elimWins: true,
         },
       });
+      const savedProjP = savedProjections(ctx.db, input.year, numbers);
       const [
         teams,
         awardDocs,
@@ -927,12 +1277,14 @@ export const frcRouter = createTRPCRouter({
       }
       const avatarByTeam = avatarsFor(avatarDocs, input.year);
 
+      const savedProj = await savedProjP;
       const scoreByTeam = buildScoreColumns(
         scoreRows,
         weights,
         numbers,
         input.year,
         "std",
+        savedProj,
       );
       mergeYearBreakdown(scoreByTeam, yearResults, awardsByTeam, input.year, "std");
       mergeXsos(scoreByTeam, yearResults, fields);
@@ -1039,6 +1391,7 @@ export const frcRouter = createTRPCRouter({
         },
       });
 
+      const savedProjP = savedProjections(ctx.db, year, numbers);
       const [
         teams,
         epaDocs,
@@ -1125,7 +1478,8 @@ export const frcRouter = createTRPCRouter({
       }
       const avatarByTeam = avatarsFor(avatarDocs, year);
 
-      const scoreByTeam = buildScoreColumns(scoreRows, weights, numbers, year, window);
+      const savedProj = await savedProjP;
+      const scoreByTeam = buildScoreColumns(scoreRows, weights, numbers, year, window, savedProj);
       const resultDistrict = new Map(
         resultEvents.map((e) => [e.key, e.districtKey] as const),
       );

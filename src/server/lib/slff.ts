@@ -889,6 +889,33 @@ export async function getDraftState(
   return toView(doc, opts.ourTeamId ?? null, schedule, refreshed, control.enabled);
 }
 
+/**
+ * A saved draft's rosters for the season review: drafters by slot, which one
+ * is us, each pick's FRC team, and SLFF's own points per FRC team (pool
+ * scores: 0 until teams play, then SLFF's official totals).
+ */
+export function draftRosters(
+  doc: Pick<SlffDraft, "teams" | "picks" | "pool">,
+  savedOurTeamId: number | null,
+) {
+  const teams = bySlot(asTeams(doc.teams));
+  const num = (s: string) => (/^\d+$/.test(s) ? Number(s) : null);
+  const slffPoints = new Map<number, number>();
+  for (const p of asPool(doc.pool)) {
+    const n = num(p.n);
+    if (n != null && p.score != null) slffPoints.set(n, p.score);
+  }
+  return {
+    teams,
+    ourTeamId: resolveOurTeam(teams, savedOurTeamId),
+    picks: asPicks(doc.picks).flatMap((p) => {
+      const n = num(p.n);
+      return n == null ? [] : [{ number: n, teamId: p.teamId }];
+    }),
+    slffPoints,
+  };
+}
+
 function resolveOurTeam(teams: SlffTeam[], saved: number | null) {
   if (saved != null && teams.some((t) => t.teamId === saved)) return saved;
   return teams.find((t) => t.name.trim().toLowerCase() === DEFAULT_OUR_TEAM_NAME)?.teamId ?? null;

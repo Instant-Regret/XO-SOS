@@ -2042,3 +2042,192 @@ body {
 .st-team-missing {
   border-style: dashed;
 }
+
+/* ============= Season review ============= */
+.rv-section {
+  margin-top: 28px;
+}
+.rv-title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 20px 0 8px;
+}
+.rv-sub {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.rv-none {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.rv-dim {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.rv-up {
+  color: var(--ok);
+}
+.rv-down {
+  color: var(--bad);
+}
+.rv-head,
+.rv-row {
+  display: grid;
+  grid-template-columns:
+    54px /* # + move */
+    minmax(160px, 2fr) /* drafter */
+    repeat(3, minmax(90px, 1fr)); /* projected, actual, vs projected */
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+}
+.rv-row-slff {
+  grid-template-columns:
+    54px
+    minmax(160px, 2fr)
+    repeat(4, minmax(90px, 1fr));
+}
+.rv-head {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.rv-row {
+  border-bottom: 1px solid var(--border);
+}
+.rv-row:last-child {
+  border-bottom: 0;
+}
+.rv-move {
+  margin-left: 6px;
+  font-size: 10px;
+}
+.rv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.rv-movers {
+  min-width: 0;
+}
+.rv-mover {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 6px;
+}
+.rv-mover-top,
+.rv-mover-mid {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rv-mover-mid {
+  font-size: 11px;
+  margin-top: 3px;
+}
+.rv-team {
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-team b,
+.rv-nums {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+.rv-nums {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rv-owners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rv-why {
+  margin-top: 5px;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  word-break: break-word;
+}
+.rv-drafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px;
+}
+.rv-draft {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 12px;
+}
+.rv-draft-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+.rv-draft-head .rv-dim {
+  font-size: 11px;
+}
+.rv-draft-sum {
+  font-size: 12px;
+  margin: 4px 0 8px;
+}
+.rv-draft-sum b {
+  color: var(--ink);
+}
+.rv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.rv-table th {
+  text-align: right;
+  font-family: var(--font-inter), Inter, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.rv-table td {
+  text-align: right;
+  padding: 4px 6px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--border);
+}
+.rv-table th:first-child,
+.rv-table td:first-child {
+  text-align: left;
+}
+.rv-table tr:last-child td {
+  border-bottom: 0;
+}
+.rv-tr-ours td {
+  background: color-mix(in oklch, var(--accent) 8%, transparent);
+  color: var(--ink);
+}
