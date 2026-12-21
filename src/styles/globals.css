@@ -2231,3 +2231,15 @@ body {
   background: color-mix(in oklch, var(--accent) 8%, transparent);
   color: var(--ink);
 }
+
+/* Team number + name link to The Blue Alliance (the logo still pins). */
+.team-tba {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.team-tba:hover .team-name,
+.team-tba:hover .team-tag {
+  text-decoration: underline;
+}

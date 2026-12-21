@@ -395,6 +395,11 @@ function ourNextPick(
 const SCHEDULE_CSV_URL =
   "https://docs.google.com/spreadsheets/d/1XZ0GNyCfer7sDy3pMWvhdpDqlytI88S72g9gsvD_xcM/export?format=csv&gid=886746699";
 const SCHEDULE_CACHE_KEY = "draft-schedule";
+// The same sheet's "Draft Orders" tab: each region's round-1 pick order.
+// Every region has the same drafters, so it's also the season's drafter list.
+const ORDERS_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/1XZ0GNyCfer7sDy3pMWvhdpDqlytI88S72g9gsvD_xcM/export?format=csv&gid=1134086791";
+const ORDERS_CACHE_KEY = "draft-orders";
 
 export type ScheduleEntry = {
   date: string; // YYYY-MM-DD (Eastern)
@@ -488,6 +493,33 @@ async function fetchSchedule(): Promise<ScheduleEntry[]> {
   return entries;
 }
 
+// Every drafter named in the Draft Orders tab, in first-seen order.
+export function parseOrdersCsv(text: string): string[] {
+  const [head, ...rows] = parseCsv(text);
+  if (!head || !/pick/i.test(head[0] ?? "")) return [];
+  const seen = new Set<string>();
+  for (const r of rows) {
+    if (!/^\d+$/.test((r[0] ?? "").trim())) continue;
+    for (const cell of r.slice(1)) {
+      const short = cell.trim();
+      if (short) seen.add(short);
+    }
+  }
+  return [...seen];
+}
+
+async function fetchOrders(): Promise<string[]> {
+  const res = await fetch(ORDERS_CSV_URL, {
+    cache: "no-store",
+    redirect: "follow",
+    signal: AbortSignal.timeout(10 * SEC),
+  });
+  if (!res.ok) throw new Error(`Draft orders sheet returned ${res.status}`);
+  const drafters = parseOrdersCsv(await res.text());
+  if (!drafters.length) throw new Error("Draft orders sheet has no drafters (layout changed?)");
+  return drafters;
+}
+
 /** Daily sync: re-read the draft-night sheet so edits are picked up. */
 export async function refreshDraftSchedule(db: typeof Db) {
   const entries = await fetchSchedule();
@@ -497,7 +529,41 @@ export async function refreshDraftSchedule(db: typeof Db) {
     create: { key: SCHEDULE_CACHE_KEY, body, fetchedAt: new Date() },
     update: { body, fetchedAt: new Date() },
   });
-  return { entries: entries.length };
+  // The drafter list from the same sheet. Its own failure doesn't fail the
+  // schedule refresh.
+  let drafters: number | string = 0;
+  try {
+    const list = await fetchOrders();
+    const json = list as Prisma.InputJsonValue;
+    await db.slffCache.upsert({
+      where: { key: ORDERS_CACHE_KEY },
+      create: { key: ORDERS_CACHE_KEY, body: json, fetchedAt: new Date() },
+      update: { body: json, fetchedAt: new Date() },
+    });
+    drafters = list.length;
+  } catch (e) {
+    drafters = e instanceof Error ? e.message : String(e);
+  }
+  return { entries: entries.length, drafters };
+}
+
+/**
+ * The season's drafters from the sheet's Draft Orders tab, or null when the
+ * sheet can't be read or is for a different season. The sheet covers one
+ * season: the one its draft nights are for (December nights draft the next
+ * year's season).
+ */
+export async function sheetDrafters(db: typeof Db, year: number): Promise<string[] | null> {
+  const [schedule, drafters] = await Promise.all([
+    draftSchedule(db),
+    cached(db, ORDERS_CACHE_KEY, 36 * HOUR, fetchOrders).catch(() => null),
+  ]);
+  if (!drafters?.length) return null;
+  const last = schedule.map((e) => e.date).sort().at(-1);
+  if (!last) return null;
+  const y = Number(last.slice(0, 4));
+  const season = Number(last.slice(5, 7)) >= 7 ? y + 1 : y;
+  return season === year ? drafters : null;
 }
 
 async function draftSchedule(db: typeof Db): Promise<ScheduleEntry[]> {

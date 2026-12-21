@@ -84,6 +84,7 @@ export function Leaderboard({
   onTogglePin,
   debug,
   epaLabel = "EPA",
+  tbaYear,
 }: {
   teams: TeamView[];
   allTeams: TeamView[];
@@ -108,6 +109,9 @@ export function Leaderboard({
   debug: boolean;
   // EPA column header — names the season when it's a fallback ("EPA '26").
   epaLabel?: string;
+  // Team number and name link to the team's page on The Blue Alliance for
+  // this season (the one before the board's).
+  tbaYear: number;
 }) {
   // Calculation string for a cell, shown as a tooltip in debug mode.
   const extraDebug = (t: TeamView, col: ExtraColumn): string | undefined => {
@@ -432,10 +436,18 @@ export function Leaderboard({
                 title={isPinned ? "Unpin from schedule" : "Pin to schedule"}
               >
                 <TeamMark team={t} />
-                <div className="team-info">
+                <a
+                  className="team-info team-tba"
+                  href={`https://www.thebluealliance.com/team/${t.number}/${tbaYear}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Open ${t.number} on The Blue Alliance (${tbaYear})`}
+                  // The rest of the cell pins the team; the link only opens TBA.
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="team-name">{t.number}</div>
                   <div className="team-tag">{t.name}</div>
-                </div>
+                </a>
               </div>
               <div className="col-region">
                 <span className="region-chip">{t.region}</span>

@@ -269,12 +269,14 @@ function ScoutingBoard() {
     boardName,
     abbr: selectedEventKey ? null : selectedAbbr,
   });
-  // Every draft in a season has the same drafters, so hand-marked picks on
-  // every board cycle through the one season list (from our database, no SLFF
-  // call). The board's own draft is only a fallback before that list loads.
+  // Drafters for hand-marked picks: the board's own SLFF draft when it loads
+  // without an error, else the season list (the Google sheet's Draft Orders
+  // tab; every draft in a season has the same drafters).
+  const slffDrafters =
+    slff.state && !slff.stateError && slff.otherDrafters?.length ? slff.otherDrafters : null;
   const drafters = useMemo(
-    () => (draftersQ.data?.length ? draftersQ.data : (slff.otherDrafters ?? [])),
-    [draftersQ.data, slff.otherDrafters],
+    () => slffDrafters ?? draftersQ.data ?? [],
+    [slffDrafters, draftersQ.data],
   );
 
   // Editable, per-board picks (region board only).
@@ -757,6 +759,7 @@ function ScoutingBoard() {
               onTogglePin={togglePin}
               debug={debugMode}
               epaLabel={epaLabel}
+              tbaYear={scopeYear - 1}
             />
           )}
           {page === "schedule" && (

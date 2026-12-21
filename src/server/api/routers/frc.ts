@@ -25,7 +25,7 @@ import {
   type ProjWindow,
   type WindowScores,
 } from "~/server/lib/projection";
-import { draftRosters } from "~/server/lib/slff";
+import { draftRosters, sheetDrafters } from "~/server/lib/slff";
 import { type db as Db } from "~/server/db";
 
 // ---- EPA season ----
@@ -1647,7 +1647,7 @@ export const frcRouter = createTRPCRouter({
   drafters: publicProcedure
     .input(yearInput)
     .query(async ({ ctx, input }) => {
-      const [doc, drafts, ourSeason] = await Promise.all([
+      const [doc, drafts, ourSeason, sheet] = await Promise.all([
         ctx.db.draft.findUnique({
           where: { year: input.year },
           select: { drafters: true },
@@ -1657,20 +1657,31 @@ export const frcRouter = createTRPCRouter({
           select: { teams: true, picks: true, pool: true },
         }),
         ctx.db.slffSeason.findUnique({ where: { year: input.year }, select: { ourTeamId: true } }),
+        sheetDrafters(ctx.db, input.year),
       ]);
       if (doc?.drafters.length) return doc.drafters;
-      // No list set by hand: use the drafters in this season's SLFF drafts
-      // (the league's drafters are the same across its drafts), minus us.
-      // This is what boards whose own draft SLFF won't load (or that aren't
-      // linked) cycle through when picks are marked by hand.
+      // No list set by hand. The league's drafters are the same across its
+      // drafts, so use the season's list: from the Google sheet's Draft Orders
+      // tab, else from the season's saved SLFF drafts. Minus us either way
+      // (we're "Ours"). Boards whose own SLFF draft loads use its drafters
+      // instead (see the board).
+      const ours = new Set<string>();
       const shorts = new Set<string>();
       for (const d of drafts) {
         const { teams, ourTeamId } = draftRosters(d, ourSeason?.ourTeamId ?? null);
-        for (const t of teams) if (t.teamId !== ourTeamId) shorts.add(t.short);
+        for (const t of teams) {
+          if (t.teamId === ourTeamId) ours.add(t.short);
+          else shorts.add(t.short);
+        }
       }
-      if (shorts.size) {
-        return [...shorts].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "base" });
+      if (sheet?.length) {
+        // Without a saved draft to say which drafter we are, fall back to our
+        // usual short name.
+        const us = ours.size ? ours : new Set(["IR"]);
+        return sheet.filter((d) => !us.has(d)).sort(byName);
       }
+      if (shorts.size) return [...shorts].sort(byName);
       return DEFAULT_DRAFTERS;
     }),
 
