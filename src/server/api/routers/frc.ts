@@ -1647,11 +1647,31 @@ export const frcRouter = createTRPCRouter({
   drafters: publicProcedure
     .input(yearInput)
     .query(async ({ ctx, input }) => {
-      const doc = await ctx.db.draft.findUnique({
-        where: { year: input.year },
-        select: { drafters: true },
-      });
-      return doc?.drafters ?? DEFAULT_DRAFTERS;
+      const [doc, drafts, ourSeason] = await Promise.all([
+        ctx.db.draft.findUnique({
+          where: { year: input.year },
+          select: { drafters: true },
+        }),
+        ctx.db.slffDraft.findMany({
+          where: { season: input.year },
+          select: { teams: true, picks: true, pool: true },
+        }),
+        ctx.db.slffSeason.findUnique({ where: { year: input.year }, select: { ourTeamId: true } }),
+      ]);
+      if (doc?.drafters.length) return doc.drafters;
+      // No list set by hand: use the drafters in this season's SLFF drafts
+      // (the league's drafters are the same across its drafts), minus us.
+      // This is what boards whose own draft SLFF won't load (or that aren't
+      // linked) cycle through when picks are marked by hand.
+      const shorts = new Set<string>();
+      for (const d of drafts) {
+        const { teams, ourTeamId } = draftRosters(d, ourSeason?.ourTeamId ?? null);
+        for (const t of teams) if (t.teamId !== ourTeamId) shorts.add(t.short);
+      }
+      if (shorts.size) {
+        return [...shorts].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      }
+      return DEFAULT_DRAFTERS;
     }),
 
   setPick: protectedProcedure
