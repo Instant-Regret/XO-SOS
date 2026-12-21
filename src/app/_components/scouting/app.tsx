@@ -256,7 +256,7 @@ function ScoutingBoard() {
   const draftersQ = api.frc.drafters.useQuery({ year: scopeYear });
 
   // The board's draft on the SLFF site (district / region / event boards). Its
-  // picks overlay the manual ones, and its drafters replace the handle list.
+  // picks overlay the manual ones.
   const boardName = selectedEventKey
     ? (allEventsQ.data?.find((e) => e.key === selectedEventKey)?.name ?? null)
     : selectedAbbr
@@ -269,9 +269,12 @@ function ScoutingBoard() {
     boardName,
     abbr: selectedEventKey ? null : selectedAbbr,
   });
+  // Every draft in a season has the same drafters, so hand-marked picks on
+  // every board cycle through the one season list (from our database, no SLFF
+  // call). The board's own draft is only a fallback before that list loads.
   const drafters = useMemo(
-    () => slff.otherDrafters ?? draftersQ.data ?? [],
-    [slff.otherDrafters, draftersQ.data],
+    () => (draftersQ.data?.length ? draftersQ.data : (slff.otherDrafters ?? [])),
+    [draftersQ.data, slff.otherDrafters],
   );
 
   // Editable, per-board picks (region board only).
