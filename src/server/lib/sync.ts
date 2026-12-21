@@ -103,6 +103,23 @@ export async function syncDistricts(year: number): Promise<{ key: string }[]> {
       },
     });
   }
+  // Drop districts TBA no longer lists for the year. TBA renamed Texas from
+  // "fit" to "tx" for 2027; keeping the old one showed two Texas boards, and
+  // picks marked on one never appeared on the other. Only when TBA returned
+  // a list, so an empty or failed answer can't wipe a season.
+  if (data.length) {
+    const keep = data.map((d) => d.key);
+    const stale = await db.district.findMany({
+      where: { year, key: { notIn: keep } },
+      select: { key: true },
+    });
+    if (stale.length) {
+      const keys = stale.map((d) => d.key);
+      await db.districtTeam.deleteMany({ where: { districtKey: { in: keys } } });
+      await db.district.deleteMany({ where: { key: { in: keys } } });
+      console.log(`[sync] ${year} dropped districts TBA no longer lists: ${keys.join(", ")}`);
+    }
+  }
   await setEtag(path, etag);
   return data.map((d) => ({ key: d.key }));
 }
