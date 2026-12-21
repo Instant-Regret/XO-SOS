@@ -317,6 +317,8 @@ exports.Prisma.SlffControlScalarFieldEnum = {
   callDay: 'callDay',
   callsToday: 'callsToday',
   callsTotal: 'callsTotal',
+  minuteAt: 'minuteAt',
+  minuteCalls: 'minuteCalls',
   updatedBy: 'updatedBy',
   updatedAt: 'updatedAt'
 };

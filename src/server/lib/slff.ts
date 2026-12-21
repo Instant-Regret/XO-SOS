@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { Prisma, type SlffDraft } from "../../../generated/prisma";
+import { env } from "~/env";
 import { type db as Db } from "~/server/db";
 
 // Client for the public SLFF draft site API (https://slff.brennanbibic.com/docs/api).
@@ -13,9 +14,13 @@ import { type db as Db } from "~/server/db";
 // or twenty have the board open, and none when nobody does. SLFF's own caching: a live draft is cached 10s, an upcoming one 1m,
 // closed 5m, finalized 1h. Polling faster than that only returns the same data.
 //
-// Limits (per IP): the full draft endpoint 12/min, league picks 5/min; going
-// over returns 429 for the rest of the minute. /draft-status is the endpoint
-// meant for polling a live draft, and it has every pick made so far.
+// Every call needs our API key (SLFF_API_KEY, sent as X-API-Key; server only,
+// never in a page). Each key gets 20 requests a minute across all endpoints;
+// over that SLFF answers 429 with Retry-After for the rest of the minute. A
+// missing or invalid key gets 401, a turned-off key 403. League picks is also
+// 5/min per IP (we don't use it). /draft-status is the endpoint meant for
+// polling a live draft (SLFF suggests about every 15s) and has every pick made
+// so far; the full draft only needs reading once for team names and scores.
 
 const SLFF_BASE = "https://slff.brennanbibic.com/api";
 const USER_AGENT = "XOSOS-scouting-board";
@@ -28,8 +33,10 @@ const MIN = 60 * SEC;
 const HOUR = 60 * MIN;
 
 // What stopped a check, so the board can label it:
-//   rate-limited  SLFF answered 429 (too many requests from our IP)
-//   our-limit     our own site-wide cap on full-draft reads
+//   rate-limited  SLFF answered 429 (too many requests on our key)
+//   our-limit     our own site-wide per-minute cap (kept under SLFF's)
+//   no-key        SLFF_API_KEY isn't set, so we don't call
+//   auth          SLFF refused our key (401 invalid, 403 turned off)
 //   server        SLFF answered 5xx
 //   unreachable   no answer (timeout / network)
 //   bad-response  an answer we can't use (other 4xx, unexpected shape)
@@ -37,6 +44,8 @@ const HOUR = 60 * MIN;
 export type SlffErrorKind =
   | "rate-limited"
   | "our-limit"
+  | "no-key"
+  | "auth"
   | "server"
   | "unreachable"
   | "bad-response"
@@ -110,18 +119,59 @@ async function countCall(db: typeof Db) {
   });
 }
 
-// Every SLFF request goes through here: it honours the site-wide switch and
-// counts the call (failed ones too; they still reach SLFF).
+// SLFF allows 20 requests a minute per key. We take at most CALLS_PER_MIN in
+// any one clock minute, site-wide: even if SLFF counts a sliding minute, two
+// back-to-back clock minutes add up to at most 2 x 9 = 18. Leaves room for a
+// Refresh during a live draft (each draft polls about once a pick timer).
+export const CALLS_PER_MIN = 9;
+
+// Reserve one call in this clock minute's budget, shared by every server via
+// one atomic update. Returns 0 when reserved, else ms until the next minute.
+async function reserveMinuteCall(db: typeof Db, now = Date.now()): Promise<number> {
+  const minute = Math.floor(now / MIN);
+  const same = await db.slffControl.updateMany({
+    where: { key: CONTROL_KEY, minuteAt: minute, minuteCalls: { lt: CALLS_PER_MIN } },
+    data: { minuteCalls: { increment: 1 } },
+  });
+  if (same.count) return 0;
+  const fresh = await db.slffControl.updateMany({
+    where: { key: CONTROL_KEY, NOT: { minuteAt: minute } },
+    data: { minuteAt: minute, minuteCalls: 1 },
+  });
+  if (fresh.count) return 0;
+  const c = await db.slffControl.findUnique({ where: { key: CONTROL_KEY } });
+  // Full for this minute. Anything else (no control doc yet) lets the call
+  // through rather than blocking SLFF for good.
+  if (c?.minuteAt === minute && (c.minuteCalls ?? 0) >= CALLS_PER_MIN) return msToNextMinute(now) + SEC;
+  return 0;
+}
+
+// Every SLFF request goes through here: it honours the site-wide switch, the
+// per-minute budget and the API key, and counts the call (failed ones too;
+// they still reach SLFF).
 async function slffGet(db: typeof Db, path: string): Promise<unknown> {
   const control = await db.slffControl.findUnique({ where: { key: CONTROL_KEY } });
   if (control && !control.enabled) {
     throw new SlffError("SLFF calls are turned off", null, 0, "off");
   }
+  const key = env.SLFF_API_KEY;
+  if (!key) {
+    throw new SlffError("No SLFF API key: set SLFF_API_KEY on the server", null, 10 * MIN, "no-key");
+  }
+  const wait = await reserveMinuteCall(db);
+  if (wait > 0) {
+    throw new SlffError(
+      `Our cap of ${CALLS_PER_MIN} SLFF calls a minute is used up (SLFF allows 20 per key)`,
+      null,
+      wait,
+      "our-limit",
+    );
+  }
   await countCall(db);
   let res: Response;
   try {
     res = await fetch(`${SLFF_BASE}${path}`, {
-      headers: { accept: "application/json", "user-agent": USER_AGENT },
+      headers: { accept: "application/json", "user-agent": USER_AGENT, "x-api-key": key },
       cache: "no-store",
       signal: AbortSignal.timeout(8 * SEC),
     });
@@ -135,6 +185,16 @@ async function slffGet(db: typeof Db, path: string): Promise<unknown> {
       "SLFF rate limit hit (429)",
       429,
       retryAfter > 0 ? retryAfter * SEC : msToNextMinute() + SEC,
+    );
+  }
+  if (res.status === 401 || res.status === 403) {
+    throw new SlffError(
+      res.status === 401
+        ? "SLFF says our API key is missing or invalid (401)"
+        : "SLFF says our API key has been turned off (403)",
+      res.status,
+      10 * MIN,
+      "auth",
     );
   }
   if (res.status >= 500) {
@@ -678,9 +738,9 @@ const STALE_RETRY = 15 * SEC;
 // isn't moving (e.g. paused between nights), so wait for the next draft night
 // or a Refresh instead of checking every 15s all day.
 const STALE_WINDOW = 3 * MIN;
-// SLFF allows 12 full-draft reads a minute per IP. Keep ours to 10 across the
-// whole site so two servers at once still can't go over.
-const FULL_READS_PER_MIN = 10;
+// Full-draft reads are the big ones; keep them to a few a minute so a burst of
+// first looks can't use up the per-minute budget the live status checks need.
+const FULL_READS_PER_MIN = 4;
 const REUSE_WINDOW = 15 * SEC; // Refresh reuses a check this recent
 const DAILY_CALL_CAP = 80; // hard stop for automatic checks, per draft per night
 
@@ -803,12 +863,12 @@ async function refreshDraft(
   if (wantDetail && !failure) {
     const wait = await fullReadWait(db, now);
     if (wait > 0) {
-      // Over our share of SLFF's 12-a-minute limit. A first look waits for a
-      // slot; a later re-read is skipped and happens on a later check.
+      // Over our full-draft share of the per-minute budget. A first look waits
+      // for a slot; a later re-read is skipped and happens on a later check.
       wantDetail = false;
       if (!opts.status) {
         failure = new SlffError(
-          `Our cap of ${FULL_READS_PER_MIN} full-draft reads a minute is used up (SLFF allows 12)`,
+          `Our cap of ${FULL_READS_PER_MIN} full-draft reads a minute is used up`,
           null,
           wait,
           "our-limit",

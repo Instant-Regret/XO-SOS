@@ -22686,11 +22686,15 @@ export namespace Prisma {
   export type SlffControlAvgAggregateOutputType = {
     callsToday: number | null
     callsTotal: number | null
+    minuteAt: number | null
+    minuteCalls: number | null
   }
 
   export type SlffControlSumAggregateOutputType = {
     callsToday: number | null
     callsTotal: number | null
+    minuteAt: number | null
+    minuteCalls: number | null
   }
 
   export type SlffControlMinAggregateOutputType = {
@@ -22700,6 +22704,8 @@ export namespace Prisma {
     callDay: string | null
     callsToday: number | null
     callsTotal: number | null
+    minuteAt: number | null
+    minuteCalls: number | null
     updatedBy: string | null
     updatedAt: Date | null
   }
@@ -22711,6 +22717,8 @@ export namespace Prisma {
     callDay: string | null
     callsToday: number | null
     callsTotal: number | null
+    minuteAt: number | null
+    minuteCalls: number | null
     updatedBy: string | null
     updatedAt: Date | null
   }
@@ -22722,6 +22730,8 @@ export namespace Prisma {
     callDay: number
     callsToday: number
     callsTotal: number
+    minuteAt: number
+    minuteCalls: number
     updatedBy: number
     updatedAt: number
     _all: number
@@ -22731,11 +22741,15 @@ export namespace Prisma {
   export type SlffControlAvgAggregateInputType = {
     callsToday?: true
     callsTotal?: true
+    minuteAt?: true
+    minuteCalls?: true
   }
 
   export type SlffControlSumAggregateInputType = {
     callsToday?: true
     callsTotal?: true
+    minuteAt?: true
+    minuteCalls?: true
   }
 
   export type SlffControlMinAggregateInputType = {
@@ -22745,6 +22759,8 @@ export namespace Prisma {
     callDay?: true
     callsToday?: true
     callsTotal?: true
+    minuteAt?: true
+    minuteCalls?: true
     updatedBy?: true
     updatedAt?: true
   }
@@ -22756,6 +22772,8 @@ export namespace Prisma {
     callDay?: true
     callsToday?: true
     callsTotal?: true
+    minuteAt?: true
+    minuteCalls?: true
     updatedBy?: true
     updatedAt?: true
   }
@@ -22767,6 +22785,8 @@ export namespace Prisma {
     callDay?: true
     callsToday?: true
     callsTotal?: true
+    minuteAt?: true
+    minuteCalls?: true
     updatedBy?: true
     updatedAt?: true
     _all?: true
@@ -22865,6 +22885,8 @@ export namespace Prisma {
     callDay: string | null
     callsToday: number
     callsTotal: number
+    minuteAt: number | null
+    minuteCalls: number | null
     updatedBy: string | null
     updatedAt: Date
     _count: SlffControlCountAggregateOutputType | null
@@ -22895,6 +22917,8 @@ export namespace Prisma {
     callDay?: boolean
     callsToday?: boolean
     callsTotal?: boolean
+    minuteAt?: boolean
+    minuteCalls?: boolean
     updatedBy?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["slffControl"]>
@@ -22908,11 +22932,13 @@ export namespace Prisma {
     callDay?: boolean
     callsToday?: boolean
     callsTotal?: boolean
+    minuteAt?: boolean
+    minuteCalls?: boolean
     updatedBy?: boolean
     updatedAt?: boolean
   }
 
-  export type SlffControlOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "enabled" | "callDay" | "callsToday" | "callsTotal" | "updatedBy" | "updatedAt", ExtArgs["result"]["slffControl"]>
+  export type SlffControlOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "enabled" | "callDay" | "callsToday" | "callsTotal" | "minuteAt" | "minuteCalls" | "updatedBy" | "updatedAt", ExtArgs["result"]["slffControl"]>
 
   export type $SlffControlPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SlffControl"
@@ -22924,6 +22950,8 @@ export namespace Prisma {
       callDay: string | null
       callsToday: number
       callsTotal: number
+      minuteAt: number | null
+      minuteCalls: number | null
       updatedBy: string | null
       updatedAt: Date
     }, ExtArgs["result"]["slffControl"]>
@@ -23324,6 +23352,8 @@ export namespace Prisma {
     readonly callDay: FieldRef<"SlffControl", 'String'>
     readonly callsToday: FieldRef<"SlffControl", 'Int'>
     readonly callsTotal: FieldRef<"SlffControl", 'Int'>
+    readonly minuteAt: FieldRef<"SlffControl", 'Int'>
+    readonly minuteCalls: FieldRef<"SlffControl", 'Int'>
     readonly updatedBy: FieldRef<"SlffControl", 'String'>
     readonly updatedAt: FieldRef<"SlffControl", 'DateTime'>
   }
@@ -33037,6 +33067,8 @@ export namespace Prisma {
     callDay: 'callDay',
     callsToday: 'callsToday',
     callsTotal: 'callsTotal',
+    minuteAt: 'minuteAt',
+    minuteCalls: 'minuteCalls',
     updatedBy: 'updatedBy',
     updatedAt: 'updatedAt'
   };
@@ -34542,6 +34574,8 @@ export namespace Prisma {
     callDay?: StringNullableFilter<"SlffControl"> | string | null
     callsToday?: IntFilter<"SlffControl"> | number
     callsTotal?: IntFilter<"SlffControl"> | number
+    minuteAt?: IntNullableFilter<"SlffControl"> | number | null
+    minuteCalls?: IntNullableFilter<"SlffControl"> | number | null
     updatedBy?: StringNullableFilter<"SlffControl"> | string | null
     updatedAt?: DateTimeFilter<"SlffControl"> | Date | string
   }
@@ -34553,6 +34587,8 @@ export namespace Prisma {
     callDay?: SortOrder
     callsToday?: SortOrder
     callsTotal?: SortOrder
+    minuteAt?: SortOrder
+    minuteCalls?: SortOrder
     updatedBy?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34567,6 +34603,8 @@ export namespace Prisma {
     callDay?: StringNullableFilter<"SlffControl"> | string | null
     callsToday?: IntFilter<"SlffControl"> | number
     callsTotal?: IntFilter<"SlffControl"> | number
+    minuteAt?: IntNullableFilter<"SlffControl"> | number | null
+    minuteCalls?: IntNullableFilter<"SlffControl"> | number | null
     updatedBy?: StringNullableFilter<"SlffControl"> | string | null
     updatedAt?: DateTimeFilter<"SlffControl"> | Date | string
   }, "id" | "key">
@@ -34578,6 +34616,8 @@ export namespace Prisma {
     callDay?: SortOrder
     callsToday?: SortOrder
     callsTotal?: SortOrder
+    minuteAt?: SortOrder
+    minuteCalls?: SortOrder
     updatedBy?: SortOrder
     updatedAt?: SortOrder
     _count?: SlffControlCountOrderByAggregateInput
@@ -34597,6 +34637,8 @@ export namespace Prisma {
     callDay?: StringNullableWithAggregatesFilter<"SlffControl"> | string | null
     callsToday?: IntWithAggregatesFilter<"SlffControl"> | number
     callsTotal?: IntWithAggregatesFilter<"SlffControl"> | number
+    minuteAt?: IntNullableWithAggregatesFilter<"SlffControl"> | number | null
+    minuteCalls?: IntNullableWithAggregatesFilter<"SlffControl"> | number | null
     updatedBy?: StringNullableWithAggregatesFilter<"SlffControl"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"SlffControl"> | Date | string
   }
@@ -36575,6 +36617,8 @@ export namespace Prisma {
     callDay?: string | null
     callsToday?: number
     callsTotal?: number
+    minuteAt?: number | null
+    minuteCalls?: number | null
     updatedBy?: string | null
     updatedAt?: Date | string
   }
@@ -36586,6 +36630,8 @@ export namespace Prisma {
     callDay?: string | null
     callsToday?: number
     callsTotal?: number
+    minuteAt?: number | null
+    minuteCalls?: number | null
     updatedBy?: string | null
     updatedAt?: Date | string
   }
@@ -36596,6 +36642,8 @@ export namespace Prisma {
     callDay?: NullableStringFieldUpdateOperationsInput | string | null
     callsToday?: IntFieldUpdateOperationsInput | number
     callsTotal?: IntFieldUpdateOperationsInput | number
+    minuteAt?: NullableIntFieldUpdateOperationsInput | number | null
+    minuteCalls?: NullableIntFieldUpdateOperationsInput | number | null
     updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -36606,6 +36654,8 @@ export namespace Prisma {
     callDay?: NullableStringFieldUpdateOperationsInput | string | null
     callsToday?: IntFieldUpdateOperationsInput | number
     callsTotal?: IntFieldUpdateOperationsInput | number
+    minuteAt?: NullableIntFieldUpdateOperationsInput | number | null
+    minuteCalls?: NullableIntFieldUpdateOperationsInput | number | null
     updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -36617,6 +36667,8 @@ export namespace Prisma {
     callDay?: string | null
     callsToday?: number
     callsTotal?: number
+    minuteAt?: number | null
+    minuteCalls?: number | null
     updatedBy?: string | null
     updatedAt?: Date | string
   }
@@ -36627,6 +36679,8 @@ export namespace Prisma {
     callDay?: NullableStringFieldUpdateOperationsInput | string | null
     callsToday?: IntFieldUpdateOperationsInput | number
     callsTotal?: IntFieldUpdateOperationsInput | number
+    minuteAt?: NullableIntFieldUpdateOperationsInput | number | null
+    minuteCalls?: NullableIntFieldUpdateOperationsInput | number | null
     updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -36637,6 +36691,8 @@ export namespace Prisma {
     callDay?: NullableStringFieldUpdateOperationsInput | string | null
     callsToday?: IntFieldUpdateOperationsInput | number
     callsTotal?: IntFieldUpdateOperationsInput | number
+    minuteAt?: NullableIntFieldUpdateOperationsInput | number | null
+    minuteCalls?: NullableIntFieldUpdateOperationsInput | number | null
     updatedBy?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -38392,6 +38448,8 @@ export namespace Prisma {
     callDay?: SortOrder
     callsToday?: SortOrder
     callsTotal?: SortOrder
+    minuteAt?: SortOrder
+    minuteCalls?: SortOrder
     updatedBy?: SortOrder
     updatedAt?: SortOrder
   }
@@ -38399,6 +38457,8 @@ export namespace Prisma {
   export type SlffControlAvgOrderByAggregateInput = {
     callsToday?: SortOrder
     callsTotal?: SortOrder
+    minuteAt?: SortOrder
+    minuteCalls?: SortOrder
   }
 
   export type SlffControlMaxOrderByAggregateInput = {
@@ -38408,6 +38468,8 @@ export namespace Prisma {
     callDay?: SortOrder
     callsToday?: SortOrder
     callsTotal?: SortOrder
+    minuteAt?: SortOrder
+    minuteCalls?: SortOrder
     updatedBy?: SortOrder
     updatedAt?: SortOrder
   }
@@ -38419,6 +38481,8 @@ export namespace Prisma {
     callDay?: SortOrder
     callsToday?: SortOrder
     callsTotal?: SortOrder
+    minuteAt?: SortOrder
+    minuteCalls?: SortOrder
     updatedBy?: SortOrder
     updatedAt?: SortOrder
   }
@@ -38426,6 +38490,8 @@ export namespace Prisma {
   export type SlffControlSumOrderByAggregateInput = {
     callsToday?: SortOrder
     callsTotal?: SortOrder
+    minuteAt?: SortOrder
+    minuteCalls?: SortOrder
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
