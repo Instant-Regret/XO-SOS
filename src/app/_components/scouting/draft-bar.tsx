@@ -188,13 +188,23 @@ type Health = { level: "ok" | "warn" | "bad" | "off"; label: string; detail: str
 const BLOCKED: Record<string, { label: string; what: string; serious: boolean }> = {
   "rate-limited": {
     label: "Rate-limited",
-    what: "SLFF is refusing our calls for now (429: too many requests from our server's IP, which Vercel shares with other sites).",
+    what: "SLFF is refusing our calls for now (429: too many requests on our API key). We wait as SLFF asks before trying again.",
     serious: false,
   },
   "our-limit": {
     label: "At our call limit",
-    what: "Our site-wide cap of 10 full-draft reads a minute is used up (SLFF allows 12), so this read waits for a free slot.",
+    what: "Our site-wide per-minute cap on SLFF calls is used up (kept under SLFF's 20 a minute per key), so this check waits for the next minute.",
     serious: false,
+  },
+  "no-key": {
+    label: "No SLFF API key",
+    what: "SLFF now needs an API key and the server doesn't have one (SLFF_API_KEY), so we don't call SLFF.",
+    serious: true,
+  },
+  auth: {
+    label: "SLFF key refused",
+    what: "SLFF refused our API key (401: missing or invalid, 403: turned off). Check SLFF_API_KEY.",
+    serious: true,
   },
   server: {
     label: "SLFF down",

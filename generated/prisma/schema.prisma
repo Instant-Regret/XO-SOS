@@ -288,14 +288,18 @@ model SlffDraft {
 // Site-wide switch and counter for calls to the SLFF draft site (one doc,
 // key "global"). Off = nothing calls SLFF; boards show their last snapshot.
 model SlffControl {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  key        String   @unique
-  enabled    Boolean  @default(true)
-  callDay    String? // Eastern date callsToday belongs to
-  callsToday Int      @default(0)
-  callsTotal Int      @default(0)
-  updatedBy  String?
-  updatedAt  DateTime @updatedAt
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  key         String   @unique
+  enabled     Boolean  @default(true)
+  callDay     String? // Eastern date callsToday belongs to
+  callsToday  Int      @default(0)
+  callsTotal  Int      @default(0)
+  // Calls made in the current clock minute (minuteAt = minutes since epoch),
+  // shared by every server, to stay under SLFF's per-key limit.
+  minuteAt    Int?
+  minuteCalls Int?
+  updatedBy   String?
+  updatedAt   DateTime @updatedAt
 }
 
 // Which SLFF draft a board (scopeKey = districtKey / eventKey) follows.

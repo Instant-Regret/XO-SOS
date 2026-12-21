@@ -294,6 +294,10 @@ model SlffControl {
     callDay    String? // Eastern date callsToday belongs to
     callsToday Int      @default(0)
     callsTotal Int      @default(0)
+    // Calls made in the current clock minute (minuteAt = minutes since epoch),
+    // shared by every server, to stay under SLFF's per-key limit.
+    minuteAt    Int?
+    minuteCalls Int?
     updatedBy  String?
     updatedAt  DateTime @updatedAt
 }
